@@ -1,0 +1,223 @@
+package cn.violet.manager;
+import android.app.*;
+import android.hardware.biometrics.BiometricPrompt;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import javax.crypto.Cipher;
+import android.os.*;
+import android.net.*;
+import android.view.*;
+import android.widget.*;
+import android.content.*;
+import android.graphics.drawable.*;
+import android.webkit.*;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.concurrent.*;
+import javax.net.ssl.*;
+import java.nio.charset.StandardCharsets;
+public class Main extends Activity{
+ ConnectivityManager cm;SharedPreferences pref;
+ LinearLayout screen;EditText ip,entry;TextView status,go;WebView web;WebMessagePort port;
+ volatile int gen;long away;Network network;String host,expected;String stageId,stageAuth;
+ final ExecutorService pool=Executors.newFixedThreadPool(3);
+ static final String BASE="https://violet.invalid/";
+ int purple=0xff5945d6,ink=0xff1a2140,slate=0xff55617b;
+ int d(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+ void bg(View v,int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(d(r));v.setBackground(g);}
+ void add(View v,int gap){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=d(gap);screen.addView(v,p);}
+ TextView text(String s,int size,int color,int gap){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(d(3),1);add(t,gap);return t;}
+ TextView button(String s,View.OnClickListener l){TextView t=text(s,16,-1,12);bg(t,purple,16);t.setGravity(17);t.setPadding(0,d(14),0,d(14));t.setOnClickListener(l);return t;}
+ EditText input(String hint){EditText v=new EditText(this);v.setHint(hint);v.setTextColor(ink);v.setHintTextColor(slate);v.setTextSize(17);v.setSingleLine();v.setInputType(0x91);v.setPadding(d(15),d(14),d(15),d(14));bg(v,-1,14);add(v,15);return v;}
+ Network wifi(){
+  for(Network n:cm.getAllNetworks()){NetworkCapabilities c=cm.getNetworkCapabilities(n);if(c!=null&&c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)&&!c.hasTransport(NetworkCapabilities.TRANSPORT_VPN))return n;}return null;
+ }
+ String gateway(Network n){if(n==null)return "";LinkProperties p=cm.getLinkProperties(n);if(p==null)return "";
+ for(RouteInfo r:p.getRoutes())if(r.isDefaultRoute()&&r.getGateway() instanceof Inet4Address)return r.getGateway().getHostAddress();return "";}
+ boolean local(String s){
+ try{return s.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")&&InetAddress.getByName(s).isSiteLocalAddress()&&s.equals(InetAddress.getByName(s).getHostAddress());}catch(Exception e){return false;}}
+ public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);home("",true);}
+ void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff2f3fc);
+ root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(8208);root.requestApplyInsets();}
+ static final String ALIAS="cn.violet.manager.login.1";
+ CancellationSignal prompt;
+ String unlocked;
+ void tell(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
+ java.security.KeyStore store() throws Exception{
+  java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);return ks;
+ }
+ void forgetLogin(){
+  unlocked=null;
+  pref.edit().remove("encrypted").remove("iv").apply();
+  try{store().deleteEntry(ALIAS);}catch(Exception ignored){}
+ }
+ void signalLogin(String state){
+  if(port!=null)try{port.postMessage(new WebMessage("{\"event\":\""+state+"\"}"));}catch(Exception ignored){}
+ }
+ void verifyLogin(int g,String save){
+  boolean saving=save!=null;
+  if(g!=gen||prompt!=null||expected.isEmpty()||(!saving&&!pref.contains("encrypted")))return;
+  if(!saving)signalLogin("available");
+  final CancellationSignal token=new CancellationSignal();
+  try{
+   java.security.KeyStore ks=store();
+   javax.crypto.SecretKey k;
+   if(saving){
+    javax.crypto.KeyGenerator kg=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
+    kg.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+     .setKeySize(256).setBlockModes("GCM").setEncryptionPaddings("NoPadding")
+     .setUserAuthenticationRequired(true).setUserAuthenticationParameters(0,KeyProperties.AUTH_BIOMETRIC_STRONG|KeyProperties.AUTH_DEVICE_CREDENTIAL).build());
+    forgetLogin();k=kg.generateKey();
+   }else k=(javax.crypto.SecretKey)ks.getKey(ALIAS,null);
+   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");
+   if(saving)c.init(Cipher.ENCRYPT_MODE,k);
+   else c.init(Cipher.DECRYPT_MODE,k,new javax.crypto.spec.GCMParameterSpec(128,Base64.getDecoder().decode(pref.getString("iv",""))));
+   BiometricPrompt bp=new BiometricPrompt.Builder(this).setTitle(saving?"记住 Violet 登录":"解锁 Violet 管理")
+    .setSubtitle("红米热点  ·  "+host)
+    .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build();
+   prompt=token;
+   bp.authenticate(new BiometricPrompt.CryptoObject(c),token,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
+    public void onAuthenticationError(int error,CharSequence msg){
+     if(g!=gen||prompt!=token)return;prompt=null;
+     tell(saving?"未保存密码，本次登录仍然有效":"可输入管理密码登录，或重试快捷登录");
+    }
+    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r){
+     if(g!=gen||prompt!=token)return;prompt=null;
+     try{
+      Cipher op=r.getCryptoObject().getCipher();
+      op.updateAAD((host+"|"+expected).getBytes(StandardCharsets.UTF_8));
+      if(saving){
+       String blob=Base64.getEncoder().encodeToString(op.doFinal(save.getBytes(StandardCharsets.UTF_8)));
+       pref.edit().putString("encrypted",blob).putString("iv",Base64.getEncoder().encodeToString(op.getIV())).apply();
+       tell("已记住登录，下次可用系统验证解锁");
+      }else{
+       unlocked=new String(op.doFinal(Base64.getDecoder().decode(pref.getString("encrypted",""))),StandardCharsets.UTF_8);
+       signalLogin("unlocked");
+      }
+     }catch(Exception ex){forgetLogin();signalLogin("forgot");tell(saving?"保存失败，本次登录仍有效":"请重新输入管理密码");}
+    }
+   });
+  }catch(Exception ex){prompt=null;tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
+ }
+ void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
+ void home(String note,boolean auto){
+ closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
+ ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
+ text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+ text("Redmi Note 7 Pro    /    3.1",14,slate,30);
+ text("热点网关  ·  HTTPS 8444",14,slate,8);
+ ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
+ ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+ go=button("连接并验证证书",v->connect());
+ status=text(note,15,slate,16);
+ if(!saved.isEmpty()){
+ text("已绑定  "+saved,15,ink,5);TextView fp=text(group(pref.getString("pin","")),12,slate,9);fp.setTypeface(android.graphics.Typeface.MONOSPACE);
+ if(pref.contains("encrypted"))button("清除已保存的登录",v->{forgetLogin();home("已清除密码，证书绑定已保留",false);});
+ TextView forget=text("解除绑定",15,purple,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin();pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
+ text("连接红米热点后再打开本应用。首次连接需要核对红米的 SHA-256 证书指纹。勾选记住登录后，密码会加密保存在这台手机上。",14,slate,10);
+ if(auto&&!saved.isEmpty()&&saved.equals(gw))connect();}
+ String group(String h){return h.replaceAll("(.{8})(?!$)","$1 ").trim();}
+ void connect(){
+ String s=ip.getText().toString().trim();Network n=wifi();
+ if(n==null){status.setText("请先连接红米的 Wi-Fi 热点。");return;}
+ if(!local(s)){status.setText("请填写局域网 IPv4 地址，不要带端口。");return;}
+ String bound=pref.getString("host","");if(!bound.isEmpty()&&!s.equals(bound)){status.setText("地址与绑定记录不同，请先核对 Wi-Fi 和热点地址。若网关确已改变，解除绑定后重新验证。");return;}
+ host=s;network=n;expected=pref.getString("pin","");String known=expected;int id=++gen;
+ status.setText("正在核对证书…");go.setEnabled(false);ip.setEnabled(false);
+ pool.execute(()->{
+ Pin pin=new Pin(s,known);String result="无法连接。检查红米热点地址、8444 服务和手机本地网络权限。";
+ try(Socket raw=n.getSocketFactory().createSocket()){
+  raw.connect(new InetSocketAddress(s,8444),6000);raw.setSoTimeout(6000);
+  try(SSLSocket sock=(SSLSocket)pin.factory().createSocket(raw,s,8444,true)){sock.startHandshake();if(!known.isEmpty()&&known.equals(pin.seen))result="ok";}
+ }catch(Exception e){if(e instanceof SSLException)result="证书无效，请核对手机时间、证书有效期和热点地址。";}
+ String r=result;
+ runOnUiThread(()->{if(gen!=id||isDestroyed())return;go.setEnabled(true);ip.setEnabled(true);
+ if("ok".equals(r)){openPanel();return;}
+ if(!pin.seen.isEmpty()&&known.isEmpty()){pair(s,pin.seen);return;}
+ status.setText(!pin.seen.isEmpty()&&!known.equals(pin.seen)?"已阻止连接：证书指纹发生变化。请在红米上独立核对，暂勿输入密码。":r);});
+ });}
+ void pair(String s,String seen){
+ screen.removeAllViews();text("首次绑定",27,ink,6);text(s+"  ·  8444",15,purple,20);
+ text("在已授权的 Bugjaeger 终端运行以下只读命令，获取红米保存的证书指纹。",15,ink,12);
+ String cmd="su -c 'cat /data/adb/violet_web/cert-"+s+".txt'";
+ TextView cp=text(cmd,14,slate,12);cp.setTextIsSelectable(true);
+ button("复制查询命令",v->{getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Violet",cmd));Toast.makeText(this,"已复制命令",0).show();});
+ text("只粘贴红米返回的 64 位十六进制指纹。不会要求你输入管理密码或私钥。",14,slate,12);
+ entry=input("粘贴 SHA-256 指纹");entry.setSingleLine(false);entry.setTypeface(android.graphics.Typeface.MONOSPACE);entry.setMinLines(2);entry.setMaxLines(4);
+ TextView result=text("",14,0xffa52f39,10);
+ button("核对并绑定",v->{String h=entry.getText().toString().toLowerCase(Locale.ROOT).replaceAll("[\\s:]","");if(!h.matches("[0-9a-f]{64}")){result.setText("请只粘贴完整指纹，不含命令和提示符。");return;}if(!seen.equals(h)){result.setText("指纹与热点证书不一致，已拒绝绑定。");return;}
+ pref.edit().putString("pin",h).putString("host",s).apply();home("已绑定，请连接红米热点。",true);});
+ text("返回连接页",16,purple,20).setOnClickListener(v->home("",false));}
+ String read(InputStream in,int limit)throws IOException{if(in==null)return "";try(InputStream f=in){return new String(bytes(f,limit),StandardCharsets.UTF_8);}}
+ byte[] bytes(InputStream in,int limit)throws IOException{ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[16384];int n;while((n=in.read(b))!=-1){if(o.size()+n>limit)throw new IOException();o.write(b,0,n);}return o.toByteArray();}
+ @SuppressWarnings("SetJavaScriptEnabled")
+ void openPanel(){
+ String page;
+ try{page=read(getAssets().open("panel.html"),300000);}catch(Exception e){home("页面载入失败",false);return;}
+ int g=++gen;
+ web=new WebView(this);attach(web);WebSettings w=web.getSettings();
+ w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setBlockNetworkLoads(true);w.setDomStorageEnabled(true);w.setJavaScriptEnabled(true);w.setSaveFormData(false);w.setSavePassword(false);w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);w.setCacheMode(WebSettings.LOAD_NO_CACHE);
+ web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+ web.setWebChromeClient(new WebChromeClient(){
+ public boolean onJsConfirm(WebView v,String url,String msg,JsResult r){
+ new AlertDialog.Builder(Main.this).setMessage(msg).setPositiveButton("确定",(d,a)->r.confirm()).setNegativeButton("取消",(d,a)->r.cancel()).setOnCancelListener(d->r.cancel()).show();return true;}});
+ web.setWebViewClient(new WebViewClient(){
+ public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
+ public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
+ public void onPageFinished(WebView v,String url){if(g!=gen||port!=null||(!BASE.equals(url)&&!BASE.equals(v.getUrl())))return;
+ WebMessagePort[] pair=v.createWebMessageChannel();port=pair[0];port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
+ public void onMessage(WebMessagePort p,WebMessage m){if(gen!=g)return;try{
+ JSONObject o=new JSONObject(m.getData());String id=o.getString("id"),path=o.getString("path"),raw=o.optString("auth");
+ if(!id.matches("[0-9]{1,12}"))return;
+ if(path.equals("/exit")){home("已退出本次管理",false);return;}
+ if(path.equals("/quick")){verifyLogin(g,null);return;}
+ String auth="Bearer 🔒".equals(raw)?unlocked:raw;
+ if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
+ if(path.equals("/stage")){
+ if(stageId!=null){reply(g,id,409,"{}");return;}
+ stageId=id;stageAuth=auth;
+ try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,400,"{}");}return;}
+ if(!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ String body=o.optString("body","");
+ boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
+ post(g,id,path,auth,body,null,remember);
+ }catch(Exception ignored){}}
+ });v.postWebMessage(new WebMessage("start",new WebMessagePort[]{pair[1]}),Uri.parse(BASE));}
+ });web.loadDataWithBaseURL(BASE,page,"text/html","UTF-8",BASE);}
+ void reply(int g,String id,int code,String body){if(gen!=g||port==null)return;try{port.postMessage(new WebMessage(new JSONObject().put("id",id).put("status",code).put("body",body).toString()));}catch(Exception ignored){}}
+ void post(int g,String id,String path,String auth,String body,Uri file,boolean remember){
+ Network n=network;String s=host,h=expected;
+ pool.execute(()->{
+ HttpsURLConnection c=null;
+ try{
+ byte[] data;
+ if(file!=null){try(InputStream in=getContentResolver().openInputStream(file)){data=bytes(in,12582912);}catch(Exception e){runOnUiThread(()->reply(g,id,400,"{}"));return;}}
+ else data=body.getBytes(StandardCharsets.UTF_8);
+ if(h.isEmpty()||g!=gen)return;
+ c=(HttpsURLConnection)n.openConnection(new URL("https://"+s+":8444"+path),java.net.Proxy.NO_PROXY);
+ c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(file==null?15000:60000);c.setRequestMethod("POST");c.setUseCaches(false);
+ c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",file==null?"application/json":"application/octet-stream");
+ c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
+ try(OutputStream out=c.getOutputStream()){out.write(data);}
+ int code=c.getResponseCode();String payload=read(code>=400?c.getErrorStream():c.getInputStream(),4194304);
+ runOnUiThread(()->{
+  if(gen!=g)return;
+  if(code==401&&auth.equals(unlocked)){forgetLogin();signalLogin("forgot");}
+  reply(g,id,code,payload);
+  if(remember&&code==200)verifyLogin(g,auth);
+ });
+ }catch(SSLException e){runOnUiThread(()->{if(gen==g)home("证书验证失败，连接已关闭。请在红米上核对指纹。",false);});}
+ catch(Exception e){runOnUiThread(()->reply(g,id,503,"{\"err\":\"连接中断，请返回连接页检查 Wi-Fi\"}"));}
+ finally{if(c!=null)c.disconnect();}
+ });}
+ protected void onActivityResult(int req,int res,Intent i){super.onActivityResult(req,res,i);if(req==31&&stageId!=null){
+ String id=stageId,a=stageAuth;stageId=stageAuth=null;
+ Uri u=i==null?null:i.getData();
+ if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,400,"{}");}}
+ public void onBackPressed(){if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
+ protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
+ protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>120000){home("已超时退出",true);}else web.onResume();}}
+ protected void onDestroy(){closePanel();pool.shutdownNow();super.onDestroy();}
+}

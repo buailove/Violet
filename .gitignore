@@ -17,3 +17,8 @@ monitor
 *.test
 .DS_Store
 /dist/*.command
+
+/manager/assets/
+/manager/*.apk*
+/manager/pwd
+*.keystore
