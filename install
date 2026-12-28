@@ -1,0 +1,99 @@
+#!/system/bin/sh
+# Violet upgrade 3.1
+set -eu
+umask 077
+D=/data/adb/violet3
+W=/data/adb/violet_web
+R=/data/adb/violet_relay
+fail(){ echo "$1"; exit 1; }
+[ "$(id -u)" = 0 ] || fail ROOT_REQUIRED
+[ "$(getprop ro.product.device)" = violet ] && [ "$(getprop ro.build.version.release)" = 17 ] || fail WRONG_DEVICE
+sha256sum "$W/violetweb" | grep -q '^0acfe32833fc15906b2dd691a71bfbeb9aca92664ea85227aeb5730fae4abeb3 ' || fail WEB_MISMATCH
+sha256sum "$R/agent" | grep -q '^e1e8f0b0b9eca005086b4c6877c41df9619c8e21e24df794e6ae5ce3f402eee1 ' || fail AGENT_MISMATCH
+F=/data/adb/service.d/violet31.sh
+cd "$D" || fail NO_V3
+grep -qx violet3-preview-1 owner || fail OWNER_MISMATCH
+[ -d /data/adb/service.d ] || fail NO_BOOT_DIR
+[ ! -e "$F" ] && [ ! -e backup30 ] || fail ALREADY_INSTALLED
+sha256sum monitor | grep -q '^98ccac58b9637309836c585e8334f5fb59ee33bfce88a648c1c0fb4be81d082d ' || fail V3_MISMATCH
+T=$(mktemp -d "$D/.upgrade.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+sed '1,/^PAYLOAD$/d' "$0" | base64 -d | gzip -dc > "$T/monitor"
+sha256sum "$T/monitor" | grep -q '^HASH ' || fail BAD_PAYLOAD
+chmod 700 "$T/monitor"
+"$T/monitor" check | grep -qx V31_OK || fail CPU_CHECK_FAILED
+"$T/monitor" verify || fail CHECK_8443
+cat >"$T/start" <<'START'
+#!/system/bin/sh
+set -eu
+umask 077
+cd /data/adb/violet3
+if [ ! -s pid ] || [ "$(readlink /proc/$(cat pid)/exe || true)" != "$PWD/monitor" ];then
+ : >log
+ nohup "$PWD/monitor" </dev/null >>log 2>&1 &
+ echo $! >pid
+fi
+i=0
+while [ "$i" -lt 25 ];do
+ kill -0 "$(cat pid)" 2>/dev/null || { echo START_FAILED;exit 1; }
+ if grep -q '^https://' log;then echo V31_READY;tail -2 log;exit 0;fi
+ sleep 1;i=$((i+1))
+done
+echo NO_LISTENER
+exit 1
+START
+cat > "$T/boot31" <<'BOOT'
+#!/system/bin/sh
+# violet31-autostart-v1
+umask 077
+cd /data/adb/violet3 || exit 1
+until [ "$(getprop sys.boot_completed)" = 1 ];do sleep 5;done
+[ -f installed31 ] || exit 0
+sh start >boot.log 2>&1
+BOOT
+cat > "$T/rollback" <<'RB'
+#!/system/bin/sh
+set -eu
+umask 077
+cd /data/adb/violet3
+F=/data/adb/service.d/violet31.sh
+test -s backup30/monitor && test -s backup30/start || exit 1
+if [ -e "$F" ];then cmp -s "$F" boot31 || exit 1;rm -f "$F";fi
+rm -f installed31
+if [ -s pid ];then sh stop; sleep 1;fi
+cp backup30/monitor back.tmp && chmod 700 back.tmp && mv -f back.tmp monitor
+cp backup30/start start
+chmod 700 start
+sh start >restore.log 2>&1 || { echo CHECK_RESTORE;exit 1; }
+grep -q V3_READY restore.log || exit 1
+rm -f restore.log backup30/monitor backup30/start
+rmdir backup30
+echo V30_RESTORED
+RB
+for f in start rollback boot31;do sh -n "$T/$f";chmod 700 "$T/$f";done
+mkdir "$T/backup30"
+cp monitor start "$T/backup30/"
+mv "$T/rollback" rollback
+mv "$T/boot31" boot31
+mv "$T/backup30" backup30
+restore(){
+ trap - EXIT HUP INT TERM
+ rm -rf "$T"
+ echo RESTORING
+ sh rollback
+ exit 1
+}
+trap restore EXIT HUP INT TERM
+if [ -s pid ];then sh stop;sleep 1;fi
+mv "$T/monitor" monitor
+mv "$T/start" start
+sh start
+cp boot31 "$T/boot.new"
+chmod 700 "$T/boot.new"
+mv "$T/boot.new" "$F"
+touch installed31
+trap - EXIT HUP INT TERM
+rm -rf "$T"
+echo V31_INSTALLED
+exit 0
+PAYLOAD

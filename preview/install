@@ -1,0 +1,61 @@
+#!/system/bin/sh
+set -eu
+umask 077
+D=/data/adb/violet3
+W=/data/adb/violet_web
+R=/data/adb/violet_relay
+fail(){ echo "$1"; exit 1; }
+[ "$(id -u)" = 0 ] || fail ROOT_REQUIRED
+[ "$(getprop ro.product.device)" = violet ] && [ "$(getprop ro.build.version.release)" = 17 ] || fail WRONG_DEVICE
+sha256sum "$W/violetweb" | grep -q '^0acfe32833fc15906b2dd691a71bfbeb9aca92664ea85227aeb5730fae4abeb3 ' || fail WEB_MISMATCH
+sha256sum "$R/agent" | grep -q '^e1e8f0b0b9eca005086b4c6877c41df9619c8e21e24df794e6ae5ce3f402eee1 ' || fail AGENT_MISMATCH
+if [ -e "$D" ];then
+ grep -qx violet3-preview-1 "$D/owner" || fail DIR_CONFLICT
+ cd "$D"
+ sh start
+ exit
+fi
+T=$(mktemp -d /data/adb/v3tmp.XXXXXX)
+trap 'rm -rf "$T"' EXIT
+cd "$T"
+sed '1,/^PAYLOAD$/d' "$0" | base64 -d | gzip -dc > monitor
+sha256sum monitor | grep -q '^HASH ' || fail BAD_PAYLOAD
+chmod 700 monitor
+./monitor check | grep -qx V3_OK || fail SELFTEST_FAILED
+echo violet3-preview-1 >owner
+od -An -N12 -tx1 /dev/urandom | tr -d ' \n' >key
+[ "$(wc -c <key | tr -d ' ')" = 24 ] || fail KEY_ERROR
+cat >stop <<'STOP'
+#!/system/bin/sh
+set -eu
+cd /data/adb/violet3
+p=$(cat pid)
+case "$p" in ''|*[!0-9]*) exit 1;;esac
+if [ "$(readlink /proc/$p/exe || true)" = "$PWD/monitor" ];then kill "$p";echo V3_STOPPED;else echo NOT_RUNNING;fi
+STOP
+cat >start <<'START'
+#!/system/bin/sh
+set -eu
+umask 077
+cd /data/adb/violet3
+if [ ! -s pid ] || [ "$(readlink /proc/$(cat pid)/exe || true)" != "$PWD/monitor" ];then
+ nohup "$PWD/monitor" </dev/null >log 2>&1 &
+ echo $! >pid
+fi
+for i in 1 2 3 4 5 6 7 8;do
+ grep -q 'https://' log && break
+ sleep 1
+done
+kill -0 "$(cat pid)" 2>/dev/null || { echo START_FAILED;exit 1; }
+if ! grep -q 'https://' log;then sh stop;echo NO_LISTENER;exit 1;fi
+echo V3_READY
+tail -2 log
+echo "查看码（请勿截图分享）"
+cat key;echo
+START
+mv "$T" "$D"
+trap - EXIT
+cd "$D"
+sh start
+exit 0
+PAYLOAD

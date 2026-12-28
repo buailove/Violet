@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.command -text
+dist/*.sh -text
+*.png binary

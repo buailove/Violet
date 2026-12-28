@@ -1,0 +1,26 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Violet · 网络监测</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 18px;max-width:620px;background:#10121a;color:#f3f4fe;font:16px/1.6 system-ui}header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{color:#bfbbff;font-weight:bold;letter-spacing:1px}section{border-radius:22px;background:#1c202c;padding:20px;margin:16px 0}small,p{font-size:14px;color:#afb7ce}h1{margin:4px 0;font-size:30px}b{font-weight:550;overflow-wrap:anywhere}article{padding:9px 0;border-bottom:1px solid #303544}article:last-child{border:none}button,input,a{font:inherit;border:0;border-radius:13px;padding:11px 15px;background:#c6c1ff;color:#141426;text-decoration:none}input{width:100%;background:#10121a;color:white;margin-bottom:16px}#hero{background:linear-gradient(120deg,#2d3264,#143d47)}#hero b{color:#91efcf}#meter{display:flex;gap:18px}#meter div{flex:1}strong{display:block;font-size:23px}#err{color:#ffb8a7}button{cursor:pointer}a{background:#23283b;color:#d1d6fc}p{margin:10px 0}
+</style><header>VIOLET  /  3.0 <small>网络监测 · 预览版</small></header>
+<form id="gate"><section><h1>查看红米网络</h1><p>核对证书指纹后，输入安装时显示的独立查看码。</p><input id="pin" type=password autocomplete=off placeholder="查看码" required><button>查看状态</button></section></form><p id=err role=status></p>
+<main hidden id=panel><section id=hero><small>热点上游</small><h1 id=path></h1><b id=ap></b><p id=stamp></p></section>
+<section><b>移动网络</b><article><small>SIM 状态</small><b id=sim></b></article><article><small>运营商</small><b id=op></b></article><article><small>网络制式</small><b id=net></b></article></section>
+<section><div id=meter><div><small>今日移动流量</small><strong id=day></strong></div><div><small>本月移动流量</small><strong id=month></strong></div></div>
+<article><small>今日下载</small><b id=rx></b></article><article><small>今日上传</small><b id=tx></b></article><p id=note></p><small>仅累计监测期间 rmnet_data 接口收发量，含红米自身流量，可能包含运营商业务流量。按北京时间分日、分月，断开和重启可能漏计。账单以运营商为准。</small></section>
+<footer><a id=old>管理后台 2.1 ↗</a><button id=exit>退出</button></footer></main>
+<script>
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v||'未识别';
+let token='',timer;el('old').href='https://'+location.hostname+':8443/';
+function reset(){clearInterval(timer);token='';el('panel').hidden=true;el('gate').hidden=false;el('pin').value='';el('err').textContent=''}
+el('exit').onclick=reset;
+const fmt=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GiB':(n/1048576).toFixed(2)+' MiB';
+async function update(){const k=token;if(!k)return;try{let r=await fetch('/status',{method:'POST',headers:{Authorization:'Bearer '+k},signal:AbortSignal.timeout(9000)});if(k!==token)return;if(!r.ok){reset();put('err',r.status==429?'尝试过多，请稍后再试':'请核对独立查看码');return}
+const s=await r.json();if(k!==token)return;el('gate').hidden=true;el('panel').hidden=false;el('err').textContent='';
+put('path',!s.ap?'未检测到热点':/^s?wlan/.test(s.up)?'Wi-Fi 中继':/^rmnet|^ccmni/.test(s.up)?'移动网络':s.up==='null'?'暂无上游':s.up);
+put('ap',s.ap?'热点接口  '+s.ap+'   /   上游  '+(s.up||'未知'):'可在系统设置中检查热点');put('stamp','采样于 '+s.time+' · 北京时间');
+put('sim',s.sim.split(',').map(x=>({ABSENT:'无卡',READY:'就绪',LOADED:'已载入',NOT_READY:'未就绪',UNKNOWN:'未知'}[x]||x)).join(' / '));put('op',s.op||'—');put('net',s.net||'—');
+for(let [id,n] of Object.entries({day:s.today.Rx+s.today.Tx,month:s.month.Rx+s.month.Tx,rx:s.today.Rx,tx:s.today.Tx}))put(id,n||s.count?fmt(n):'—');
+put('note',!s.saved?'记录写入失败':s.count?'每 30 秒左右采样一次':'暂无可统计的移动接口');}
+catch(e){if(token)put('err','连接中断，请检查热点地址。已显示的数据可能过期。')}}
+el('gate').onsubmit=e=>{e.preventDefault();clearInterval(timer);token=el('pin').value.trim();el('pin').value='';update();timer=setInterval(update,30000)}
+</script></html>
