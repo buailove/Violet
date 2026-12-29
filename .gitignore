@@ -22,3 +22,5 @@ monitor
 /manager/*.apk*
 /manager/pwd
 *.keystore
+
+*.private

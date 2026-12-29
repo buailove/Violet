@@ -1,8 +1,10 @@
-# Violet 管理 2.0
+# Violet 管理 2.1
 
-在连接红米热点的 Android 11 或更新版本手机上安装 [VioletManager-2.0.apk](../dist/VioletManager-2.0.apk?raw=true)。红米端需已运行 Violet 3.1 或 4.0。客户端无需 Root。使用原签名的 1.0 至 1.4 用户可直接覆盖安装。
+在连接红米热点的 Android 11 或更新版本手机上安装 [VioletManager-2.1.apk](../dist/VioletManager-2.1.apk?raw=true)。红米端需已运行 Violet 3.1、4.0 或 4.1。客户端无需 Root。使用原签名的 1.0 至 2.0.1 用户可直接覆盖安装。
 红米端无需安装管理 APK。已在红米上安装通信测试版的用户可卸载该 APK，保留独立的后台服务。精简版没有通信同步服务。
 
+
+[启用 4.1 在线更新](../docs/OTA.md)。构建时需保留仓库中的 dist/Violet41.sh，客户端固定核对原始包的 SHA-256。
 
 ## 首次使用
 
@@ -21,4 +23,4 @@
 
 准备 JDK 17、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK，KEYSTORE 指向仓库外自己的签名密钥库。在仓库根目录运行 `bash manager/build.sh`，按提示输入密钥库密码。生成的 `manager/VioletManager-local.apk` 使用自己的签名，无法覆盖官方签名包。
 
-`panel.py` 从`v4/index.html` 生成内置页面。应用只通过原生 HTTPS 通道访问已核对证书的热点。发布包已检查签名、证书校验和模拟登录流程，系统生物识别仍待实机验证。
+`panel.py` 从`ota/index.html` 生成内置页面。应用只通过原生 HTTPS 通道访问已核对证书的热点。发布包已检查签名、证书校验和模拟登录流程，系统生物识别仍待实机验证。

@@ -1,4 +1,4 @@
-# Violet 4.0 · 首轮测试版
+# Violet 4.1 · 在线更新测试版
 
 **把闲置的红米 Note 7 Pro 变成可用浏览器管理的随身路由器。**
 
@@ -13,7 +13,15 @@
 
 上图为模拟数据。实机已验证无卡 Wi-Fi 中继、3.1 登录和总览显示。插卡后的数据切换、基站字段和不同内核的充电控制仍需分别验证。
 
-## 主力手机与红米分开升级
+## 从 4.0 开启在线更新
+
+1. 主力手机覆盖安装 [Violet 管理 2.1](https://github.com/buailove/Violet/raw/main/dist/VioletManager-2.1.apk)，在「系统 → 服务端更新」暂存内置 4.1 包。
+2. 红米 4.0 只允许暂存。首次升级通过 [Mac 启用脚本](https://github.com/buailove/Violet/raw/main/scripts/Violet41.command) 或 [ADB 指南](docs/OTA.md) 执行一次，成功显示 V41_INSTALLED。
+3. 重新打开「系统 → 服务端更新」，核对红米版本并点击「检查更新」。后续兼容的签名服务版本可从这里确认安装。主力手机 APK 仍需手动更新。
+
+[4.1 独立安装包](https://github.com/buailove/Violet/raw/main/dist/Violet41.sh) 仅用于官方 4.0。首次升级和恢复流程已在本地模拟，红米实机及实际 GitHub 连通性待验证。仅需在线检查时才访问 GitHub，流量取决于上游网络。
+
+## 4.0 和客户端 2.0（旧版）
 
 **主力手机**　[下载 Violet 管理 2.0](https://github.com/buailove/Violet/raw/main/dist/VioletManager-2.0.apk) · [登录与构建说明](manager/)
 

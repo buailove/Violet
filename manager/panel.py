@@ -1,5 +1,5 @@
 from pathlib import Path
-s=Path('../v4/index.html').read_text()
+s=Path('../ota/index.html').read_text()
 s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-src 'none'; base-uri 'none'">""")
 s=s.replace('请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。','<span class="good">✓ 红米证书已验证</span><br>使用 Violet 2.1 管理员密码。密码仅用于本次连接。')
 s=s.replace('autocomplete="current-password"','autocomplete="off"')
@@ -23,7 +23,7 @@ function disconnect(){logout();wire.postMessage(JSON.stringify({id:'0',path:'/ex
 function callPanel(path,opt){return new Promise((done,fail)=>{
  if(!wire)return fail(Error('连接尚未就绪'));
  const id=String(++count31);
- const timer=setTimeout(()=>{jobs.delete(id);fail(Error('请求超时，请检查热点连接'))},path==='/stage'?180000:25000);
+ const timer=setTimeout(()=>{jobs.delete(id);fail(Error('请求超时，请检查热点连接'))},path==='/stage'?180000:path==='/ota'?65000:25000);
  jobs.set(id,{done,timer});wire.postMessage(JSON.stringify({id,path,auth:opt.headers.Authorization,body:opt.body||''}))
 })}
 """)
@@ -128,5 +128,25 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
-s=s.replace("Violet 4.0","Violet 2.0")
+s=s.replace("Violet 4.1","Violet 2.0")
+s=s.replace('Violet 2.0','Violet 2.1').replace('客户端 2.0','客户端 2.1')
+s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
+a=s.index("$('upload31').onclick=")
+b=s.index('\n',a)
+s=s[:a]+"""async function stage40(builtin){
+ const result=t=>txt('result31',t);
+ $('upload31').disabled=$('builtin40').disabled=true;
+ result(builtin?'正在上传至红米，请保持热点连接…':'请选择完整的 .sh 文件');
+ try{
+ const v=await callPanel('/stage',{headers:{Authorization:'Bearer '+key},body:builtin?'builtin40':''});
+ const messages={400:'红米拒收，检查脚本内容是否完整',401:'登录已失效，请重新连接',409:'已有上传任务，请稍后再试',412:'内置升级包校验失败，请重新安装客户端',415:'文件头不正确，请选原始 .sh 文件或使用内置包',422:'无法读取文件或超过 12 MiB，请使用内置包',424:'无法启动文件选择器，请使用内置包',499:'已取消选择文件',500:'红米写入失败，请检查存储空间',503:'连接中断，请检查热点后重试'};
+ if(!v.ok)throw Error(messages[v.status]||'上传失败，状态码 '+v.status);
+ const a=await v.json();
+ if(!a.sha||builtin&&a.sha!=='360cb185123266ea314f3c051725426708e4f9dd04d04506764788a111c31d70')throw Error('红米返回的校验值不匹配，请勿执行');
+ result((builtin?'4.1 已暂存，校验通过，尚未执行。':'已暂存，请核对校验值，尚未执行。')+' SHA-256 '+a.sha);
+ }catch(e){result(e.message)}finally{$('upload31').disabled=$('builtin40').disabled=false}
+}
+$('builtin40').onclick=()=>stage40(true);
+$('upload31').onclick=()=>stage40(false);
+"""+s[b:]
 Path("assets/panel.html").write_text(s)

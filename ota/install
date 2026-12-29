@@ -1,0 +1,61 @@
+#!/system/bin/sh
+# Violet upgrade 4.1
+set -eu
+umask 077
+D=/data/adb/violet3
+W=/data/adb/violet_web
+R=/data/adb/violet_relay
+fail(){ echo "$1"; exit 1; }
+[ "$(id -u)" = 0 ] || fail ROOT_REQUIRED
+[ "$(getprop ro.product.device)" = violet ] && [ "$(getprop ro.build.version.release)" = 17 ] || fail WRONG_DEVICE
+sha256sum "$W/violetweb" | grep -q '^0acfe32833fc15906b2dd691a71bfbeb9aca92664ea85227aeb5730fae4abeb3 ' || fail WEB_MISMATCH
+sha256sum "$R/agent" | grep -q '^e1e8f0b0b9eca005086b4c6877c41df9619c8e21e24df794e6ae5ce3f402eee1 ' || fail AGENT_MISMATCH
+F=/data/adb/service.d/violet31.sh
+cd "$D" || fail NO_V3
+grep -qx violet3-preview-1 owner || fail OWNER_MISMATCH
+[ -f installed31 ] && [ -f backup30/monitor ] && cmp -s "$F" boot31 || fail REQUIRE_V31
+[ ! -e backup40 ] && [ ! -e rollback41 ] || fail ALREADY_INSTALLED
+sha256sum monitor | grep -q '^d32bfa9865c24c09706109dbc7ff3dae0ca33acd85e3e17735fba683f9afa8d7 ' || fail V40_MISMATCH
+mkdir .upgrade41.lock || fail UPGRADE_BUSY
+T=$(mktemp -d "$D/.upgrade41.XXXXXX") || { rmdir .upgrade41.lock;exit 1; }
+cleanup(){ rm -rf "$T";rmdir .upgrade41.lock; }
+trap cleanup EXIT
+sed '1,/^PAYLOAD$/d' "$0" | base64 -d | gzip -dc >"$T/monitor"
+sha256sum "$T/monitor" | grep -q '^HASH ' || fail BAD_PAYLOAD
+chmod 700 "$T/monitor"
+"$T/monitor" check | grep -qx V41_OK || fail CPU_CHECK_FAILED
+"$T/monitor" verify || fail CHECK_8443
+cat >"$T/rollback41" <<'RB'
+#!/system/bin/sh
+set -eu
+umask 077
+cd /data/adb/violet3
+sha256sum backup40 | grep -q '^d32bfa9865c24c09706109dbc7ff3dae0ca33acd85e3e17735fba683f9afa8d7 ' || exit 1
+if [ -s pid ];then sh stop; sleep 2;fi
+cp backup40 .restore31
+chmod 700 .restore31
+mv -f .restore31 monitor
+sh start
+rm -f backup40 rollback41
+echo V40_RESTORED
+RB
+sh -n "$T/rollback41"
+chmod 700 "$T/rollback41"
+cp monitor "$T/backup40"
+mv "$T/backup40" backup40
+mv "$T/rollback41" rollback41
+restore(){
+ trap - EXIT HUP INT TERM
+ cleanup
+ sh rollback41
+ exit 1
+}
+trap restore EXIT HUP INT TERM
+if [ -s pid ];then sh stop;sleep 2;fi
+mv "$T/monitor" monitor
+sh start
+trap - EXIT HUP INT TERM
+cleanup
+echo V41_INSTALLED
+exit 0
+PAYLOAD

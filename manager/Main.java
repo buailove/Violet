@@ -110,7 +110,7 @@ public class Main extends Activity{
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
  text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.0",14,slate,30);
+ text("Redmi Note 7 Pro    /    客户端 2.1",14,slate,30);
  text("热点网关  ·  HTTPS 8444",14,slate,8);
  ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
  ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
@@ -185,9 +185,10 @@ public class Main extends Activity{
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
  if(path.equals("/stage")){
  if(stageId!=null){reply(g,id,409,"{}");return;}
+ if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
  stageId=id;stageAuth=auth;
- try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,400,"{}");}return;}
- if(!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,424,"{}");}return;}
+ if(!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
  String body=o.optString("body","");
  boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
  post(g,id,path,auth,body,null,remember);
@@ -201,8 +202,19 @@ public class Main extends Activity{
  HttpsURLConnection c=null;
  try{
  byte[] data;
- if(file!=null){try(InputStream in=getContentResolver().openInputStream(file)){data=bytes(in,12582912);}catch(Exception e){runOnUiThread(()->reply(g,id,400,"{}"));return;}}
- else data=body.getBytes(StandardCharsets.UTF_8);
+ boolean staging=path.equals("/stage");
+ if(staging){
+  try(InputStream in=file==null?getAssets().open("Violet41.sh"):getContentResolver().openInputStream(file)){
+   if(in==null)throw new IOException();
+   data=bytes(in,12582912);
+  }catch(Exception e){runOnUiThread(()->reply(g,id,422,"{}"));return;}
+  if(file==null&&!Pin.hex(java.security.MessageDigest.getInstance("SHA-256").digest(data)).equals("360cb185123266ea314f3c051725426708e4f9dd04d04506764788a111c31d70")){
+   runOnUiThread(()->reply(g,id,412,"{}"));return;
+  }
+  if(!new String(data,0,Math.min(data.length,64),StandardCharsets.UTF_8).startsWith("#!/system/bin/sh\n# Violet upgrade ")){
+   runOnUiThread(()->reply(g,id,415,"{}"));return;
+  }
+ }else data=body.getBytes(StandardCharsets.UTF_8);
  if(h.isEmpty()||g!=gen)return;
  Network n=previous;
  NetworkCapabilities caps=cm.getNetworkCapabilities(n);
@@ -212,8 +224,8 @@ public class Main extends Activity{
   n=replacement;
  }
  c=(HttpsURLConnection)n.openConnection(new URL("https://"+s+":8444"+path),java.net.Proxy.NO_PROXY);
- c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(file==null?15000:60000);c.setRequestMethod("POST");c.setUseCaches(false);
- c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",file==null?"application/json":"application/octet-stream");
+ c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
+ c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",staging?"application/octet-stream":"application/json");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
  try(OutputStream out=c.getOutputStream()){out.write(data);}
  int code=c.getResponseCode();String payload=read(code>=400?c.getErrorStream():c.getInputStream(),4194304);
@@ -232,7 +244,7 @@ public class Main extends Activity{
  protected void onActivityResult(int req,int res,Intent i){super.onActivityResult(req,res,i);if(req==31&&stageId!=null){
  String id=stageId,a=stageAuth;stageId=stageAuth=null;
  Uri u=i==null?null:i.getData();
- if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,400,"{}");}}
+ if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,499,"{}");}}
  public void onBackPressed(){if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
  protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
  protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>=60000L*timeoutMinutes()){home("已超时退出",true);}else {away=0;web.onResume();}}}
