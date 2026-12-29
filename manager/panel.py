@@ -62,19 +62,19 @@ async function refresh(){
  $('retryNow').disabled=true;
  if(login){btn.disabled=true;btn.textContent='正在验证…';txt('error','')}
  try{
-  const data=await request('status');
+  const started=performance.now();const data=await request('status');
   if(!key)return;
   if(failures)fetched31=0;
-  draw(data);$('lost').hidden=true;txt('error','');
-  if(failures)toast('连接已恢复');
+  draw(data);linkSample(performance.now()-started);$('lost').hidden=true;txt('error','');
+  if(failures)toast(isPrivate28()?'Tailscale 远程连接已恢复':'热点连接已恢复');
   failures=0;nextTry=0;
  }catch(e){
   if(login||!key){key='';failures=0;nextTry=0;txt('error',e.message);return}
   const delay=[3,6,12,24,30][Math.min(4,failures++)];
   nextTry=Date.now()+delay*1000;
-  $('lost').hidden=false;
-  txt('offlineTitle','连接中断 · 显示上次数据');
-  txt('offlineNote','上次更新 '+$('sample').textContent+'。请确认已连接红米热点，约 '+delay+' 秒后重试。');
+  $('lost').hidden=false;linkDown(e.message);
+  txt('offlineTitle',(isPrivate28()?'远程连接':'热点连接')+'中断 · 显示上次数据');
+  txt('offlineNote',e.message+'。上次更新 '+$('sample').textContent+'，约 '+delay+' 秒后重试。');
  }finally{
   busy=false;$('retryNow').disabled=false;
   if(login){btn.disabled=false;btn.textContent='登录'}
@@ -129,7 +129,7 @@ s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;poin
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
 s=s.replace("Violet 4.7","Violet 2.0")
-s=s.replace('Violet 2.0','Violet 2.7').replace('客户端 2.0','客户端 2.7')
+s=s.replace('Violet 2.0','Violet 2.8').replace('客户端 2.0','客户端 2.8')
 s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
 a=s.index("$('upload31').onclick=")
 b=s.index('\n',a)
@@ -149,4 +149,42 @@ s=s[:a]+"""async function stage40(builtin){
 $('builtin40').onclick=()=>stage40(true);
 $('upload31').onclick=()=>stage40(false);
 """+s[b:]
+
+s=s.replace('</style>','''#link28{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:16px;background:var(--paper);margin:12px 0;flex-wrap:wrap;font-size:14px}
+#link28 span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#link28 b{font-size:14px}#link28 small{font-size:12px}#link28 i{width:8px;height:8px;background:#119875;border-radius:50%}
+#link28.down i{background:#ed8640}#link28.down b{color:var(--bad)}
+#lost button{margin:5px 3px 0 0;font-size:13px;padding:10px}
+@media(max-width:390px){#link28{padding:11px;gap:6px}#link28 b{font-size:13px}#link28 small{font-size:11px}}
+</style>''',1)
+s=s.replace('<div id="lost"', '''<div id="link28" data-via="local">
+<span><i></i><b id="kind28">本地热点</b></span>
+<span title="管理请求往返时间"><small>延迟</small><b id="ms28">—</b></span>
+<span><small>在线</small><b id="up28">—</b></span></div>
+<div id="lost"''',1)
+s=s.replace('<button id="backWifi">','<button id="smart28">智能连接</button><button id="backWifi">')
+s=s.replace("let failures=0,nextTry=0;", """let linkSince28=null,linkLast28=null;
+function isPrivate28(){return $('link28').dataset.via==='remote'}
+function clock28(){
+ if(linkSince28===null)return;
+ const n=Math.floor(Math.max(0,performance.now()-linkSince28)/1000);
+ txt('up28',[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':'));
+}
+function linkSample(ms){
+ const now=performance.now();
+ if(linkSince28===null||now-linkLast28>30000)linkSince28=now;
+ linkLast28=now;$('link28').classList.remove('down');txt('kind28',isPrivate28()?'远程在线':'热点在线');
+ txt('ms28',Math.max(1,Math.round(ms))+' ms');clock28()
+}
+function linkDown(reason){
+ linkSince28=linkLast28=null;$('link28').classList.add('down');
+ txt('kind28',isPrivate28()?'远程离线':'热点离线');txt('ms28','—');txt('up28','—');
+ if(failures===1)toast(reason||'连接中断，正在重试')
+}
+setInterval(()=>{if(!document.hidden)clock28()},1000);
+$('smart28').onclick=()=>{if(confirm('结束本次登录，重新选择已绑定的网络？')){logout();wire.postMessage(JSON.stringify({id:'0',path:'/smart'}))}};
+let failures=0,nextTry=0;""")
+s=s.replace('function logout(){','function logout(){linkSince28=linkLast28=null;failures=0;nextTry=0;')
+s=s.replace('在本机加密保存，下次用指纹或锁屏密码验证','按连接方式分别加密保存，下次用指纹或锁屏密码验证')
+assert 'linkSample(performance.now()-started)' in s and 'data-via="local"' in s and 'id="smart28"' in s
 Path("assets/panel.html").write_text(s)
