@@ -15,9 +15,9 @@
 
 ## Android 客户端
 
-[下载 Violet 管理 1.1 APK](https://github.com/buailove/Violet/raw/main/dist/VioletManager-1.1.apk) · [登录指南和客户端源码](manager/)
+[下载 Violet 管理 1.4 精简版 APK](https://github.com/buailove/Violet/raw/main/dist/VioletManager-1.4.apk) · [登录指南和客户端源码](manager/)
 
-安装在连接红米热点的手机上，支持 Android 11 及以上版本。首次核对证书后，可勾选「记住登录」，下次使用指纹或锁屏密码解锁。1.0 可直接覆盖安装，红米端保持 3.1。
+安装在连接红米热点的手机上，支持 Android 11 及以上版本。首次核对证书后，可勾选「记住登录」，下次使用指纹或锁屏密码解锁。原签名 1.0 至 1.3 和 1.4 Beta 1 可覆盖升级。红米只需运行 3.1 后台服务，无需安装管理 APK。
 
 ## 适用环境
 

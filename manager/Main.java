@@ -53,6 +53,10 @@ public class Main extends Activity{
   pref.edit().remove("encrypted").remove("iv").apply();
   try{store().deleteEntry(ALIAS);}catch(Exception ignored){}
  }
+ int timeoutMinutes(){return pref.getInt("lockMinutes",2);}
+ void sendTimeout(){
+  if(port!=null)port.postMessage(new WebMessage("{\"event\":\"timeout\",\"minutes\":"+timeoutMinutes()+"}"));
+ }
  void signalLogin(String state){
   if(port!=null)try{port.postMessage(new WebMessage("{\"event\":\""+state+"\"}"));}catch(Exception ignored){}
  }
@@ -172,7 +176,11 @@ public class Main extends Activity{
  JSONObject o=new JSONObject(m.getData());String id=o.getString("id"),path=o.getString("path"),raw=o.optString("auth");
  if(!id.matches("[0-9]{1,12}"))return;
  if(path.equals("/exit")){home("已退出本次管理",false);return;}
- if(path.equals("/quick")){verifyLogin(g,null);return;}
+ if(path.equals("/timeout")){
+ int minutes=o.optInt("minutes",0);
+ if(minutes==2||minutes==5||minutes==15)pref.edit().putInt("lockMinutes",minutes).apply();
+ sendTimeout();return;}
+ if(path.equals("/quick")){sendTimeout();verifyLogin(g,null);return;}
  String auth="Bearer 🔒".equals(raw)?unlocked:raw;
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
  if(path.equals("/stage")){
@@ -188,7 +196,7 @@ public class Main extends Activity{
  });web.loadDataWithBaseURL(BASE,page,"text/html","UTF-8",BASE);}
  void reply(int g,String id,int code,String body){if(gen!=g||port==null)return;try{port.postMessage(new WebMessage(new JSONObject().put("id",id).put("status",code).put("body",body).toString()));}catch(Exception ignored){}}
  void post(int g,String id,String path,String auth,String body,Uri file,boolean remember){
- Network n=network;String s=host,h=expected;
+ Network previous=network;String s=host,h=expected;
  pool.execute(()->{
  HttpsURLConnection c=null;
  try{
@@ -196,14 +204,23 @@ public class Main extends Activity{
  if(file!=null){try(InputStream in=getContentResolver().openInputStream(file)){data=bytes(in,12582912);}catch(Exception e){runOnUiThread(()->reply(g,id,400,"{}"));return;}}
  else data=body.getBytes(StandardCharsets.UTF_8);
  if(h.isEmpty()||g!=gen)return;
+ Network n=previous;
+ NetworkCapabilities caps=cm.getNetworkCapabilities(n);
+ if(caps==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)){
+  Network replacement=wifi();
+  if(replacement==null||!s.equals(gateway(replacement)))throw new IOException();
+  n=replacement;
+ }
  c=(HttpsURLConnection)n.openConnection(new URL("https://"+s+":8444"+path),java.net.Proxy.NO_PROXY);
  c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(file==null?15000:60000);c.setRequestMethod("POST");c.setUseCaches(false);
  c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",file==null?"application/json":"application/octet-stream");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
  try(OutputStream out=c.getOutputStream()){out.write(data);}
  int code=c.getResponseCode();String payload=read(code>=400?c.getErrorStream():c.getInputStream(),4194304);
+ final Network verified=n;
  runOnUiThread(()->{
   if(gen!=g)return;
+  network=verified;
   if(code==401&&auth.equals(unlocked)){forgetLogin();signalLogin("forgot");}
   reply(g,id,code,payload);
   if(remember&&code==200)verifyLogin(g,auth);
@@ -218,6 +235,6 @@ public class Main extends Activity{
  if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,400,"{}");}}
  public void onBackPressed(){if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
  protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
- protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>120000){home("已超时退出",true);}else web.onResume();}}
+ protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>=60000L*timeoutMinutes()){home("已超时退出",true);}else {away=0;web.onResume();}}}
  protected void onDestroy(){closePanel();pool.shutdownNow();super.onDestroy();}
 }

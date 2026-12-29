@@ -41,7 +41,91 @@ s=s.replace("querySelector('button').disabled=false;", """querySelector('button'
 s=s.replace("key=$('pw').value.trim();", "if(busy)return;rememberNext=$('remember').checked;key=$('pw').value.trim();")
 s=s.replace('jobs.set(id,{done,timer});wire.postMessage(JSON.stringify({id,path,auth:',"""const remember=rememberNext&&path==='/api';rememberNext=false;
  jobs.set(id,{done,timer});wire.postMessage(JSON.stringify({id,path,remember,auth:""")
+s=s.replace('<section data-view="3" class="wide"><h2>充电保护', '''<section data-view="3" class="wide"><h2>本机登录 <small>客户端 1.2</small></h2>
+<div class="row"><label for="lockAfter">后台自动锁定</label><select id="lockAfter" disabled><option value="2">2 分钟</option><option value="5">5 分钟</option><option value="15">15 分钟</option></select></div>
+<small>在所选时间内切回应用可继续操作。共用手机建议保留 2 分钟。</small></section>
+<section data-view="3" class="wide"><h2>充电保护''')
+s=s.replace("if(m.event==='unlocked')", """if(m.event==='timeout'){
+ const el=$('lockAfter');el.value=String(m.minutes);el.disabled=false;
+ el.onchange=()=>wire.postMessage(JSON.stringify({id:'0',path:'/timeout',minutes:Number(el.value)}));return}
+ if(m.event==='unlocked')""")
+s=s.replace('连接中断，当前显示上次数据。正在重连…','''<strong id="offlineTitle">连接中断</strong><p id="offlineNote"></p><button id="retryNow">立即重试</button> <button id="backWifi">返回连接页</button>''')
+s=s.replace("if(r.status===429)throw Error('尝试次数过多，请一分钟后再试');","if(r.status===429){logout();throw Error('尝试次数过多，请一分钟后再试')}")
+a=s.index('async function refresh()');b=s.index('\n',a)
+s=s[:a]+"""let failures=0,nextTry=0;
+$('retryNow').onclick=()=>refresh();
+$('backWifi').onclick=disconnect;
+async function refresh(){
+ if(!key||busy)return;
+ busy=true;
+ const login=$('home').hidden,btn=$('form').querySelector('button');
+ $('retryNow').disabled=true;
+ if(login){btn.disabled=true;btn.textContent='正在验证…';txt('error','')}
+ try{
+  const data=await request('status');
+  if(!key)return;
+  if(failures)fetched31=0;
+  draw(data);$('lost').hidden=true;txt('error','');
+  if(failures)toast('连接已恢复');
+  failures=0;nextTry=0;
+ }catch(e){
+  if(login||!key){key='';failures=0;nextTry=0;txt('error',e.message);return}
+  const delay=[3,6,12,24,30][Math.min(4,failures++)];
+  nextTry=Date.now()+delay*1000;
+  $('lost').hidden=false;
+  txt('offlineTitle','连接中断 · 显示上次数据');
+  txt('offlineNote','上次更新 '+$('sample').textContent+'。请确认已连接红米热点，约 '+delay+' 秒后重试。');
+ }finally{
+  busy=false;$('retryNow').disabled=false;
+  if(login){btn.disabled=false;btn.textContent='登录'}
+ }
+}"""+s[b:]
+s=s.replace("setInterval(()=>{if(!document.hidden)refresh()},3200)", "setInterval(()=>{if(!document.hidden&&Date.now()>=nextTry)refresh()},3200)")
 assert 'rememberNext=$' in s and 'id="quickLogin"' in s
 s=re.sub(r',signal:AbortSignal.timeout\([^)]*\)','',s)
 assert 'await fetch(' not in s and "file31').files" not in s
+s=s.replace('客户端 1.2','客户端 1.4')
+s=s.replace('</style>',"""#meterBox h2{gap:6px;flex-wrap:wrap}#meterBox h2 button{padding:9px 11px;font-size:13px;border-radius:15px}
+#meterBox .stats13{display:grid;grid-template-columns:auto 1fr 1fr;text-align:right;gap:9px 14px;margin:14px 0;padding:13px 0;border-block:1px solid var(--line);font-size:14px}
+.stats13 span:nth-child(3n+1){text-align:left;color:var(--dim)}
+.stats13 span:nth-child(3n+2){color:var(--blue)}.stats13 span:nth-child(3n){color:var(--mint)}
+#meterBox.stale canvas{opacity:.34}#meterBox.stale #peak{color:var(--bad)}
+#meterBox .nums{margin-bottom:13px}#meterBox .nums b{font-size:clamp(24px,6.5vw,36px)}
+</style>""")
+s=s.replace('实时网速 <small>最近 60 秒</small>', '''<span id="meterTitle">实时网速</span><span><button id="period13" aria-label="切换统计时长">60 秒</button> <button id="unit13" aria-label="切换速度单位">Mbps</button></span>''')
+s=s.replace(' <small>Mbps</small>', '')
+s=s.replace('<canvas id="chart"></canvas>', '''<canvas id="chart" aria-label="下载与上传速度曲线"></canvas>
+<div class="stats13"><span id="scope13">速度</span><span>↓ 下载</span><span>↑ 上传</span>
+<span>平均</span><span id="avgd">—</span><span id="avgu">—</span>
+<span>峰值</span><span id="maxd">—</span><span id="maxu">—</span></div>''')
+a=s.index('function graph(){')
+b=s.index("txt('peak',points.length",a)
+c=s.index('function volume(',b)
+canvas=s[s.index("const c=$('chart')",a):b].replace('points','visible13').replace('/60000','/span13')
+s=s[:a]+"""let span13=localStorage.period13==='300000'?300000:60000;
+let bytes13=localStorage.unit13==='MB/s';
+$('period13').onclick=()=>{span13=span13===60000?300000:60000;localStorage.period13=span13;graph()};
+$('unit13').onclick=()=>{bytes13=!bytes13;localStorage.unit13=bytes13?'MB/s':'Mbps';graph()};
+function rate13(v){let n=bytes13?v/8:v;return n>0&&n<0.01?'<0.01':n.toFixed(2)}
+function graph(){
+const stale=!$('lost').hidden;
+const visible13=last?points.filter(p=>last.ts-p.t<span13):[];
+const weights=visible13.map(p=>Math.min(p.dt,span13-(last.ts-p.t)));
+const total=weights.reduce((a,b)=>a+b,0);
+const unit=bytes13?'MB/s':'Mbps';
+txt('period13',span13===60000?'60 秒':'5 分钟');txt('unit13',unit);txt('scope13',unit);
+$('meterBox').classList.toggle('stale',stale);
+txt('meterTitle',stale?'上次网速':'实时网速');
+for(const k of ['d','u']){
+ const current=visible13[visible13.length-1];
+ txt(k==='d'?'down':'up',current&&!stale?rate13(current[k]):'—');
+ txt('avg'+k,total?rate13(visible13.reduce((a,p,i)=>a+p[k]*weights[i],0)/total):'—');
+ txt('max'+k,total?rate13(Math.max(...visible13.map(p=>p[k]))):'—');
+}
+txt('peak',stale?'已断开 · '+$('sample').textContent:total?'已统计 '+Math.round(total/1000)+' 秒':'等待采样');
+"""+canvas+"}\n"+s[c:]
+s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)', 'points.push({t:s.ts,d,u,dt:s.ts-last.ts});points=points.filter(p=>s.ts-p.t<300000)')
+s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
+s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
+assert 'dt:s.ts-last.ts' in s and 'visible13' in s
 Path("assets/panel.html").write_text(s)
