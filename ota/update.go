@@ -28,8 +28,8 @@ import (
 	"time"
 )
 
-const releaseCode = 47
-const releaseVersion = "4.7"
+const releaseCode = 48
+const releaseVersion = "4.8"
 const repo = "https://raw.githubusercontent.com/buailove/Violet/main/"
 const target = "violet-android17-arm64"
 
@@ -168,6 +168,16 @@ func updateRequest(w http.ResponseWriter, r *http.Request) {
 		}
 		send(map[string]any{"version": x.version(), "ticket": ticket, "notes": x.Notes})
 	case "install":
+		if !trial.TryLock() {
+			fail("热点忙，请稍后再试")
+			return
+		}
+		busyAP := trial.phase != ""
+		trial.Unlock()
+		if busyAP {
+			fail("请先结束热点试用")
+			return
+		}
 		if ticket == "" || q.Ticket != ticket || time.Now().After(until) || pending.Code <= releaseCode {
 			fail("请重新检查更新")
 			return

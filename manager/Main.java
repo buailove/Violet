@@ -24,7 +24,7 @@ public class Main extends Activity{
  volatile int gen;long away;Network network;String host,expected;String stageId,stageAuth;
  final ExecutorService pool=Executors.newFixedThreadPool(3);
  static final String BASE="https://violet.invalid/";
- int purple=0xff5945d6,ink=0xff1a2140,slate=0xff55617b;
+ int purple=0xff365fe6,ink=0xff1a2140,slate=0xff55617b;
  int d(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  void bg(View v,int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(d(r));v.setBackground(g);}
  void add(View v,int gap){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=d(gap);screen.addView(v,p);}
@@ -121,9 +121,15 @@ public class Main extends Activity{
  void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
- text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.9",14,slate,30);
+ TextView brand=text("Violet 管理   /   3.0",23,-1,0);
+ brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+ brand.setPadding(d(20),d(21),d(20),d(8));
+ GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff292961,0xff146865});
+ float r=d(21);head.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});brand.setBackground(head);
+ TextView sub=text("Redmi Note 7 Pro    ·    "+(pref.contains("pin")?"已绑定":"等待首次配对"),14,0xffcaf2ea,22);
+ sub.setPadding(d(20),0,d(20),d(21));
+ GradientDrawable bottom=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff292961,0xff146865});
+ bottom.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});sub.setBackground(bottom);
  if(pref.contains("pin")){
   button("智能连接",v->smartConnect(true));
   text("优先匹配已绑定的热点，其次使用已授权的 Tailscale 私网。",14,slate,20);
@@ -278,7 +284,7 @@ public class Main extends Activity{
  if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
  stageId=id;stageAuth=auth;
  try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,424,"{}");}return;}
- if(!path.equals("/remote")&&!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ if(!path.equals("/hotspot")&&!path.equals("/remote")&&!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
  String body=o.optString("body","");
  boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
  post(g,id,path,auth,body,null,remember);
@@ -325,7 +331,7 @@ public class Main extends Activity{
  }
  URL target=new URL("https://"+s+":8444"+path);
  c=(HttpsURLConnection)(useDefault?target.openConnection(java.net.Proxy.NO_PROXY):n.openConnection(target,java.net.Proxy.NO_PROXY));
- c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
+ c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/hotspot")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
  c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",staging?"application/octet-stream":"application/json");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
  try(OutputStream out=c.getOutputStream()){out.write(data);}

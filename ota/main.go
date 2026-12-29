@@ -251,6 +251,8 @@ func handler(address string) http.HandlerFunc {
 			buf := snapshot
 			mu.Unlock()
 			w.Write(buf)
+		case "/hotspot":
+			trial.handle(w, r)
 		case "/remote":
 			remoteRequest(w, r, address)
 		case "/adguard":
@@ -365,7 +367,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V47_OK")
+		fmt.Println("V48_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -380,6 +382,7 @@ func main() {
 	if len(key) < 12 {
 		return
 	}
+	trial.start()
 	go watchPrivate()
 	var ledger Ledger
 	if raw := read("usage.json"); raw != "" && json.Unmarshal([]byte(raw), &ledger) != nil {
