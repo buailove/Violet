@@ -116,7 +116,7 @@ func (j *journal) observe(at, ap, up string, valid bool) {
 	case !valid:
 		label = "未读到共享网络状态"
 	case ap != "" && (up == "" || up == "null"):
-		label = "热点已开启，暂无上游"
+		label = "热点已开启，上游未识别"
 	case ap != "":
 		label = ap + " → " + up
 	}
@@ -145,7 +145,6 @@ func (w *writer) save(l Ledger) bool {
 }
 
 var apRe = regexp.MustCompile("(?m)^[ \\t]*((?:wlan|swlan|softap|ap)[0-9_.-]+) - TetheredState - lastError = 0")
-var upRe = regexp.MustCompile("Current upstream: *([a-zA-Z0-9_.-]+)")
 
 func field(r *regexp.Regexp, s string) string {
 	a := r.FindStringSubmatch(s)
@@ -369,7 +368,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V49_OK")
+		fmt.Println("V50_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -409,7 +408,7 @@ func main() {
 			t = cmd("dumpsys", "tethering")
 		}
 		ap := field(apRe, t)
-		up := field(upRe, t)
+		up := upstreamFor(ap, t, cmd)
 		a := addr(ap)
 		if a != last && srv != nil {
 			srv.Close()
@@ -453,7 +452,8 @@ func main() {
 			}
 			hist = append(hist, map[string]any{"date": k[5:], "bytes": p.Rx + p.Tx, "valid": exists})
 		}
-		data49 := cmd("settings", "get", "global", "mobile_data")
+		data49 := dataSetting(sim, cmd)
+		typ, op = simLabels(typ), simLabels(op)
 		home.tick(up, ready(sim), data49)
 		b, _ := json.Marshal(map[string]any{"home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
 		mu.Lock()

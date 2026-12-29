@@ -154,7 +154,7 @@ func (h *homePolicy) handle(w http.ResponseWriter, r *http.Request) {
 		fail("无法保存设置")
 		return
 	}
-	if cmd("settings", "get", "global", "mobile_data") != "1" && !runFor(6, "/system/bin/svc", "data", "enable") {
+	if dataSetting(cmd("getprop", "gsm.sim.state"), cmd) != "1" && !runFor(6, "/system/bin/svc", "data", "enable") {
 		h.save(prev)
 		fail("红米无法开启移动数据，请检查系统设置")
 		return
