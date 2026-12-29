@@ -81,8 +81,8 @@ nav button{min-height:46px;border-radius:16px}#toast{bottom:90px}#routebox{margi
 #agNums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}#agNums div{padding:14px;background:var(--bg);border-radius:16px}#agNums b{display:block;font-size:21px;margin-top:5px}
 #agMsg{font-size:14px;margin-top:12px;color:var(--dim)}#agTools input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 4.6 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 4.6 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 4.7 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 4.7 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section data-view="0" id="routebox">
@@ -139,6 +139,15 @@ nav button{min-height:46px;border-radius:16px}#toast{bottom:90px}#routebox{margi
 <small>使用上方 AdGuard Home 账号。点击下方选项读取，日志仅在本页显示。</small>
 <fieldset id="agSet"><div id="agTabs"><button data-ag="stats">统计</button><button data-ag="filters">过滤</button><button data-ag="dns">上游</button><button data-ag="logs">日志</button></div>
 <div id="agBody"></div></fieldset><div id="agMsg" role="status"></div></section>
+<section class="wide" data-view="3" id="private47">
+<h2>远程管理 <small id="remoteBadge">Tailscale</small></h2>
+<small>两台手机登录同一 Tailscale 私网并开启 VPN。连接红米热点后检测，只授权自己的主力手机。</small>
+<div class="row"><span>红米私网地址</span><b id="redIP">待检测</b></div>
+<label for="peerIP">主力手机的 Tailscale IPv4</label>
+<div class="field"><input id="peerIP" placeholder="100.x.x.x" autocomplete="off" inputmode="decimal" maxlength="15"><button id="remoteCheck">检测私网</button></div>
+<div class="field"><button class="primary" id="remoteOn" disabled>开启远程管理</button><button id="remoteOff" hidden>关闭授权</button></div>
+<p role="status" id="remoteNote" style="overflow-wrap:anywhere"></p>
+<small>默认关闭。请核对两端地址，启用后该设备可使用管理密码访问全部面板。不会开放公网端口或转发其他内网服务。</small></section>
 <section class="wide" data-view="3"><h2>运行维护</h2>
 <div class="row"><div>自动修复上游连接<br><small id="repairStatus"></small></div><input type="checkbox" id="repair" aria-label="启用自动修复"></div>
 <small>连续 90 秒没有上游时请求扫描 WiFi，间隔至少 5 分钟。不会开关飞行模式或强制切换数据卡。</small>
@@ -167,12 +176,12 @@ nav button{min-height:46px;border-radius:16px}#toast{bottom:90px}#routebox{margi
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 4.6 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 4.7 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
 function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
-function logout(){clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+function logout(){resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
 for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
 for(const id of ['group','node'])$(id).replaceChildren();
 txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
@@ -436,6 +445,34 @@ async function agRun(action,extra={}){
  finally{if(epoch===agEpoch)$('agSet').disabled=false}
 }
 for(const b of document.querySelectorAll('[data-ag]'))b.onclick=()=>agRun(b.dataset.ag);
+let red47='';
+function resetRemote(){
+ red47='';txt('redIP','待检测');txt('remoteBadge','Tailscale');txt('remoteNote','');$('peerIP').value='';$('peerIP').disabled=false;$('remoteOn').disabled=true;$('remoteOff').hidden=true;$('remoteCheck').disabled=false
+}
+async function env47(action){
+ if(!key)return;
+ const e=generation,peer=$('peerIP').value.trim();
+ if(Number(planData?.version||0)<4.7)return txt('remoteNote','请先升级红米服务端至 4.7 并重新连接。');
+ if(action==='enable'&&(!peer||peer===red47))return txt('remoteNote','请填写主力手机自己的 Tailscale 地址。');
+ if(action==='enable'&&!confirm('授权 '+peer+' 通过私网访问红米管理面板？原授权会被替换。'))return;
+ if(action==='disable'&&!confirm('关闭红米远程访问并撤销授权？'))return;
+ const btn=$('remoteCheck');btn.disabled=$('remoteOn').disabled=$('remoteOff').disabled=true;
+ txt('remoteNote','正在检测…');
+ try{
+ const v=await native31('remote',JSON.stringify({action,peer,host:red47}));
+ if(e!==generation)return;
+ if(v.error)throw Error(v.error);
+ red47=v.host||'';txt('redIP',red47||'未检测到');
+ txt('remoteBadge',v.ready?'已监听':v.enabled?'等待私网':'已关闭');
+ $('peerIP').value=v.peer||v.clientIP||'';$('peerIP').disabled=!!v.remote;
+ $('remoteOn').disabled=!!v.remote||!red47;
+ txt('remoteOn',v.enabled?'更新授权':'开启远程管理');
+ $('remoteOff').hidden=!!v.remote||!v.enabled;$('remoteOff').disabled=false;
+ txt('remoteNote',v.remote?'当前通过私网访问。修改授权需重新连接红米热点。':v.message||(!red47?'请在红米打开 Tailscale 并确认已连接。':v.ready?(v.app?'已绑定。退出到连接页，切换到移动数据，点「远程连接」。':'请在主力手机管理 2.7 中通过热点再次检测，以绑定远程证书。'):'请核对主力手机的私网地址，再开启授权。'));
+ }catch(err){if(e===generation){txt('remoteNote',err.message+' 请重新检测。');$('remoteOff').disabled=false}}
+ finally{if(e===generation)btn.disabled=false}
+}
+$('remoteCheck').onclick=()=>env47('status');$('remoteOn').onclick=()=>env47('enable');$('remoteOff').onclick=()=>env47('disable');
 async function native31(path,body){
 const k=key;if(!k)throw Error('请登录');let r=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+k},body,signal:AbortSignal.timeout(path==='stage'||path==='ota'||path==='subscriptions'||path==='adguard'?62000:12000)});
 if(k!==key)throw Error('会话已更新');if(!r.ok)throw Error(r.status===409?'请检查 SIM 状态或稍后重试':r.status===400?'文件格式或大小不符合要求':'操作失败，请核对权限和连接');return r.json()}

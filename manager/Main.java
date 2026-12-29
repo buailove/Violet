@@ -61,7 +61,7 @@ public class Main extends Activity{
   if(port!=null)try{port.postMessage(new WebMessage("{\"event\":\""+state+"\"}"));}catch(Exception ignored){}
  }
  void verifyLogin(int g,String save){
-  boolean saving=save!=null;
+  if(tail(host))return;boolean saving=save!=null;
   if(g!=gen||prompt!=null||expected.isEmpty()||(!saving&&!pref.contains("encrypted")))return;
   if(!saving)signalLogin("available");
   final CancellationSignal token=new CancellationSignal();
@@ -110,12 +110,16 @@ public class Main extends Activity{
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
  text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.6",14,slate,30);
+ text("Redmi Note 7 Pro    /    客户端 2.7",14,slate,30);
  text("热点网关  ·  HTTPS 8444",14,slate,8);
  ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
  ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
  go=button("连接并验证证书",v->connect());
  status=text(note,15,slate,16);
+ if(pref.contains("remotePin")){
+  button("远程连接 · "+pref.getString("remoteHost",""),v->connectRemote());
+  text("通过 Tailscale 私网访问。关闭远程授权请连接红米热点，进入系统页。",14,slate,15);
+ }else text("远程管理 · 先通过热点登录，在「系统」中配置 Tailscale。",14,slate,15);
  if(!saved.isEmpty()){
  text("已绑定  "+saved,15,ink,5);TextView fp=text(group(pref.getString("pin","")),12,slate,9);fp.setTypeface(android.graphics.Typeface.MONOSPACE);
  if(pref.contains("encrypted"))button("清除已保存的登录",v->{forgetLogin();home("已清除密码，证书绑定已保留",false);});
@@ -123,23 +127,49 @@ public class Main extends Activity{
  text("连接红米热点后再打开本应用。首次连接需要核对红米的 SHA-256 证书指纹。勾选记住登录后，密码会加密保存在这台手机上。",14,slate,10);
  if(auto&&!saved.isEmpty()&&saved.equals(gw))connect();}
  String group(String h){return h.replaceAll("(.{8})(?!$)","$1 ").trim();}
+ boolean tail(String s){
+  try{if(s==null||!s.matches("100[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}"))return false;
+   InetAddress ip=InetAddress.getByName(s);int b=ip.getAddress()[1]&255;
+   return ip instanceof Inet4Address&&b>=64&&b<=127&&s.equals(ip.getHostAddress());
+  }catch(Exception e){return false;}
+ }
+ String vpnIP(){
+  Network active=cm.getActiveNetwork();
+  if(active==null)return "";
+  NetworkCapabilities caps=cm.getNetworkCapabilities(active);
+  LinkProperties props=cm.getLinkProperties(active);
+  if(caps==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)||props==null)return "";
+  for(LinkAddress a:props.getLinkAddresses()){
+   String value=a.getAddress().getHostAddress();if(tail(value))return value;
+  }
+  return "";
+ }
+ void connectRemote(){
+  String s=pref.getString("remoteHost",""),pin=pref.getString("remotePin",""),peer=vpnIP();
+  if(!tail(s)||!pin.matches("[0-9a-f]{64}")){status.setText("请先连接热点，在系统页授权远程管理。");return;}
+  if(!tail(peer)||!peer.equals(pref.getString("remotePeer",""))){status.setText("请先开启 Tailscale，并使用已授权的主力手机地址。");return;}
+  host=s;expected=pin;network=null;checkServer(s,null,pin,true);
+ }
  void connect(){
  String s=ip.getText().toString().trim();Network n=wifi();
  if(n==null){status.setText("请先连接红米的 Wi-Fi 热点。");return;}
  if(!local(s)){status.setText("请填写局域网 IPv4 地址，不要带端口。");return;}
  String bound=pref.getString("host","");if(!bound.isEmpty()&&!s.equals(bound)){status.setText("地址与绑定记录不同，请先核对 Wi-Fi 和热点地址。若网关确已改变，解除绑定后重新验证。");return;}
- host=s;network=n;expected=pref.getString("pin","");String known=expected;int id=++gen;
+ host=s;network=n;expected=pref.getString("pin","");checkServer(s,n,expected,false);
+ }
+ void checkServer(String s,Network n,String known,boolean remote){
+ int id=++gen;
  status.setText("正在核对证书…");go.setEnabled(false);ip.setEnabled(false);
  pool.execute(()->{
- Pin pin=new Pin(s,known);String result="无法连接。检查红米热点地址、8444 服务和手机本地网络权限。";
- try(Socket raw=n.getSocketFactory().createSocket()){
+ Pin pin=new Pin(s,known);String result=remote?"私网连接失败，请确认两端 Tailscale 在线、允许入站且红米地址未变。":"无法连接。检查红米热点地址、8444 服务和手机本地网络权限。";
+ try(Socket raw=remote?new Socket(java.net.Proxy.NO_PROXY):n.getSocketFactory().createSocket()){
   raw.connect(new InetSocketAddress(s,8444),6000);raw.setSoTimeout(6000);
   try(SSLSocket sock=(SSLSocket)pin.factory().createSocket(raw,s,8444,true)){sock.startHandshake();if(!known.isEmpty()&&known.equals(pin.seen))result="ok";}
  }catch(Exception e){if(e instanceof SSLException)result="证书无效，请核对手机时间、证书有效期和热点地址。";}
  String r=result;
  runOnUiThread(()->{if(gen!=id||isDestroyed())return;go.setEnabled(true);ip.setEnabled(true);
  if("ok".equals(r)){openPanel();return;}
- if(!pin.seen.isEmpty()&&known.isEmpty()){pair(s,pin.seen);return;}
+ if(!remote&&!pin.seen.isEmpty()&&known.isEmpty()){pair(s,pin.seen);return;}
  status.setText(!pin.seen.isEmpty()&&!known.equals(pin.seen)?"已阻止连接：证书指纹发生变化。请在红米上独立核对，暂勿输入密码。":r);});
  });}
  void pair(String s,String seen){
@@ -160,6 +190,7 @@ public class Main extends Activity{
  void openPanel(){
  String page;
  try{page=read(getAssets().open("panel.html"),300000);}catch(Exception e){home("页面载入失败",false);return;}
+ if(tail(host))page=page.replace("</head>","<style>label:has(#remember),#remember,.light{display:none!important}</style></head>").replace("红米证书已验证","远程连接 · 证书已验证，请输入密码");
  int g=++gen;
  web=new WebView(this);attach(web);WebSettings w=web.getSettings();
  w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setBlockNetworkLoads(true);w.setDomStorageEnabled(true);w.setJavaScriptEnabled(true);w.setSaveFormData(false);w.setSavePassword(false);w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);w.setCacheMode(WebSettings.LOAD_NO_CACHE);
@@ -188,7 +219,7 @@ public class Main extends Activity{
  if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
  stageId=id;stageAuth=auth;
  try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,424,"{}");}return;}
- if(!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ if(!path.equals("/remote")&&!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
  String body=o.optString("body","");
  boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
  post(g,id,path,auth,body,null,remember);
@@ -217,13 +248,19 @@ public class Main extends Activity{
  }else data=body.getBytes(StandardCharsets.UTF_8);
  if(h.isEmpty()||g!=gen)return;
  Network n=previous;
+ boolean remote=tail(s);
+ if(remote){
+  if(!s.equals(pref.getString("remoteHost",""))||!vpnIP().equals(pref.getString("remotePeer",""))||!tail(pref.getString("remotePeer","")))throw new IOException();
+ }else{
  NetworkCapabilities caps=cm.getNetworkCapabilities(n);
  if(caps==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)){
   Network replacement=wifi();
   if(replacement==null||!s.equals(gateway(replacement)))throw new IOException();
   n=replacement;
  }
- c=(HttpsURLConnection)n.openConnection(new URL("https://"+s+":8444"+path),java.net.Proxy.NO_PROXY);
+ }
+ URL target=new URL("https://"+s+":8444"+path);
+ c=(HttpsURLConnection)(remote?target.openConnection(java.net.Proxy.NO_PROXY):n.openConnection(target,java.net.Proxy.NO_PROXY));
  c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
  c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",staging?"application/octet-stream":"application/json");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
@@ -234,6 +271,21 @@ public class Main extends Activity{
   if(gen!=g)return;
   network=verified;
   if(code==401&&auth.equals(unlocked)){forgetLogin();signalLogin("forgot");}
+  if(!remote&&code==200&&path.equals("/remote")){
+   try{
+    JSONObject v=new JSONObject(payload);
+    String addr=v.optString("host"),fp=v.optString("pin"),peer=v.optString("peer"),mine=vpnIP();
+    if(!v.has("error")&&!v.optBoolean("remote",true)){
+     if(v.optBoolean("ready")&&tail(addr)&&tail(peer)&&fp.matches("[0-9a-f]{64}")){
+      pref.edit().putString("remoteHost",addr).putString("remotePin",fp).putString("remotePeer",peer).apply();
+     }else if(!v.optBoolean("enabled",true)){
+      pref.edit().remove("remoteHost").remove("remotePin").remove("remotePeer").apply();
+     }
+     v.put("clientIP",mine);v.put("app",true);
+    }
+    reply(g,id,code,v.toString());return;
+   }catch(Exception ignored){reply(g,id,502,"{}");return;}
+  }
   reply(g,id,code,payload);
   if(remember&&code==200)verifyLogin(g,auth);
  });
