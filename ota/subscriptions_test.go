@@ -1,0 +1,83 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const subFixture = "proxy-providers:\n  示例:\n    type: http\n    url: 'https://a.example/old'\n    health-check:\n      interval: 100\n  Other:\n    type: http\n    url: https://b.example/xx\n    interval: 600\nrules:\n  - MATCH,DIRECT\n"
+
+func TestSubPatch(t *testing.T) {
+	lines := strings.Split(subFixture, "\n")
+	x, ok := subBlock(lines, "示例")
+	if !ok || x.host != "a.example" || x.seconds != 0 {
+		t.Fatal(x)
+	}
+	b := string(x.patch(lines, "", 3600))
+	if b != strings.Replace(subFixture, "示例:", "示例:\n    interval: 3600", 1) {
+		t.Fatal(b)
+	}
+	x, ok = subBlock(strings.Split(b, "\n"), "示例")
+	if !ok || x.seconds != 3600 {
+		t.Fatal(x)
+	}
+	updated := string(x.patch(strings.Split(b, "\n"), "https://new.example/user?b=2", 7200))
+	if strings.Contains(updated, "a.example") || !strings.Contains(updated, "      interval: 100") || !strings.Contains(updated, "interval: 7200") {
+		t.Fatal(updated)
+	}
+	for _, v := range []string{"header:", "<<: *all", "url: https://other.example", "interval: 12s", "type: http"} {
+		if _, ok := subBlock(strings.Split(strings.Replace(subFixture, "    health-check:", "    "+v, 1), "\n"), "示例"); ok {
+			t.Fatal(v)
+		}
+	}
+	if !subURL("https://a.example/sub?id=1&n=2") {
+		t.Fatal("url")
+	}
+	for _, s := range []string{"http://a.example", "https://a.example@127.0.0.1", "https://localhost", "https://192.168.1.1", "https://a.example/\nfoo", "https://a.example:9090"} {
+		if subURL(s) {
+			t.Fatal(s)
+		}
+	}
+}
+func TestSubRollback(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		p := filepath.Join(t.TempDir(), "sub.yaml")
+		old := []byte(subFixture)
+		next := []byte(strings.Replace(subFixture, "a.example", "new.example", 1))
+		if e := os.WriteFile(p, old, 0600); e != nil {
+			t.Fatal(e)
+		}
+		loads := 0
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != "PUT" || r.Header.Get("Authorization") != "Bearer test" {
+				t.Error("request")
+			}
+			switch r.URL.Path {
+			case "/configs":
+				loads++
+			case "/providers/proxies/示例":
+				if fail {
+					w.WriteHeader(500)
+					return
+				}
+			default:
+				t.Error("path")
+			}
+			w.WriteHeader(204)
+		}))
+		c := subController{server.URL, "test"}
+		err := c.apply(p, "示例", old, next)
+		server.Close()
+		b, _ := os.ReadFile(p)
+		if fail && (loads != 2 || err == nil || string(b) != string(old)) || !fail && (loads != 1 || err != nil || string(b) != string(next)) {
+			t.Fatal(loads, err)
+		}
+		if replaceSub(p, []byte("stale"), next) == nil {
+			t.Fatal("stale write")
+		}
+	}
+}
