@@ -462,6 +462,7 @@ func main() {
 			}
 		}
 		owner.sync(ap, nil)
+		go maintain65(ap)
 		peers, available := collect62(ap, nil)
 		route.Observed = forwarded63.evidence(ap)
 		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)

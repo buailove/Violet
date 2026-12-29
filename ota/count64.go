@@ -20,6 +20,9 @@ var pairTag64 = regexp.MustCompile(`^Violet64_(out|in)_([A-Za-z0-9.-]+)_([a-z0-9
 var tag64 = regexp.MustCompile(`^Violet64_(up|down)_([A-Za-z0-9_.-]+)_([0-9.]+)_([0-9a-f]{12})$`)
 
 func (r rule64) tag() string {
+	if strings.Contains(r.IP, ":") {
+		return strings.Join([]string{"Violet65", r.Dir, r.AP, r.IP, strings.ReplaceAll(r.MAC, ":", "")}, "_")
+	}
 	if r.Dir == "out" || r.Dir == "in" {
 		return "Violet64_" + r.Dir + "_" + r.AP + "_" + r.IP
 	}
@@ -51,16 +54,22 @@ func (r rule64) args(op string) []string {
 	} else {
 		a = append(a, "-o", r.AP, "-d", r.IP+"/32")
 	}
+	if strings.Contains(r.IP, ":") {
+		a[len(a)-1] = r.IP + "/128"
+	}
 	return append(a, "-m", "comment", "--comment", r.tag())
 }
 func parseCounts64(raw string) map[rule64]uint64 {
+	return parseFamily65(raw, parseRule64)
+}
+func parseFamily65(raw string, parse func(string) (rule64, bool)) map[rule64]uint64 {
 	out := map[rule64]uint64{}
 	for _, line := range strings.Split(raw, "\n") {
 		f := strings.Fields(line)
 		if len(f) < 9 || f[len(f)-1] != "*/" || f[len(f)-3] != "/*" {
 			continue
 		}
-		r, ok := parseRule64(f[len(f)-2])
+		r, ok := parse(f[len(f)-2])
 		if !ok {
 			continue
 		}
@@ -116,7 +125,10 @@ func desired64(ap string, clients map[string]string) map[rule64]bool {
 	return want
 }
 func reconcile64(run run64, want map[rule64]bool) error {
-	got, e := readCounts64(run)
+	return reconcileFamily65(run, want, readCounts64)
+}
+func reconcileFamily65(run run64, want map[rule64]bool, load func(run64) (map[rule64]uint64, error)) error {
+	got, e := load(run)
 	if e != nil {
 		return e
 	}
@@ -146,7 +158,7 @@ func reconcile64(run run64, want map[rule64]bool) error {
 	if len(added) == 0 && len(got) == len(want) {
 		return nil
 	}
-	got, e = readCounts64(run)
+	got, e = load(run)
 	if e != nil {
 		return e
 	}

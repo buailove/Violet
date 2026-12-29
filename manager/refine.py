@@ -1,8 +1,8 @@
 from pathlib import Path
 
 def refine(s):
-    s=s.replace('Violet 4.0','Violet 4.6').replace('客户端 4.0','客户端 4.6').replace('</style>',Path('refine.css').read_text()+'</style>',1)
-    s=s.replace('</span>Violet 4.6 <small>','</span>Violet <em>4.6</em><small>',1)
+    s=s.replace('Violet 4.0','Violet 4.9').replace('客户端 4.0','客户端 4.9').replace('</style>',Path('refine.css').read_text()+'</style>',1)
+    s=s.replace('</span>Violet 4.9 <small>','</span>Violet <em>4.9</em><small>',1)
     s=s.replace('<h1 id="title">','<div class="heading41"><h1 id="title">').replace('id="sample"></span></div>','id="sample"></span></div></div>',1)
     s=s.replace('>延迟</small><b id="ms28"', '>管理延迟</small><b id="ms28"')
     icons={'0':'M3 4h7v7H3zM14 4h7v4h-7zM3 15h7v5H3zM14 12h7v8h-7z','4':'M2 8Q12 -1 22 8M5.5 12q6.5-6 13 0M9 16q3-3 6 0M12 20h.01','1':'M11 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1M8 17v3M5 20h6M15 10h7v11h-7zM18 18h1','2':'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5','3':'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}
@@ -25,7 +25,7 @@ def refine(s):
     a=s.index('<section class="wide" id="q60"');b=s.index('</section>',a)+10
     block=s[a:b];s=s[:a]+s[b:]
     s=s.replace('<section id="login">','<div id="verify43" role="status">正在验证身份…</div><section id="login">')
-    s=s.replace('Violet 4.6 · 网络管理','登录管理面板').replace('<br>使用 Violet 2.1 管理员密码。','').replace('按连接方式分别加密保存，下次用指纹或锁屏密码验证','热点和远程密码分别加密保存，下次通过系统验证登录。')
+    s=s.replace('Violet 4.9 · 网络管理','登录管理面板').replace('<br>使用 Violet 2.1 管理员密码。','').replace('按连接方式分别加密保存，下次用指纹或锁屏密码验证','热点和远程密码分别加密保存，下次通过系统验证登录。')
     s=s.replace('重试快捷登录','使用指纹或系统验证').replace('<p id="error" class="warn"></p></section>','<p id="error" class="warn"></p><button id="back43" type="button">返回连接页</button></section>',1)
     s=s.replace("if(m.event==='available'||m.event==='forgot')", """if(m.event==='manual43'||m.event==='forgot')document.body.classList.remove('waiting43');
  if(m.event==='manual43'){ $('quickLogin').hidden=false;return }

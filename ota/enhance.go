@@ -161,6 +161,9 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "path65", "on65", "off65", "pause65", "restore65":
+		reply(inspect65(q.Action))
+		return
 	case "count64":
 		if q.Enable == nil {
 			fail("缺少开关状态")

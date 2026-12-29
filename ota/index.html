@@ -143,9 +143,14 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 .avg64>div{padding:12px;background:var(--bg);color:var(--dim);font-size:13px;border-radius:14px}
 .avg64 b{display:block;color:var(--ink);font-size:18px;margin-top:6px}
 #setup60 .avg64 small{margin:4px 0 0;font-size:12px}
+#panel65{margin:16px 0;padding:14px;background:var(--bg);border-radius:16px}
+#panel65 button{width:100%;margin:8px 0;white-space:normal;height:auto;min-height:42px}
+#panel65 button[hidden]{display:none}
+#data65 .row{flex-wrap:wrap;gap:4px;overflow-wrap:anywhere}
+#msg65{display:block;color:var(--fg);overflow-wrap:anywhere}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.4 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 6.4 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.5 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 6.5 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -204,9 +209,19 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div id="totals60"></div><small id="note61"></small>
 <div id="countpanel64" hidden>
 <h2>独立设备计数 <small id="flag64">默认关闭</small></h2>
-<small id="countnote64"></small>
+<small id="countnote64"></small><small id="live47" style="display:block"></small><small id="compare48" style="display:block;margin-top:8px"></small>
 <button id="toggle64" type="button">开启独立计数</button>
 <details><summary>工作方式与限制</summary><small>在红米的 IPv4 转发链按热点地址加入只计数规则，不改变放行或拦截结果。最多跟踪 32 个地址。可能包含后续被拦截的数据，硬件加速和 IPv6 可能漏计。关闭后移除本功能规则，保留已统计用量。</small></details></div>
+<div id="panel65" hidden>
+<h2>转发诊断与 IPv6</h2>
+<small>先读取状态，下载期间隔约 20 秒再读取一次，对比热点 IPv6 增量。只读取状态不会改设置。</small>
+<button id="check65" type="button" class="primary">读取转发状态</button>
+<div id="data65"></div>
+<small id="msg65" role="status"></small>
+<button id="track65" type="button" hidden></button>
+<button id="hal65" type="button" hidden></button>
+<details><summary>计数和恢复说明</summary><small>IPv6 独立计数默认关闭。为最多 16 个非链路本地单播邻居地址增加仅计数的转发规则，按 MAC 汇总，通常每 30 至 60 秒更新地址。规则重建后数据会重置，不并入今日排行。若开启后需卸载或降级，请先关闭并核对清理结果。<br>硬件加速设置对全机网络共享生效，不控制 eBPF。测试结束请恢复原值，必要时重开热点。<br>代理统计来自全机 IPv4/IPv6 的 NAT 和 mangle 表，仅汇总 REDIRECT 与 TPROXY 规则命中字节，可能包括 DNS、重复匹配或仅首包。未覆盖 TUN 等全部代理方式。</small></details>
+</div>
 <h2>设备流量排行 <small>今日累计</small></h2>
 <div id="rates60"></div><small id="hint61"></small>
 <details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。独立计数开启且有读数时优先使用，否则采用驱动计数或活跃 IPv4 转发增量，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
@@ -259,7 +274,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section data-view="3" class="wide"><h2>充电保护</h2><div class="row"><div>自动控制充电<br><small id="range"></small></div><button class="switch" role="switch" id="charge" aria-label="充电保护"></button></div>
 <div id="profiles42"><button data-cycle="55,70">常插电 55–70%</button><button data-cycle="65,80">日常 65–80%</button><button data-cycle="75,90">外出 75–90%</button></div>
 <small id="cycleHint">选择预设仅填入数值，点保存后生效。不会自动开启充电保护。</small><div class="limits"><label>恢复 %<br><input id="lo" type="number" min="40" max="85"></label><label>停充 %<br><input id="hi" type="number" min="60" max="90"></label><button class="primary" id="save">保存</button></div><p>两个阈值至少相差 5 个百分点。保存后等待下一次检查。</p><div class="row"><b>电池温度趋势</b><small>最近 20 次采样</small></div><div id="heat42" hidden></div><small id="heatText">等待采样</small><div class="row"><span>系统管理</span><button class="danger" data-act="reboot">重启红米</button></div></section>
-<section class="wide" data-view="1"><h2>设备收发量 <small id="peerStatus">等待采样</small></h2><div id="peerRows"></div><small>热点驱动计数，方向以接入设备为准。含本地传输，重连或计数器回绕后可能重置，不能作为运营商账单。</small></section>
+<section class="wide" data-view="1"><h2>设备收发量 <small id="peerStatus">等待采样</small></h2><div id="peerRows"></div><small>合并驱动和转发记录，条数不代表在线台数。方向以接入设备为准，驱动可能包含本地传输，重连或计数器回绕后可能重置，不能作为运营商账单。</small></section>
 <section class="wide" data-view="1"><h2>设备策略 <small id="fw"></small></h2><p>选择设备设置备注、上下行各自的速率上限，或阻止它通过热点转发 IPv4 数据。设备仍能连接 WiFi。更换随机 MAC 后需重新设置。</p><input id="filter4" type="search" placeholder="搜索备注、IP 或 MAC" aria-label="筛选设备"><small id="found4"></small><div id="policy"></div><small>限速使用丢包控制。硬件加速、代理转发和 IPv6 流量可能绕过这些规则，请在客户端测速验证。</small></section>
 <section class="wide sync" data-view="2"><div class="flex"><div><b>服务同步</b><br><small id="syncMsg" role="status">只读取状态，不更改配置</small></div><button class="primary" id="syncAll">一键同步</button></div></section>
 <section class="wide" data-view="2" id="clashBox"><h2>Clash 分流 <span class="pill" id="clash"></span></h2>
@@ -326,12 +341,12 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 6.4 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 6.5 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
 function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
-function logout(){state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+function logout(){reset65();state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
 for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
 for(const id of ['group','node'])$(id).replaceChildren();
 txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
@@ -535,7 +550,7 @@ $('restore48').onclick=()=>{if(confirm('恢复旧设置并重新启动热点？'
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hide48();$('pass48').type='password';txt('see48','显示')}});
 $('jump48').onclick=()=>{selectTab(1);window.scrollTo(0,0);api48('read')};
 let guard60=null,checking60=false;
-function selectTab(i){if(i!==2&&guard60){stop60();txt('delay60','已离开服务页，自动切换已停止。')}if(i!==tab){prev61=null;speed61={};hide48();cancel48()}if(i!==2)clearAG();
+function selectTab(i){if(i!==2&&guard60){stop60();txt('delay60','已离开服务页，自动切换已停止。')}if(i!==tab){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');hide48();cancel48()}if(i!==2)clearAG();
 tab=i;txt('title',['网络概览','热点设备','网络服务','系统设置','网络详情'][i]);$('quick').hidden=i!==0;
 for(const el of document.querySelectorAll('[data-view]'))el.hidden=!el.dataset.view.split(',').includes(String(i));
 for(const el of document.querySelectorAll('[data-tab]'))el.classList.toggle('sel',+el.dataset.tab===i);
@@ -865,13 +880,13 @@ function insights(s){
  for(const v of heat){const bar=document.createElement('i');bar.style.height=Math.max(6,Math.min(100,(v-150)/3))+'%';bar.title=(v/10).toFixed(1)+'°C';if(v>=limit*10)bar.style.background='var(--bad)';h.append(bar)}
  txt('heatText',heat.length?'最近 '+heat.length+' 次 · 最高 '+(Math.max(...heat)/10).toFixed(1)+'°C · 提醒线 '+limit+'°C':'没有可用的温度记录');
  const list=$('peerRows'),peers=(s.peers||[]).slice().sort((a,b)=>b.Down+b.Up-a.Down-a.Up);list.replaceChildren();
- txt('peerStatus',s.staAvailable?peers.length+' 台 · '+s.time.slice(6):s.ap?'驱动计数不可用':'热点未开启');
+ txt('peerStatus',s.staAvailable?peers.length+' 条记录 · '+s.time.slice(6):s.ap?'驱动计数不可用':'热点未开启');
  if(!peers.length)list.textContent=s.staAvailable?'当前未读到关联设备。':'请查看下方设备列表和总览中的热点总量。';
  for(const x of peers){
  const mac=x.MAC.toLowerCase(),c=last?.clients?.find(v=>v.mac?.toLowerCase()===mac),label=last?.opts?.Devices?.[mac]?.Label;
  const row=document.createElement('div'),name=document.createElement('b'),info=document.createElement('span'),flow=document.createElement('div');
  name.textContent=label||c?.ip||mac;info.textContent=[label?c?.ip:'',label||c?mac:'',x.Seconds?'已连接 '+Math.floor(x.Seconds/60)+' 分钟':''].filter(Boolean).join(' · ');
- flow.textContent=x.Source==='IPv4 转发'?'转发采样累计 ↓ '+volume(x.Down)+' ↑ '+volume(x.Up):x.HasBytes?'↓ '+volume(x.Down)+'　↑ '+volume(x.Up):'驱动未提供字节数';
+ flow.textContent=x.Source==='独立 IPv4'?'独立 IPv4 ↓ '+bytes61(x.Down)+' ↑ '+bytes61(x.Up):x.Source==='IPv4 转发'?'转发采样累计 ↓ '+volume(x.Down)+' ↑ '+volume(x.Up):x.HasBytes?'↓ '+volume(x.Down)+'　↑ '+volume(x.Up):'驱动未提供字节数';
  row.className='row';name.append(info);row.append(name,flow);list.append(row);
  }
 }
@@ -1001,7 +1016,7 @@ function rank61(s){
    const btn=document.createElement('button');btn.textContent='备注';btn.onclick=()=>edit61(client||{mac,ip:'离线'},last?.opts?.Devices?.[mac]||{});row.append(btn)
   }
  }
- txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在系统页检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新');
+ txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在系统页检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新，独立计数仅覆盖经过规则的 IPv4 流量。');
 }
 let epoch62=0;
 function reset62(){
@@ -1024,34 +1039,126 @@ $('probe62').onclick=async()=>{
   }
   if('连接跟踪' in d){
    const tip=document.createElement('small');
-   tip.textContent='功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。转发统计只覆盖可读取的活跃 IPv4 连接，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
+   const raw=Object.entries(d).filter(([k])=>/^(battery|bms)\/(current|power)_/.test(k));
+   const weak=raw.length&&raw.every(([,v])=>/零值|未采用|无此接口/.test(v));
+   tip.textContent=(weak&&String(d['电荷计']).includes('可读取')?'本次无有效电流或功率读数。请查看 5/15 分钟平均值，电荷不变时无法估算。':'')+'功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。连接跟踪仅覆盖可读取的活跃 IPv4 连接。独立计数的规则状态和实际增量请在设备页分别查看，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
    box.append(tip)
   }
   box.hidden=false;
  }catch(e){if(id===epoch62)txt('why62',e.message||'诊断失败，请重试。')}
  finally{if(id===epoch62)$('probe62').disabled=false}
 };
+let cache65=null,serial65=0,working65=false;
+function reset65(){
+ serial65++;cache65=null;working65=false;
+ $('panel65').hidden=true;$('data65').replaceChildren();txt('msg65','');
+ $('track65').hidden=$('hal65').hidden=true;$('check65').disabled=false
+}
+function present65(v){
+ const box=$('data65'),old=cache65;
+ box.replaceChildren();
+ const row=(a,b)=>row60(box,a,b);
+ row('热点',v.AP||'未开启');
+ row('硬件加速设置',({'null':'系统默认','0':'允许','1':'禁用'})[v.Setting]||'不可读');
+ row('硬件运行状态',v.Hardware);
+ row('eBPF 配置',v.BPF);
+ row('代理重定向 · 全机累计',v.Proxy);
+ row('IPv6 地址候选',v.Addresses<0||!v.AP?'不可读':String(v.Addresses));
+ row('接口 IPv6 · 含本地通信',v.Valid?'↑ '+bytes61(v.Rx)+' ↓ '+bytes61(v.Tx):'无可用读数');
+ if(v.Valid&&old?.Valid&&old.AP===v.AP&&v.At>old.At&&v.Rx>=old.Rx&&v.Tx>=old.Tx)
+ row('近 '+Math.round((v.At-old.At)/1000)+' 秒 IPv6',bytes61(v.Rx-old.Rx+v.Tx-old.Tx));
+ row('独立 IPv6',v.Mode==='on'?'已启用':v.Mode==='cleanup'?'待清理':'已关闭');
+ if(v.Mode==='on'&&!v.Devices?.length)row('设备读数','暂无匹配的成对规则');
+ for(const x of v.Devices||[])row(last?.opts?.Devices?.[x.MAC]?.Label||x.MAC,'↓ '+bytes61(x.Down)+' ↑ '+bytes61(x.Up));
+ const t=$('track65'),h=$('hal65');
+ t.hidden=false;t.textContent=v.Mode==='cleanup'?'重试清理 IPv6 规则':v.Mode==='on'?'关闭并清理 IPv6 规则':'开启独立 IPv6 计数';
+ h.hidden=!v.Saved&&!['0','null'].includes(v.Setting);
+ h.textContent=v.Saved?'恢复硬件加速原值':'暂停共享硬件加速';
+ cache65=v;
+ txt('msg65',v.Error||v.Note||'读取完成 · '+new Date(v.At).toLocaleTimeString('zh-CN',{hour12:false}))
+}
+async function act65(action){
+ if(!key||working65)return;
+ const prompts={on65:'为热点 IPv6 地址添加只计数规则？开关会保留，卸载前请关闭。',off65:'移除 Violet 的 IPv6 计数规则？当前规则累计将清零。',pause65:'保存原值并禁用全机共享硬件加速？可能增加耗电、降低速度，需手动恢复。不会更改 eBPF。',restore65:'恢复之前保存的硬件加速设置？可能需手动重开热点。'};
+ if(action!=='path65'&&(!cache65||!confirm(prompts[action])))return;
+ const id=++serial65;working65=true;
+ const buttons=[$('check65'),$('track65'),$('hal65')];
+ buttons.forEach(x=>x.disabled=true);txt('msg65','正在核对红米状态…');
+ try{
+ const v=await native31('enhance',JSON.stringify({action}));
+ if(id!==serial65)return;
+ if(!v.At)throw Error(v.Error||v.error||'请更新红米至 6.5');
+ present65(v)
+ }catch(e){if(id===serial65){cache65=null;$('data65').replaceChildren();$('track65').hidden=$('hal65').hidden=true;txt('msg65','状态未确认，请重新读取。'+e.message)}}
+ finally{if(id===serial65){working65=false;buttons.forEach(x=>x.disabled=false)}}
+}
+$('check65').onclick=()=>act65('path65');
+$('track65').onclick=()=>act65(cache65?.Mode?'off65':'on65');
+$('hal65').onclick=()=>act65(cache65?.Saved?'restore65':'pause65');
+let history48=[];
+function compare48(b,h){
+ const items=(b?.peers||[]).filter(x=>x.Source==='独立 IPv4'&&x.HasBytes).sort((x,y)=>x.MAC.localeCompare(y.MAC));
+ if(!b?.counting?.Enabled||!b.ok||!b.ap||!items.length||!h?.ip||
+    ![b.at,h.ts,h.tx,h.rx,...items.flatMap(x=>[x.Down,x.Up])].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    Math.abs(b.at-h.ts)>10000){history48=[];return ''}
+ const prev=history48.at(-1);
+ if(prev&&(prev.ip!==h.ip||prev.ap!==b.ap||b.at<=prev.t||b.at-prev.t>12000||
+    h.ts<prev.ts||h.tx<prev.tx||h.rx<prev.rx||prev.items.length!==items.length||
+    items.some((x,i)=>x.MAC!==prev.items[i].MAC||x.Up<prev.items[i].Up||x.Down<prev.items[i].Down||x.Seconds<prev.items[i].Seconds)))history48=[];
+ history48.push({items,t:b.at,ap:b.ap,ip:h.ip,ts:h.ts,rx:h.rx,tx:h.tx});
+ history48=history48.filter(x=>b.at-x.t<=68000);
+ const a=history48[0],inside=history48.filter(x=>x.ts>=a.t&&x.ts<=b.at);
+ const start=inside[0],end=inside.at(-1);
+ if(!start||end.ts-start.ts<12000)return '正在对照热点总量和独立计数，请停留在本页约 20 秒。';
+ const total=end.tx-start.tx+end.rx-start.rx;
+ const ipv4=items.reduce((n,x,i)=>n+(x.Down-a.items[i].Down)+(x.Up-a.items[i].Up),0);
+ return '热点收发 '+bytes61(total)+'（'+Math.round((end.ts-start.ts)/1000)+' 秒） · 覆盖该时段的独立 IPv4 收发 '+bytes61(ipv4)+'（'+Math.round((b.at-a.t)/1000)+' 秒）。'+
+ (ipv4?'已观察到独立计数增长。':total>=1048576?'热点有流量，独立规则未计到。热点含本地通信，请核对联网设备和流量类型。':'请让接入设备持续下载，保持本页打开。')
+}
+function sample47(a,b){
+ if(!b?.counting?.Enabled)return '';
+ if(!b.ok)return '读取失败，等待下次采样。';
+ const rows=(b.peers||[]).filter(p=>p.HasBytes&&p.Source==='独立 IPv4');
+ if(!rows.length)return '未读到独立计数，检查地址匹配和规则状态。';
+ const dt=(b.at-a?.at)/1000;
+ if(!a?.ok||a.ap!==b.ap||!(dt>=1&&dt<15))return '等待下一次采样…';
+ let n=0,up=0,down=0;
+ for(const p of rows){
+  const q=a.peers?.find(x=>x.MAC===p.MAC&&x.Source===p.Source&&x.HasBytes);
+  if(!q||p.Up<q.Up||p.Down<q.Down||p.Seconds<q.Seconds)continue;
+  n++;up+=p.Up-q.Up;down+=p.Down-q.Down
+ }
+ if(!n)return '设备或计数已变化，重新采样中。';
+ const title='近 '+dt.toFixed(1)+' 秒 · '+n+'/'+rows.length+' 条可比较 · ';
+ return title+(up+down?'↓ '+bytes61(down)+' ↑ '+bytes61(up):'未观察到 IPv4 增量。若下载时持续为零，可能有 IPv6 或硬件加速流量。')
+}
 function rates61(a,b){
  const out={},dt=(b.at-a?.at)/1000;
  if(!a?.ok||!b.ok||a.ap!==b.ap||!(dt>=1&&dt<15))return out;
  for(const p of b.peers||[]){
  const q=a.peers?.find(x=>x.MAC===p.MAC);
- if(!p.HasBytes||!q?.HasBytes||p.Source!==q.Source||p.Seconds<q.Seconds||p.Down<q.Down||p.Up<q.Up||!(p.Down+p.Up))continue;
+ if(!p.HasBytes||!q?.HasBytes||p.Source!==q.Source||p.Seconds<q.Seconds||p.Down<q.Down||p.Up<q.Up)continue;
+ if(!(p.Down+p.Up)){
+  if(p.Source==='独立 IPv4')out[p.MAC]='独立 IPv4 · 未观察到增量';
+  continue
+ }
  out[p.MAC]='↓ '+rate61((p.Down-q.Down)/dt)+'  ↑ '+rate61((p.Up-q.Up)/dt)+(p.Source?' · '+p.Source:'')
  }
  return out
 }
 async function livePeers61(){
- if(tab!==1||!key||document.hidden||!(Number(planData?.version)>=6.1)){prev61=null;speed61={};return}
+ if(tab!==1||!key||document.hidden||!(Number(planData?.version)>=6.1)){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');return}
  if(loading61)return;
  loading61=true;
  const session=key;
  try{
  const countId=epoch64,snap=await native31('enhance',JSON.stringify({action:'rates'}));
  if(session!==key||tab!==1||document.hidden)return;
- if(snap.counting&&countId===epoch64)showCount64(snap.counting);
+ if(countId!==epoch64||busy64)return;
+ txt('live47',sample47(prev61,snap));txt('compare48',compare48(snap,last));
+ if(snap.counting)showCount64(snap.counting);
  speed61=rates61(prev61,snap);prev61=snap;
- }catch{prev61=null;speed61={}}
+ }catch{if(session===key&&tab===1){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','采样失败，等待重试。')}}
  finally{loading61=false}
  if(session===key&&tab===1&&planData)rank61(planData)
 }
@@ -1076,7 +1183,7 @@ function showCount64(v){
  const btn=$('toggle64');
  btn.disabled=false;btn.className=v.Enabled||v.Pending?'':'primary';
  txt('flag64',v.Pending?'待清理':v.Enabled?'已开启':'已关闭');
- txt('countnote64',v.Note||'驱动无计数时可手动开启，需红米具备防火墙管理权限。');
+ txt('countnote64',(v.Note||'').replace(/^已为 (\d+) 个 IPv4 地址计数$/,'已为 $1 个 IPv4 地址设置规则')||'驱动无计数时可手动开启，需红米具备防火墙管理权限。');
  txt('toggle64',v.Pending?'重试清理':v.Enabled?'关闭并清理规则':'开启独立计数');
 }
 $('toggle64').onclick=async()=>{
@@ -1088,7 +1195,7 @@ $('toggle64').onclick=async()=>{
   const r=await native31('enhance',JSON.stringify({action:'count64',enable:on}));
   if(id!==epoch64)return;
   if(typeof r.Enabled!=='boolean')throw Error(r.error||'需红米 6.4');
-  busy64=false;hold64=Date.now()+75000;showCount64(r);prev61=null;speed61={};
+  busy64=false;hold64=Date.now()+75000;showCount64(r);prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');
  }catch(e){if(id===epoch64)txt('countnote64','操作结果未确认，请等待状态刷新。'+e.message)}
  finally{if(id===epoch64){busy64=false;$('toggle64').disabled=false}}
 };
@@ -1108,6 +1215,7 @@ setInterval(async()=>{
 },10000);
 function render60(s){
  const v=s.extra60,ready=Number(s.version)>=6.4;
+ $('panel65').hidden=!(Number(s.version)>=6.5);
  $('countpanel64').hidden=!ready||!v?.Counting;
  $('window64').hidden=!ready||!v?.Outlet;
  $('average64').hidden=!ready||!v?.Five;
