@@ -1,4 +1,5 @@
 import android.content.Context;
+import android.net.wifi.*;
 import android.os.*;
 import android.util.Base64;
 import org.json.*;
@@ -71,6 +72,35 @@ public final class VioletAP {
   for(int i=0;i<65;i++){Thread.sleep(200);if(enabled())return;}
   throw new IllegalStateException();
  }
+ // Join only an existing encrypted Android profile. Never build a new network.
+ static JSONObject homeJoin(JSONObject q)throws Exception{
+  WifiManager manager=(WifiManager)wifi;
+  JSONObject out=new JSONObject();
+  if(!manager.isWifiEnabled())return out.put("error","请先在红米打开 Wi-Fi");
+  int id=q.getInt("networkId");
+  String wanted=q.getString("ssid");
+  WifiInfo now=manager.getConnectionInfo();
+  if(now!=null&&id==now.getNetworkId())return out.put("join","connected");
+  int signal=-128;
+  for(ScanResult row:manager.getScanResults()){
+   long age=SystemClock.elapsedRealtime()-row.timestamp/1000;
+   if(age<0||age>90000||!wanted.equals(row.SSID))continue;
+   if(row.capabilities==null||!(row.capabilities.contains("PSK")||row.capabilities.contains("SAE")))continue;
+   signal=Math.max(signal,row.level);
+  }
+  if(signal==-128)return out.put("join","absent");
+  if(signal<-75)return out.put("join","weak");
+  // Recheck name and profile immediately before dispatch in case a saved ID changed.
+  for(WifiConfiguration c:manager.getConfiguredNetworks()){
+   if(c.networkId!=id||!("\""+wanted+"\"").equals(c.SSID))continue;
+   if(!c.allowedKeyManagement.get(WifiConfiguration.KeyMgmt.WPA_PSK)
+      &&!c.allowedKeyManagement.get(WifiConfiguration.KeyMgmt.SAE))continue;
+   Class<?> listener=Class.forName("android.net.wifi.WifiManager$ActionListener");
+   WifiManager.class.getMethod("connect",int.class,listener).invoke(manager,id,null);
+   return out.put("join","requested");
+  }
+  return out.put("error","系统未提供匹配的加密配置，请在红米确认已保存并允许自动连接");
+ }
  static JSONObject run(JSONObject q)throws Exception{
   Looper.prepareMainLooper();
   Class<?> at=Class.forName("android.app.ActivityThread");
@@ -79,6 +109,7 @@ public final class VioletAP {
   ap=Class.forName("android.net.wifi.SoftApConfiguration");
   builder=Class.forName(ap.getName()+"$Builder");tm=Class.forName("android.net.TetheringManager");
   String action=q.getString("action");
+  if(action.equals("homeJoin"))return homeJoin(q);
   if(action.equals("restore")){
    Object old=unpack(q.getString("backup"));write(old);restart();return info(current());
   }

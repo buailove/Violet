@@ -38,8 +38,8 @@ type apInput struct {
 }
 type apResult struct {
 	apConfig
-	Error, Password, Backup, Target string
-	Unchanged                       bool
+	Error, Password, Backup, Target, Join string
+	Unchanged                             bool
 }
 
 func bridgeAP(request any) (res apResult) {
@@ -60,7 +60,11 @@ func bridgeAP(request any) (res apResult) {
 	if f.Close() != nil || err != nil {
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 32*time.Second)
+	timeout := 32 * time.Second
+	if req, ok := request.(map[string]any); ok && req["action"] == "homeJoin" {
+		timeout = 8 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	c := exec.CommandContext(ctx, "/system/bin/app_process", "/system/bin", "VioletAP")
 	c.Env = append(os.Environ(), "CLASSPATH=/data/adb/violet3/"+strings.TrimPrefix(f.Name(), "./"))

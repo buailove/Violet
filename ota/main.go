@@ -251,6 +251,8 @@ func handler(address string) http.HandlerFunc {
 			buf := snapshot
 			mu.Unlock()
 			w.Write(buf)
+		case "/homewifi":
+			home.handle(w, r)
 		case "/hotspot":
 			trial.handle(w, r)
 		case "/remote":
@@ -367,7 +369,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V48_OK")
+		fmt.Println("V49_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -382,6 +384,7 @@ func main() {
 	if len(key) < 12 {
 		return
 	}
+	home.load()
 	trial.start()
 	go watchPrivate()
 	var ledger Ledger
@@ -450,7 +453,9 @@ func main() {
 			}
 			hist = append(hist, map[string]any{"date": k[5:], "bytes": p.Rx + p.Tx, "valid": exists})
 		}
-		b, _ := json.Marshal(map[string]any{"peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": cmd("settings", "get", "global", "mobile_data"), "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
+		data49 := cmd("settings", "get", "global", "mobile_data")
+		home.tick(up, ready(sim), data49)
+		b, _ := json.Marshal(map[string]any{"home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
 		mu.Lock()
 		snapshot = b
 		mu.Unlock()
