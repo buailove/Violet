@@ -29,7 +29,7 @@ func TestSubPatch(t *testing.T) {
 	if strings.Contains(updated, "a.example") || !strings.Contains(updated, "      interval: 100") || !strings.Contains(updated, "interval: 7200") {
 		t.Fatal(updated)
 	}
-	for _, v := range []string{"header:", "<<: *all", "url: https://other.example", "interval: 12s", "type: http"} {
+	for _, v := range []string{"header:", "<<: *all", "url: https://other.example", "type: http"} {
 		if _, ok := subBlock(strings.Split(strings.Replace(subFixture, "    health-check:", "    "+v, 1), "\n"), "示例"); ok {
 			t.Fatal(v)
 		}
@@ -98,5 +98,23 @@ func TestProviderTemplate(t *testing.T) {
 	}
 	if strings.Contains(subFailure(503, "https://a.example/SECRET timeout").Error(), "SECRET") {
 		t.Fatal("leaked url")
+	}
+}
+
+func TestAddressIndependentOfInterval(t *testing.T) {
+	for _, v := range []string{"*every", "&local 3600", "12s", "null", "[1, 2]", "-1", "9999999999"} {
+		raw := "common: &every 3600\nproxy-providers:\n  111:\n    type: http\n    url: https://a.example/old\n    interval: " + v + " # retain\n  other: {type: http, url: https://b.example, interval: *every}\n"
+		lines := strings.Split(raw, "\n")
+		x, ok := subBlock(lines, "111")
+		if !ok || x.link != "https://a.example/old" || !x.intervalLocked {
+			t.Fatal(v, x)
+		}
+		b := x.patch(lines, "https://new.example/sub", 0)
+		if string(b) != strings.Replace(raw, "https://a.example/old", `"https://new.example/sub"`, 1) {
+			t.Fatal(v, string(b))
+		}
+		if x.patch(lines, "", 7200) != nil {
+			t.Fatal("shared interval overwritten")
+		}
 	}
 }

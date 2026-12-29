@@ -121,6 +121,7 @@ type subItem struct {
 	Count, Interval     int
 	Editable            bool
 	Reason              string
+	IntervalLocked      bool
 }
 
 func subURL(link string) bool {
@@ -285,7 +286,15 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 				fail("配置已变化或不支持编辑，请重新读取")
 				return
 			}
-			if q.Interval < 300 || q.Interval > 604800 || q.Link != "" && !subURL(q.Link) {
+			if x.intervalLocked && q.Interval != 0 && q.Interval != x.seconds {
+				fail("此订阅使用共享或特殊间隔，请用管理客户端 2.5 或新版网页仅修改地址")
+				return
+			}
+			if q.Interval == 0 && q.Link == "" {
+				fail("请填写新地址或调整更新间隔")
+				return
+			}
+			if q.Interval != 0 && q.Interval != x.seconds && (q.Interval < 300 || q.Interval > 604800) || q.Link != "" && !subURL(q.Link) {
 				fail("请填写 HTTPS 公网域名链接和 300 至 604800 秒的间隔")
 				return
 			}
@@ -309,7 +318,7 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 			send(map[string]bool{"ok": true})
 			return
 		}
-		items = append(items, subItem{n, x.host, v.UpdatedAt, len(v.Proxies), x.seconds, ok, why})
+		items = append(items, subItem{n, x.host, v.UpdatedAt, len(v.Proxies), x.seconds, ok, why, x.intervalLocked})
 	}
 	if q.Action != "list" {
 		fail("订阅不存在，请重新读取")

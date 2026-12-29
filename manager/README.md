@@ -1,10 +1,10 @@
-# Violet 管理 2.4
+# Violet 管理 2.5
 
-在连接红米热点的 Android 11 或更新版本手机上安装 [VioletManager-2.4.apk](../dist/VioletManager-2.4.apk?raw=true)。红米端需已运行 Violet 3.1、4.0、4.1、4.2、4.3 或 4.4。客户端无需 Root。使用原签名的 1.0 至 2.3 用户可直接覆盖安装。
+在连接红米热点的 Android 11 或更新版本手机上安装 [VioletManager-2.5.apk](../dist/VioletManager-2.5.apk?raw=true)。红米端需已运行 Violet 3.1、4.0、4.1、4.2、4.3、4.4 或 4.5。客户端无需 Root。使用原签名的 1.0 至 2.4 用户可直接覆盖安装。
 红米端无需安装管理 APK。已在红米上安装通信测试版的用户可卸载该 APK，保留独立的后台服务。精简版没有通信同步服务。
 
 
-[Clash 订阅](../docs/SUBSCRIPTIONS.md) 需要服务端 4.4。新版温度趋势与设备计数需要服务端 4.2。红米 4.1 可直接在系统页检查更新。
+[Clash 订阅](../docs/SUBSCRIPTIONS.md) 需要服务端 4.5。新版温度趋势与设备计数需要服务端 4.2。红米 4.1 可直接在系统页检查更新。
 
 [启用 4.1 在线更新](../docs/OTA.md)。构建时需保留仓库中的 dist/Violet41.sh，客户端固定核对原始包的 SHA-256。
 

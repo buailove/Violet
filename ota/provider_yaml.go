@@ -13,6 +13,7 @@ import (
 )
 
 type subEdit struct {
+	intervalLocked            bool
 	host, link                string
 	seconds                   int
 	name                      string
@@ -100,11 +101,20 @@ func providerEdit(n *yaml.Node, name string) (subEdit, string) {
 		return x, "地址格式无法直接编辑"
 	}
 	if i := get("interval"); i != nil {
-		sec, e := strconv.Atoi(i.Value)
-		if e != nil || sec < 0 || sec > 2147483647 || i.Anchor != "" || i.Kind != yaml.ScalarNode {
-			return x, "更新间隔由其他配置管理"
+		// A shared or unsupported interval must never prevent access to a direct URL.
+		value := i
+		if i.Kind == yaml.AliasNode && i.Alias != nil {
+			value = i.Alias
 		}
-		x.seconds = sec
+		sec, err := strconv.Atoi(value.Value)
+		if err == nil && value.Kind == yaml.ScalarNode && sec >= 0 && sec <= 2147483647 {
+			x.seconds = sec
+		} else {
+			x.intervalLocked = true
+		}
+		if i.Anchor != "" || i.Kind != yaml.ScalarNode || i.Style&^(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle) != 0 {
+			x.intervalLocked = true
+		}
 	}
 	x.host = u.Hostname()
 	x.link = a.Value
@@ -158,7 +168,12 @@ func (s subEdit) patch(lines []string, link string, sec int) []byte {
 	} else {
 		link = s.link
 	}
-	if s.interval != nil {
+	if sec == 0 || sec == s.seconds {
+		// Preserve omitted intervals, aliases and anchors byte for byte.
+		sec = s.seconds
+	} else if s.intervalLocked {
+		return nil
+	} else if s.interval != nil {
 		if !token(s.interval, strconv.Itoa(sec)) {
 			return nil
 		}
