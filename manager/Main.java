@@ -110,7 +110,7 @@ public class Main extends Activity{
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
  text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.5",14,slate,30);
+ text("Redmi Note 7 Pro    /    客户端 2.6",14,slate,30);
  text("热点网关  ·  HTTPS 8444",14,slate,8);
  ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
  ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
@@ -188,7 +188,7 @@ public class Main extends Activity{
  if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
  stageId=id;stageAuth=auth;
  try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,424,"{}");}return;}
- if(!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ if(!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
  String body=o.optString("body","");
  boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
  post(g,id,path,auth,body,null,remember);
@@ -224,7 +224,7 @@ public class Main extends Activity{
   n=replacement;
  }
  c=(HttpsURLConnection)n.openConnection(new URL("https://"+s+":8444"+path),java.net.Proxy.NO_PROXY);
- c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/subscriptions")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
+ c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
  c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",staging?"application/octet-stream":"application/json");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
  try(OutputStream out=c.getOutputStream()){out.write(data);}

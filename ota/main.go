@@ -251,6 +251,8 @@ func handler(address string) http.HandlerFunc {
 			buf := snapshot
 			mu.Unlock()
 			w.Write(buf)
+		case "/adguard":
+			adguard(w, r)
 		case "/subscriptions":
 			subscriptions(w, r)
 		case "/ota":
@@ -361,7 +363,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V45_OK")
+		fmt.Println("V46_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
