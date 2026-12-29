@@ -292,19 +292,23 @@ func radio(s string) map[string]int {
 	}{
 		{"CellSignalStrengthLte", "rsrp", "(?i)\\brsrp[=: ]+(-?[0-9]+)", -140, -43},
 		{"CellSignalStrengthLte", "rsrq", "(?i)\\brsrq[=: ]+(-?[0-9]+)", -34, 3},
+		{"CellIdentityLte", "tac", "(?i)\\bm?tac[=: ]+([0-9]+)", 0, 65535},
+		{"CellSignalStrengthLte", "rssi", "(?i)\\brssi[=: ]+(-?[0-9]+)", -113, -51},
 		{"CellIdentityLte", "pci", "(?i)\\bm?pci[=: ]+([0-9]+)", 0, 503},
 		{"CellIdentityLte", "cell", "(?i)\\bm?ci[=: ]+([0-9]+)", 0, 268435455},
 		{"CellIdentityLte", "earfcn", "(?i)\\bm?earfcn[=: ]+([0-9]+)", 0, 262143},
 		{"CellIdentityLte", "band", "(?i)\\bm?bands?[=: ]+\\[?([0-9]+)", 1, 88},
 	} {
+		pattern := regexp.MustCompile(k.pattern)
 		for _, line := range strings.Split(s, "\n") {
 			if !strings.Contains(line, k.section) || !(strings.HasPrefix(strings.TrimSpace(line), "mSignalStrength=") || strings.HasPrefix(strings.TrimSpace(line), "mServiceState=")) {
 				continue
 			}
 			z := strings.SplitN(line, k.section, 2)[1]
 			z = strings.Split(z, "CellSignalStrength")[0]
+			z = strings.Split(z, "CellIdentity")[0]
 			z = strings.Split(z, "}")[0]
-			n, e := strconv.Atoi(field(regexp.MustCompile(k.pattern), z))
+			n, e := strconv.Atoi(field(pattern, z))
 			if e == nil && n >= k.min && n <= k.max {
 				m[k.name] = n
 				break
@@ -355,7 +359,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V41_OK")
+		fmt.Println("V42_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -381,6 +385,7 @@ func main() {
 	}
 	var disk writer
 	var logbook journal
+	var thermal []int
 	var srv, local *http.Server
 	last := ""
 	zone := time.FixedZone("CN", 28800)
@@ -417,6 +422,14 @@ func main() {
 				sig = radio(cmd("dumpsys", "telephony.registry"))
 			}
 		}
+		peers, available := stations(ap)
+		temp, errTemp := strconv.Atoi(read("/sys/class/power_supply/battery/temp"))
+		if errTemp == nil && temp >= -300 && temp <= 900 {
+			thermal = append(thermal, temp)
+			if len(thermal) > 20 {
+				thermal = thermal[len(thermal)-20:]
+			}
+		}
 		hist := []any{}
 		for i := 6; i >= 0; i-- {
 			k := now.AddDate(0, 0, -i).Format("2006-01-02")
@@ -427,7 +440,7 @@ func main() {
 			}
 			hist = append(hist, map[string]any{"date": k[5:], "bytes": p.Rx + p.Tx, "valid": exists})
 		}
-		b, _ := json.Marshal(map[string]any{"version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": cmd("settings", "get", "global", "mobile_data"), "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
+		b, _ := json.Marshal(map[string]any{"peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": cmd("settings", "get", "global", "mobile_data"), "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
 		mu.Lock()
 		snapshot = b
 		mu.Unlock()

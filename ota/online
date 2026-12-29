@@ -1,0 +1,5 @@
+#!/system/bin/sh
+echo 'Violet OTA only. Use the update button in Violet 4.1 or later.'
+exit 1
+# Binary SHA256 HASH
+PAYLOAD

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../ota"
+grep -q "^const releaseCode = 41$" update.go || { echo "Build 4.1 from commit 5595968"; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export GOTOOLCHAIN=local GOFLAGS=''

@@ -1,4 +1,10 @@
-# 从 4.0 启用服务端在线更新
+# 服务端在线更新
+
+## 已运行 4.1
+
+保持供电，连接红米热点，在 2.1 或 2.2 客户端的「系统 → 服务端更新」检查并确认安装 4.2。重新连接后核对服务端版本。网页刷新或覆盖安装客户端 2.2 后可见新界面。Violet42.sh 是在线更新容器，不能直接运行。若检查仍显示 4.1，可稍后重试。若校验失败请停止并记录错误。
+
+## 从 4.0 启用服务端在线更新
 
 只适用于 Redmi Note 7 Pro（violet）、Android 17、原版 Violet 4.0 及目前的 Magisk 环境。服务端与客户端的版本号独立。需保留 2.1 旧后台、现有启动脚本及证书。红米无需安装 APK。
 
@@ -22,6 +28,6 @@ su -c 'set -e; f=$(mktemp /data/adb/v41.XXXXXX); trap "rm -f $f" EXIT; cp /data/
 
 ## 发布维护
 
-服务端固定信任 ota/release.pub。私钥不在仓库，需由发布者单独保管。遗失私钥后需通过本地可信渠道重新部署信任锚。发布端使用 Go 1.24.6、Python 3.9+ 和 OpenSSL 3。用 bash scripts/build41.sh 构建初始包。后续同步递增 releaseCode 和 releaseVersion，保持 check、verify、status 和启动协议兼容，按编号生成 dist/VioletNN.sh。检查二进制后使用 python3 scripts/sign-update.py /安全路径/发布私钥 NN '版本说明' 生成 releases/stable.json。运行 go test ./...，审核签名及安装包后一起提交。客户端内置引导包始终对应 4.0 到 4.1。
+服务端固定信任 ota/release.pub。私钥不在仓库，需由发布者单独保管。遗失私钥后需通过本地可信渠道重新部署信任锚。发布端使用 Go 1.24.6、Python 3.9+ 和 OpenSSL 3。用 bash scripts/build42.sh 构建 4.2 在线包。重建 4.1 引导包请使用提交 5595968 的源码。后续同步递增 releaseCode 和 releaseVersion，保持 check、verify、status 和启动协议兼容，按编号生成 dist/VioletNN.sh。检查二进制后使用 python3 scripts/sign-update.py /安全路径/发布私钥 NN '版本说明' 生成 releases/stable.json。运行 go test ./...，审核签名及安装包后一起提交。客户端内置引导包始终对应 4.0 到 4.1。
 
 清单签名覆盖设备、版本号、说明和解压后程序摘要。在线安装只读取 PAYLOAD 后的压缩程序，不执行下载的外层脚本。外层首次引导脚本由客户端固定校验完整文件，用户在 ADB 再次核对并执行。
