@@ -159,6 +159,9 @@ func (c subController) call(ctx context.Context, method, path string, data any, 
 	}
 	if r.StatusCode < 200 || r.StatusCode >= 300 {
 		body, _ := io.ReadAll(io.LimitReader(r.Body, 4096))
+		if strings.HasPrefix(path, "/proxies/") && strings.Contains(path, "/delay?") && r.StatusCode == http.StatusGatewayTimeout {
+			return errNodeTimeout
+		}
 		return subFailure(r.StatusCode, string(body))
 	}
 	if out != nil && json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(out) != nil {

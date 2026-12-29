@@ -8,7 +8,13 @@ import java.util.*;
 public class Tile extends AppWidgetProvider {
  static RemoteViews latest;
  static long last,tx,rx,draw;
- static String ip="";
+ static String ip="",remaining="";
+ static synchronized void balance(Context c,double gb,double used){
+  String s=gb>0&&used>=0?String.format(Locale.US,"套餐剩余约 %.2f GB",Math.max(0,gb-used)):"";
+  if(s.equals(remaining))return;
+  remaining=s;
+  if(latest!=null){latest.setTextViewText(R.id.balance,remaining);publish(c);}
+ }
  static PendingIntent open(Context c){
   return PendingIntent.getActivity(c,0,new Intent(c,Main.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
  }
@@ -21,7 +27,7 @@ public class Tile extends AppWidgetProvider {
   m.updateAppWidget(new ComponentName(c,Tile.class),v);
  }
  static synchronized void clear(Context c){
-  latest=null;last=draw=0;publish(c);
+  remaining="";latest=null;last=draw=0;publish(c);
  }
  static synchronized void sample(Context c,JSONObject o){
   long t=o.optLong("ts"),x=o.optLong("tx",-1),y=o.optLong("rx",-1);
@@ -40,6 +46,6 @@ public class Tile extends AppWidgetProvider {
   v.setTextViewText(R.id.title,"Violet   ·   "+android.text.format.DateFormat.format("MM/dd HH:mm",System.currentTimeMillis())+"  采样");
   v.setTextViewText(R.id.speed,speed);
   v.setTextViewText(R.id.detail,"今日 "+daily+"   电量 "+(o.optInt("level",-1)<0?"—":o.optInt("level")+"%")+"   "+(o.optInt("temp")==0?"—":o.optInt("temp")/10.0+"°C"));
-  latest=v;publish(c);
+  v.setTextViewText(R.id.balance,remaining);latest=v;publish(c);
  }
 }

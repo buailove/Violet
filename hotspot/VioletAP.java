@@ -89,7 +89,7 @@ public final class VioletAP {
    signal=Math.max(signal,row.level);
   }
   if(signal==-128)return out.put("join","absent");
-  if(signal<-75)return out.put("join","weak");
+  if(signal<q.optInt("threshold",-75))return out.put("join","weak");
   // Recheck name and profile immediately before dispatch in case a saved ID changed.
   for(WifiConfiguration c:manager.getConfiguredNetworks()){
    if(c.networkId!=id||!("\""+wanted+"\"").equals(c.SSID))continue;
@@ -109,6 +109,12 @@ public final class VioletAP {
   ap=Class.forName("android.net.wifi.SoftApConfiguration");
   builder=Class.forName(ap.getName()+"$Builder");tm=Class.forName("android.net.TetheringManager");
   String action=q.getString("action");
+  if(action.equals("weakLeave")){
+   WifiManager w=(WifiManager)wifi;
+   WifiInfo n=w.getConnectionInfo();
+   if(n!=null&&n.getNetworkId()==q.getInt("networkId")&&("\""+q.getString("ssid")+"\"").equals(n.getSSID())&&n.getRssi()>=-110&&n.getRssi()<q.getInt("threshold")-5&&w.disconnect())return new JSONObject().put("join","left");
+   return new JSONObject().put("join","unchanged");
+  }
   if(action.equals("homeJoin"))return homeJoin(q);
   if(action.equals("restore")){
    Object old=unpack(q.getString("backup"));write(old);restart();return info(current());

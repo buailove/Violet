@@ -2,4 +2,5 @@
 <TextView android:id="@+id/title" android:text="Violet  ·  红米热点" android:textColor="#97F4D8" android:textSize="13sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 <TextView android:id="@+id/speed" android:text="轻触打开管理" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="6dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 <TextView android:id="@+id/detail" android:text="系统 → 后台监测" android:textColor="#D2DEFF" android:textSize="13sp" android:layout_marginTop="5dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+<TextView android:id="@+id/balance" android:textColor="#97F4D8" android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 </LinearLayout>

@@ -128,7 +128,7 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
-s=s.replace("Violet 5.2","Violet 2.0")
+s=s.replace("Violet 6.0","Violet 2.0")
 s=s.replace('Violet 2.0','Violet 2.8').replace('客户端 2.0','客户端 2.8')
 s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
 a=s.index("$('upload31').onclick=")
@@ -187,14 +187,14 @@ let failures=0,nextTry=0;""")
 s=s.replace('function logout(){','function logout(){linkSince28=linkLast28=null;failures=0;nextTry=0;')
 s=s.replace('在本机加密保存，下次用指纹或锁屏密码验证','按连接方式分别加密保存，下次用指纹或锁屏密码验证')
 assert 'linkSample(performance.now()-started)' in s and 'data-via="local"' in s and 'id="smart28"' in s
-s=s.replace("客户端 2.8","客户端 3.4").replace("Violet 2.8","Violet 3.4")
+s=s.replace("客户端 2.8","客户端 4.0").replace("Violet 2.8","Violet 4.0")
 s=s.replace('<small id="summary4" role="status"></small>', '''<small id="summary4" role="status"></small>
-<div id="forecast29" hidden style="margin-top:12px;padding:14px;border-radius:14px;background:var(--bg)"><b id="estimate29"></b><br><small id="budget29"></small><br><small>按当月已过时间推算，漏采或中途启用会影响结果。请以运营商账单为准。</small></div>''')
+<div id="forecast29" hidden style="margin-top:12px;padding:14px;border-radius:14px;background:var(--bg)"><b id="estimate29"></b><br><small id="budget29"></small><br><small>按本期已过时间推算，漏采或中途启用会影响结果。请以运营商账单为准。</small></div>''')
 s=s.replace('<section data-view="3" class="wide"><h2>本机登录', '''<section data-view="3" class="wide"><h2>后台监测 <small id="state29">未开启</small></h2>
 <p>约每分钟检查当前连接。连续两次失败、恢复连接、电池高温或套餐达到提醒线与额度时通知。切换连接方式后请重新开启。</p>
 <button class="primary" id="watch29">开启监测</button>
 <p>桌面长按空白处，添加「Violet 热点」小组件。前台或监测时更新，网速为采样期间平均值。桌面会显示用量、电量与温度。</p></section>
-<section data-view="3" class="wide"><h2>客户端更新 <small>Violet 3.4</small></h2><button id="client29">检查客户端更新</button><p>点击后访问 GitHub。下载前会征求确认，校验通过后由系统安装。</p></section>
+<section data-view="3" class="wide"><h2>客户端更新 <small>Violet 4.0</small></h2><button id="client29">检查客户端更新</button><p>点击后访问 GitHub。下载前会征求确认，校验通过后由系统安装。</p></section>
 <section data-view="3" class="wide"><h2>本机登录''')
 s=s.replace("if(m.event==='timeout'){","""if(['watchLocal','watchRemote','watchOff'].includes(m.event)){
  const active=m.event!=='watchOff';
@@ -208,22 +208,25 @@ $('client29').onclick=()=>send29('/client29');
 $('watch29').onclick=()=>send29('/watch29',{cmd:$('watch29').dataset.active==='1'?'stop':'start'});
 function forecast29(config){
  $('forecast29').hidden=true;
- const m=planData?.month;
+ const m=planData?.extra60?.Traffic?.Total||planData?.month;
  if(!m||planData.valid===false||!(config?.gb>0))return;
  const used=(m.Rx+m.Tx)/1e9;
- const now=new Date(Date.now()+8*3600000),day=now.getUTCDate();
- const days=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();
+ const now=new Date(Date.now()+8*3600000);
+ const start=planData?.extra60?.Traffic?.Start;
+ const first=start?new Date(start+'T00:00:00Z'):new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1));
+ const day=Math.max(1,Math.floor((now-first)/86400000)+1);
+ const days=(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,first.getUTCDate())-first)/86400000;
  const elapsed=day-1+(now.getUTCHours()+now.getUTCMinutes()/60)/24;
  const estimate=used*days/Math.max(elapsed,1);
  const balance=config.gb-used;
  $('forecast29').hidden=false;
- txt('estimate29',elapsed<1?'满一天后显示月底预测':'月底预计 '+estimate.toFixed(2)+' GB'+(estimate>config.gb?' · 可能超出 '+(estimate-config.gb).toFixed(2)+' GB':''));
+ txt('estimate29',elapsed<1?'满一天后显示月底预测':'期末预计 '+estimate.toFixed(2)+' GB'+(estimate>config.gb?' · 可能超出 '+(estimate-config.gb).toFixed(2)+' GB':''));
  $('estimate29').className=elapsed>=1&&estimate>config.gb?'warn':'';
- txt('budget29',balance<=0?'本月额度已用完':'含今天还剩 '+(days-day+1)+' 天 · 日均可用 '+(balance/(days-day+1)).toFixed(2)+' GB')
+ txt('budget29',balance<=0?'本期额度已用完':'含今天还剩 '+(days-day+1)+' 天 · 日均可用 '+(balance/(days-day+1)).toFixed(2)+' GB')
 }
 function showPlan(){""")
 s=s.replace(' const enabled=config&&config.gb>0, month=', ''' forecast29(config);
- send29('/plan29',{gb:config?.gb||0,line:config?.threshold||80});
+ send29('/plan29',{gb:config?.gb||0,line:config?.threshold||80,used:planData?.valid===false?-1:((planData?.extra60?.Traffic?.Total||planData?.month)?.Rx+(planData?.extra60?.Traffic?.Total||planData?.month)?.Tx)/1e9});
  const enabled=config&&config.gb>0, month=''')
 s=s.replace("draw(data);linkSample","draw(data);send29('/watch29',{cmd:'state'});linkSample")
 assert 'id="watch29"' in s and 'id="forecast29"' in s

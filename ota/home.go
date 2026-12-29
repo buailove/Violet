@@ -24,6 +24,8 @@ type homePolicy struct {
 	chosen        familyWiFi
 	next, attempt time.Time
 	note          string
+	weak          int
+	pause         time.Time
 }
 
 var home = homePolicy{file: "home49.json"}
@@ -84,6 +86,8 @@ func (h *homePolicy) save(f familyWiFi) error {
 		return err
 	}
 	h.chosen = f
+	h.weak = 0
+	h.pause = time.Time{}
 	h.attempt = time.Time{}
 	h.next = time.Time{}
 	h.note = ""
@@ -186,10 +190,35 @@ func (h *homePolicy) check(now time.Time, up string, sim bool, data string, run 
 		return
 	}
 	if run("settings", "get", "global", "airplane_mode_on") != "0" {
+		h.weak = 0
 		h.note = "飞行模式或系统状态未知，暂停切换"
 		return
 	}
-	on, ssid := wifi49(run("cmd", "wifi", "status"))
+	raw := run("cmd", "wifi", "status")
+	on, ssid := wifi49(raw)
+	cfg := options60()
+	if !cfg.Weak || ssid != f.Name || data != "1" || !sim {
+		h.weak = 0
+	}
+	if cfg.Weak && ssid == f.Name && data == "1" && sim && now.After(h.pause) {
+		rss, err := strconv.Atoi(field(rssi60, raw))
+		if err == nil && rss >= -110 && rss < cfg.Threshold-5 {
+			h.weak++
+		} else {
+			h.weak = 0
+		}
+		if h.weak >= 3 {
+			h.weak = 0
+			h.pause = now.Add(5 * time.Minute)
+			result := join(map[string]any{"action": "weakLeave", "networkId": f.ID, "ssid": f.Name, "threshold": cfg.Threshold})
+			if result.Join == "left" {
+				h.note = "家庭信号持续偏弱，已请求系统改用备用网络"
+				h.attempt = h.pause
+				return
+			}
+		}
+	}
+
 	switch {
 	case ssid == f.Name:
 		if strings.HasPrefix(up, "wlan") || strings.HasPrefix(up, "swlan") {
@@ -240,7 +269,7 @@ func (h *homePolicy) check(now time.Time, up string, sim bool, data string, run 
 		return
 	}
 	run("cmd", "wifi", "start-scan")
-	a := join(map[string]any{"action": "homeJoin", "networkId": f.ID, "ssid": f.Name})
+	a := join(map[string]any{"action": "homeJoin", "threshold": cfg.Threshold, "networkId": f.ID, "ssid": f.Name})
 	switch a.Join {
 	case "requested":
 		h.attempt = now.Add(5 * time.Minute)
@@ -282,3 +311,5 @@ func (h *homePolicy) tick(up string, sim bool, data string) {
 		return bridgeAP(q)
 	})
 }
+
+var rssi60 = regexp.MustCompile(`(?i)\brssi[:= ]+(-[0-9]+)`)

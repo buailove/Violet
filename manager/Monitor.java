@@ -47,7 +47,7 @@ public class Monitor extends Service {
   if(i==null||"stop".equals(i.getAction())||current==null){current=null;stopSelf();return START_NOT_STICKY;}
   PendingIntent end=PendingIntent.getService(this,2,new Intent(this,Monitor.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
   startForeground(29,note("watch","Violet · 正在监测红米",current.peer.isEmpty()?"热点连接 · 每分钟检查":"远程连接 · 每分钟检查")
-   .setOngoing(true).addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"停止监测",end).build()).build());
+   .setOngoing(true).addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"打开面板",Tile.open(this)).build()).addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"停止监测",end).build()).build());
   if(task==null)task=work.scheduleWithFixedDelay(()->{
    Watch w=current;if(w!=null)try{poll(w);}catch(Exception ignored){}
   },0,60,TimeUnit.SECONDS);
@@ -111,13 +111,16 @@ public class Monitor extends Service {
    try{s=fetch(w,"status");}catch(IOException e){if(e instanceof SSLHandshakeException)throw e;return;}
    String date=s.optString("date");
    if(current!=w||!s.optBoolean("valid")||date.length()!=10)return;
-   JSONObject m=s.getJSONObject("month");
+   JSONObject extra=s.optJSONObject("extra60");
+   JSONObject traffic=extra==null?null:extra.optJSONObject("Traffic");
+   JSONObject m=traffic==null?s.getJSONObject("month"):traffic.getJSONObject("Total");
    double used=(m.getDouble("Rx")+m.getDouble("Tx"))/1e9;
    int threshold=prefs.getInt("threshold",80);
    int stage=used>=gb?2:used*100>=threshold*gb?1:0;
-   String cycle=date.substring(0,7)+"/"+gb+"/"+threshold;
+   Tile.balance(this,gb,used);
+   String cycle=(traffic==null?date.substring(0,7):traffic.getString("Start"))+"/"+gb+"/"+threshold;
    if(stage>(cycle.equals(prefs.getString("cycle",""))?prefs.getInt("stage",0):0)){
-    alert(32,stage==2?"本月套餐额度已用完":"本月流量已达 "+threshold+"%",String.format(java.util.Locale.US,"估算已用 %.2f / %.2f GB，请核对运营商账单",used,gb));
+    alert(32,stage==2?"本期套餐额度已用完":"本期流量已达 "+threshold+"%",String.format(java.util.Locale.US,"估算已用 %.2f / %.2f GB，请核对运营商账单",used,gb));
     prefs.edit().putString("cycle",cycle).putInt("stage",stage).apply();
    }
   }catch(SecurityException|SSLHandshakeException e){

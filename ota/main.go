@@ -42,6 +42,8 @@ func cmd(n string, a ...string) string {
 
 type Pair struct{ Rx, Tx uint64 }
 type Ledger struct {
+	Devices          day60
+	Months           map[string]Pair
 	History          map[string]Pair
 	Day, Month, Boot string
 	Daily, Monthly   Pair
@@ -86,6 +88,19 @@ func (l *Ledger) step(day, boot string, cur map[string]Pair) {
 		l.Daily = Pair{}
 	}
 	if l.Month != day[:7] {
+		if l.Months == nil {
+			l.Months = map[string]Pair{}
+		}
+		if l.Month != "" {
+			l.Months[l.Month] = l.Monthly
+		}
+		if dt, err := time.Parse("2006-01-02", day); err == nil {
+			for k := range l.Months {
+				if k < dt.AddDate(0, 0, 1-dt.Day()).AddDate(0, -5, 0).Format("2006-01") {
+					delete(l.Months, k)
+				}
+			}
+		}
 		l.Month = day[:7]
 		l.Monthly = Pair{}
 	}
@@ -250,6 +265,8 @@ func handler(address string) http.HandlerFunc {
 			buf := snapshot
 			mu.Unlock()
 			w.Write(buf)
+		case "/enhance":
+			enhanced(w, r)
 		case "/homewifi":
 			home.handle(w, r)
 		case "/hotspot":
@@ -310,7 +327,7 @@ func radio(s string) map[string]int {
 	} {
 		pattern := regexp.MustCompile(k.pattern)
 		for _, line := range strings.Split(s, "\n") {
-			if !strings.Contains(line, k.section) || !(strings.HasPrefix(strings.TrimSpace(line), "mSignalStrength=") || strings.HasPrefix(strings.TrimSpace(line), "mServiceState=")) {
+			if !strings.Contains(line, k.section) || !(strings.HasPrefix(strings.TrimSpace(line), "mSignalStrength=") || strings.HasPrefix(strings.TrimSpace(line), "mServiceState=") || strings.HasPrefix(strings.TrimSpace(line), "mCellInfo=") && strings.Contains(line, "mRegistered=YES")) {
 				continue
 			}
 			z := strings.SplitN(line, k.section, 2)[1]
@@ -368,7 +385,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V52_OK")
+		fmt.Println("V60_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -384,6 +401,7 @@ func main() {
 		return
 	}
 	home.load()
+	load60()
 	trial.start()
 	go watchPrivate()
 	var ledger Ledger
@@ -397,6 +415,7 @@ func main() {
 	}
 	var disk writer
 	var logbook journal
+	var book stationBook
 	var clock routeClock
 	var thermal []int
 	var srv, local *http.Server
@@ -428,7 +447,7 @@ func main() {
 		if valid {
 			ledger.step(now.Format("2006-01-02"), boot, cur)
 		}
-		ok := valid && disk.save(ledger)
+
 		sim := cmd("getprop", "gsm.sim.state")
 		typ, op := "", ""
 		sig := map[string]int{}
@@ -440,6 +459,8 @@ func main() {
 			}
 		}
 		peers, available := stations(ap)
+		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)
+		ok := valid && disk.save(ledger)
 		temp, errTemp := strconv.Atoi(read("/sys/class/power_supply/battery/temp"))
 		if errTemp == nil && temp >= -300 && temp <= 900 {
 			thermal = append(thermal, temp)
@@ -459,8 +480,12 @@ func main() {
 		}
 		data49 := dataSetting(sim, cmd)
 		typ, op = simLabels(typ), simLabels(op)
-		home.tick(up, ready(sim), data49)
-		b, _ := json.Marshal(map[string]any{"route51": route, "home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
+		extra := sample60(now, temp, available && len(peers) == 0)
+		extra["Traffic"] = ledger.summary60(now, extra["Config"].(settings60).Day)
+		if extra["Hot"] != true {
+			home.tick(up, ready(sim), data49)
+		}
+		b, _ := json.Marshal(map[string]any{"extra60": extra, "route51": route, "home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
 		mu.Lock()
 		snapshot = b
 		mu.Unlock()
@@ -473,7 +498,11 @@ func main() {
 		if t == "" || !valid || (a != "" && srv == nil) || local == nil {
 			time.Sleep(10 * time.Second)
 		} else {
-			time.Sleep(30 * time.Second)
+			if extra["Quiet"] == true {
+				time.Sleep(60 * time.Second)
+			} else {
+				time.Sleep(30 * time.Second)
+			}
 		}
 	}
 }
