@@ -230,4 +230,6 @@ s=s.replace(' const enabled=config&&config.gb>0, month=', ''' forecast29(config)
  const enabled=config&&config.gb>0, month=''')
 s=s.replace("draw(data);linkSample","draw(data);send29('/watch29',{cmd:'state'});linkSample")
 assert 'id="watch29"' in s and 'id="forecast29"' in s
+from refine import refine
+s=refine(s)
 Path("assets/panel.html").write_text(s)

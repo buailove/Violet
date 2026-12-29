@@ -24,7 +24,7 @@ public class Main extends Activity{
  volatile int gen;long away;Network network;String host,expected;String stageId,stageAuth;
  final ExecutorService pool=Executors.newFixedThreadPool(3);
  static final String BASE="https://violet.invalid/";
- int purple=0xff365fe6,ink=0xff1a2140,slate=0xff55617b;
+ int purple=0xff285fd2,ink=0xff1a2140,slate=0xff55617b;
  int d(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  void bg(View v,int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(d(r));v.setBackground(g);}
  void add(View v,int gap){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=d(gap);screen.addView(v,p);}
@@ -45,7 +45,7 @@ public class Main extends Activity{
  boolean local(String s){
  try{return s.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")&&InetAddress.getByName(s).isSiteLocalAddress()&&s.equals(InetAddress.getByName(s).getHostAddress());}catch(Exception e){return false;}}
  public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);home("",true);}
- void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff2f3fc);
+ void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff1f4f8);
  root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(8208);root.requestApplyInsets();}
  static final String ALIAS="cn.violet.manager.login.1";
  CancellationSignal prompt;
@@ -121,14 +121,14 @@ public class Main extends Activity{
  void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet 管理   /   4.0",23,-1,0);
+ TextView brand=text("Violet 管理   /   4.1",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
- GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff292961,0xff146865});
+ GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
  float r=d(21);head.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});brand.setBackground(head);
  TextView sub=text("Redmi Note 7 Pro    ·    "+(pref.contains("pin")?"已绑定":"等待首次配对"),14,0xffcaf2ea,22);
  sub.setPadding(d(20),0,d(20),d(21));
- GradientDrawable bottom=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff292961,0xff146865});
+ GradientDrawable bottom=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
  bottom.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});sub.setBackground(bottom);
  if(pref.contains("pin")){
   button("智能连接",v->smartConnect(true));
