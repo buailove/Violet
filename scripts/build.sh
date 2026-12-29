@@ -22,4 +22,4 @@ pack() (
 pack preview Violet3.sh
 pack . Violet31.sh
 cp legacy/Violet{,21}.command "$out/"
-(cd "$out"; sha256sum -c ../SHA256SUMS)
+(cd "$out"; grep -E "  (Violet(21)?\.command|Violet3(1)?\.sh)$" ../SHA256SUMS | sha256sum -c -)

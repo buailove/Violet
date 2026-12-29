@@ -1,5 +1,5 @@
 from pathlib import Path
-s=Path('../index.html').read_text()
+s=Path('../v4/index.html').read_text()
 s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-src 'none'; base-uri 'none'">""")
 s=s.replace('请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。','<span class="good">✓ 红米证书已验证</span><br>使用 Violet 2.1 管理员密码。密码仅用于本次连接。')
 s=s.replace('autocomplete="current-password"','autocomplete="off"')
@@ -84,7 +84,7 @@ s=s.replace("setInterval(()=>{if(!document.hidden)refresh()},3200)", "setInterva
 assert 'rememberNext=$' in s and 'id="quickLogin"' in s
 s=re.sub(r',signal:AbortSignal.timeout\([^)]*\)','',s)
 assert 'await fetch(' not in s and "file31').files" not in s
-s=s.replace('客户端 1.2','客户端 1.4')
+s=s.replace('客户端 1.2','客户端 2.0')
 s=s.replace('</style>',"""#meterBox h2{gap:6px;flex-wrap:wrap}#meterBox h2 button{padding:9px 11px;font-size:13px;border-radius:15px}
 #meterBox .stats13{display:grid;grid-template-columns:auto 1fr 1fr;text-align:right;gap:9px 14px;margin:14px 0;padding:13px 0;border-block:1px solid var(--line);font-size:14px}
 .stats13 span:nth-child(3n+1){text-align:left;color:var(--dim)}
@@ -128,4 +128,5 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
+s=s.replace("Violet 4.0","Violet 2.0")
 Path("assets/panel.html").write_text(s)

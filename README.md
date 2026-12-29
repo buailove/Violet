@@ -1,4 +1,4 @@
-# Violet 3.1
+# Violet 4.0 · 首轮测试版
 
 **把闲置的红米 Note 7 Pro 变成可用浏览器管理的随身路由器。**
 
@@ -13,11 +13,15 @@
 
 上图为模拟数据。实机已验证无卡 Wi-Fi 中继、3.1 登录和总览显示。插卡后的数据切换、基站字段和不同内核的充电控制仍需分别验证。
 
-## Android 客户端
+## 主力手机与红米分开升级
 
-[下载 Violet 管理 1.4 精简版 APK](https://github.com/buailove/Violet/raw/main/dist/VioletManager-1.4.apk) · [登录指南和客户端源码](manager/)
+**主力手机**　[下载 Violet 管理 2.0](https://github.com/buailove/Violet/raw/main/dist/VioletManager-2.0.apk) · [登录与构建说明](manager/)
 
-安装在连接红米热点的手机上，支持 Android 11 及以上版本。首次核对证书后，可勾选「记住登录」，下次使用指纹或锁屏密码解锁。原签名 1.0 至 1.3 和 1.4 Beta 1 可覆盖升级。红米只需运行 3.1 后台服务，无需安装管理 APK。
+Android 11 及以上可覆盖同签名的 1.4。兼容红米端 3.1。连接热点后，在总览中填写每月通用流量额度，达到阈值后在面板内提醒。设备页支持按备注、IP 和 MAC 搜索。保留快捷登录、断线恢复和网速统计。无来电、短信或蓝牙功能。
+
+**红米热点端**　[下载 4.0 升级脚本](https://github.com/buailove/Violet/raw/main/dist/Violet40.sh) · [升级与回退](docs/INSTALL.md#upgrade40)
+
+已装 3.1 可选升级，红米无需安装管理 APK。4.0 增加最近 12 条上游变化记录，流量文件无变化时跳过写入。通过本地构建、模拟面板和脚本回退测试，尚未在红米实机验证。建议先试客户端。
 
 ## 适用环境
 
@@ -35,7 +39,7 @@
 | 首次部署 | [热点服务](legacy/Violet.command) → [2.1 管理服务](legacy/Violet21.command) → [3.0 监测服务](dist/Violet3.sh) → [3.1 统一面板](dist/Violet31.sh) |
 | 已有 2.1 | 依次运行 3.0、3.1 |
 | 已有 3.0 预览版 | 只运行 3.1 |
-| 已有 3.1 | 无需重复安装 |
+| 已有 3.1 | 可继续使用，或按指南升级 4.0 |
 
 **请先阅读[安装指南](docs/INSTALL.md)。** 脚本会使用 Root 权限。下载文件时选择 GitHub 的 Download raw file，或通过 Code → Download ZIP 获取完整项目。3.1 依赖 2.1，请保留原管理服务。
 
@@ -59,6 +63,8 @@ bash scripts/build.sh
 ```
 
 构建脚本生成 Android ARM64 的 3.0 和 3.1 安装包，解包比对并检查四个文件的 SHA-256。3.1 安装器会校验 3.0 的二进制版本，改动编译环境可能导致校验不匹配。请勿直接移除版本检查。
+
+使用 Go 1.24.6 运行 `bash scripts/build40.sh` 构建 4.0，源码位于 `v4/`。
 
 根目录是 3.1 的 Go 服务、网页和安装模板，`preview/` 保存 3.0 的对应文件。模板不能直接在手机执行。两个旧版安装器位于 `legacy/`，其中的 relay.dex 和 2.1 后台只有编译产物。本仓库可以重建 3.x，无法从源码重建全部旧版组件。
 

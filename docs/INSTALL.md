@@ -65,6 +65,25 @@ su -c 'set -e; f=$(mktemp /data/adb/v31.XXXXXX); trap "rm -f $f" EXIT; cp /sdcar
 | V30_RESTORED | 已回到 3.0，用旧查看码访问 |
 | ALREADY_INSTALLED | 检查 8444 页面及备份状态，不要删除备份强制重装 |
 
+<a id="upgrade40"></a>
+## 从 3.1 升级到 4.0（可选）
+
+只适用于本仓库原版 3.1、Redmi Note 7 Pro、Android 17 和 Magisk。保持手机供电，确认 8443、8444 可用。先在主力手机覆盖安装 2.0 验证登录，红米端无需安装 APK。
+
+下载 [Violet40.sh](../dist/Violet40.sh?raw=true)。主力手机连接红米热点，在管理应用的「系统 → 版本管理」选择脚本暂存，核对页面与 SHA256SUMS 中的校验值。随后在已连接红米的 Bugjaeger Shell 中只执行以下一行，命令会先复制并校验再运行。升级会短暂中断 8444。
+
+```sh
+su -c 'set -e; f=$(mktemp /data/adb/v40.XXXXXX); trap "rm -f $f" EXIT; cp /data/adb/violet3/pending.sh "$f"; sha256sum "$f" | grep -q "^c43e5ed551f5168fb3aca5bf5b35ecc18eb621ca9aa632197ff73fde295ef1e8 " || { echo BAD_HASH; exit 1; }; sh "$f"'
+```
+
+旧启动脚本可能先显示 V31_READY。最终出现 V40_INSTALLED 后，打开网络页查看上游变化。若显示 V31_RESTORED 则已恢复 3.1。若版本不匹配或已安装，请停止，不要删除备份。手动回到 3.1 请执行
+
+```sh
+su -c 'sh /data/adb/violet3/rollback40'
+```
+
+保留原启动脚本与使用记录。4.0 在每次服务重启后重新记录上游变化。若还要退回 3.0，先确认已恢复 3.1。
+
 ## 5. 回退和恢复
 
 在已安装 3.1 的红米上执行以下命令回到 3.0。它会停止新版监测进程，恢复旧程序和启动脚本，并移除 3.1 自启项。原有 2.1 管理服务继续运行。
