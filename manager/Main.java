@@ -30,8 +30,55 @@ public class Main extends Activity{
  void add(View v,int gap){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=d(gap);screen.addView(v,p);}
  TextView text(String s,int size,int color,int gap){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(d(3),1);add(t,gap);return t;}
  TextView button(String s,View.OnClickListener l){TextView t=text(s,16,-1,12);bg(t,purple,16);t.setGravity(17);t.setPadding(0,d(14),0,d(14));t.setOnClickListener(l);return t;}
- EditText input(String hint){EditText v=new EditText(this);v.setHint(hint);v.setTextColor(ink);v.setHintTextColor(slate);v.setTextSize(17);v.setSingleLine();v.setInputType(0x91);v.setPadding(d(15),d(14),d(15),d(14));bg(v,-1,14);add(v,15);return v;}
- boolean defaultRoute;
+ EditText input(String hint){EditText v=new EditText(this);v.setHint(hint);v.setTextColor(ink);v.setHintTextColor(slate);v.setTextSize(17);v.setSingleLine();v.setInputType(0x91);v.setPadding(d(15),d(14),d(15),d(14));bg(v,paper,14);add(v,15);return v;}
+ boolean defaultRoute,dark,launching;
+ int paper,canvas;
+ void palette(){
+  dark=(getResources().getConfiguration().uiMode&48)==32;
+  ink=dark?0xffeaf2ff:0xff16263b;slate=dark?0xffadc0d7:0xff506482;
+  paper=dark?0xff152132:0xffffffff;canvas=dark?0xff09111d:0xfff1f4f8;
+ }
+ TextView choice(String label,View.OnClickListener cb){
+  TextView t=button(label,cb);bg(t,paper,14);t.setTextColor(ink);t.setTextSize(15);return t;
+ }
+ void disclosure(String label,int from){
+  int end=screen.getChildCount();
+  for(int i=from;i<end;i++)screen.getChildAt(i).setVisibility(View.GONE);
+  TextView t=choice(label+"   ＋",null);
+  screen.removeView(t);screen.addView(t,from);
+  t.setOnClickListener(v->{
+   boolean show=screen.getChildAt(from+1).getVisibility()!=View.VISIBLE;
+   for(int i=from+1;i<=end;i++)screen.getChildAt(i).setVisibility(show?View.VISIBLE:View.GONE);
+   t.setText(label+(show?"   －":"   ＋"));
+  });
+ }
+ void option(String name,String title,boolean initial){
+  Switch t=new Switch(this);t.setText(title);t.setTextColor(ink);t.setTextSize(15);t.setPadding(d(12),d(14),d(12),d(14));bg(t,paper,14);
+  t.setChecked(pref.getBoolean(name,initial));add(t,10);
+  t.setOnCheckedChangeListener((v,on)->{
+   if(on&&name.equals("strong43")&&getSystemService(android.hardware.biometrics.BiometricManager.class).canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG)!=0){
+    t.setChecked(false);tell("请先在系统中设置指纹或其他强生物识别");return;
+   }
+   pref.edit().putBoolean(name,on).apply();
+  });
+ }
+ void showOptions(){
+  launching=false;
+  for(int i=0;i<screen.getChildCount();i++){
+   View child=screen.getChildAt(i);
+   if("cancel43".equals(child.getTag()))child.setVisibility(View.GONE);
+   if("options43".equals(child.getTag()))child.setVisibility(View.VISIBLE);
+  }
+ }
+ void startup(){
+  launching=true;
+  for(int i=0;i<screen.getChildCount();i++){
+   View child=screen.getChildAt(i);
+   if(i>1&&child!=status&&child.getVisibility()==View.VISIBLE){child.setTag("options43");child.setVisibility(View.GONE);}
+  }
+  choice("取消自动连接",v->home("已取消自动连接",false)).setTag("cancel43");
+ }
+
  boolean vpnOn(){
   Network active=cm.getActiveNetwork();
   NetworkCapabilities caps=active==null?null:cm.getNetworkCapabilities(active);
@@ -44,9 +91,10 @@ public class Main extends Activity{
  for(RouteInfo r:p.getRoutes())if(r.isDefaultRoute()&&r.getGateway() instanceof Inet4Address)return r.getGateway().getHostAddress();return "";}
  boolean local(String s){
  try{return s.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")&&InetAddress.getByName(s).isSiteLocalAddress()&&s.equals(InetAddress.getByName(s).getHostAddress());}catch(Exception e){return false;}}
+ public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);if(web==null&&entry==null&&go!=null&&go.isEnabled()&&dark!=((c.uiMode&48)==32))home(status.getText().toString(),false);}
  public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);home("",true);}
- void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff1f4f8);
- root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(8208);root.requestApplyInsets();}
+ void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(canvas);
+ root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(dark?0:8208);root.requestApplyInsets();}
  static final String ALIAS="cn.violet.manager.login.1";
  CancellationSignal prompt;
  String unlocked;
@@ -91,14 +139,19 @@ public class Main extends Activity{
    Cipher c=Cipher.getInstance("AES/GCM/NoPadding");
    if(saving)c.init(Cipher.ENCRYPT_MODE,k);
    else c.init(Cipher.DECRYPT_MODE,k,new javax.crypto.spec.GCMParameterSpec(128,Base64.getDecoder().decode(pref.getString(prefix+"iv",""))));
-   BiometricPrompt bp=new BiometricPrompt.Builder(this).setTitle(saving?"记住 Violet 登录":"解锁 Violet 管理")
+   boolean strict=pref.getBoolean("strong43",false);
+   BiometricPrompt.Builder builder=new BiometricPrompt.Builder(this).setTitle(saving?"记住 Violet 登录":"解锁 Violet 管理")
     .setSubtitle((remote?"Tailscale  ·  ":"红米热点  ·  ")+host)
-    .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build();
+    .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|(strict?0:android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL));
+   if(strict)builder.setNegativeButton("取消",getMainExecutor(),(dialog,which)->{
+    if(g==gen&&prompt==token){prompt=null;if(!saving)signalLogin("manual43");}
+   });
+   BiometricPrompt bp=builder.build();
    prompt=token;
    bp.authenticate(new BiometricPrompt.CryptoObject(c),token,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
     public void onAuthenticationError(int error,CharSequence msg){
      if(g!=gen||prompt!=token)return;prompt=null;
-     tell(saving?"未保存密码，本次登录仍然有效":"可输入管理密码登录，或重试快捷登录");
+     if(!saving)signalLogin("manual43");tell(saving?"未保存密码，本次登录仍然有效":"可输入管理密码登录，或重试快捷登录");
     }
     public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r){
      if(g!=gen||prompt!=token)return;prompt=null;
@@ -116,12 +169,12 @@ public class Main extends Activity{
      }catch(Exception ex){forgetLogin();signalLogin("forgot");tell(saving?"保存失败，本次登录仍有效":"请重新输入管理密码");}
     }
    });
-  }catch(Exception ex){prompt=null;tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
+  }catch(Exception ex){prompt=null;if(!saving)signalLogin("manual43");tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
  }
  void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
- closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet 管理   /   4.2",23,-1,0);
+ closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
+ TextView brand=text("Violet    4.3",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -130,27 +183,41 @@ public class Main extends Activity{
  sub.setPadding(d(20),0,d(20),d(21));
  GradientDrawable bottom=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
  bottom.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});sub.setBackground(bottom);
- if(pref.contains("pin")){
+ String saved=pref.getString("host","");
+ boolean bound=local(saved)&&pref.contains("pin");
+ status=text(note,15,slate,12);
+ if(bound){
   button("智能连接",v->smartConnect(true));
-  text("优先匹配已绑定的热点，其次使用已授权的 Tailscale 私网。",14,slate,20);
+  text("优先连接红米热点，未匹配时尝试已授权的 Tailscale 私网。",14,slate,18);
+  if(pref.contains("remotePin"))choice("通过 Tailscale 连接",v->connectRemote());
  }
- text("手动连接热点  ·  HTTPS 8444",14,slate,8);
- ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
- ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
- go=button("连接并验证证书",v->connect());
- status=text(note,15,slate,16);
- if(vpnOn())text("VPN 已开启  ·  "+(vpnIP().isEmpty()?"未检测到 Tailscale IPv4":vpnIP()),14,slate,10);
- if(pref.contains("remotePin")){
-  button("远程连接 · "+pref.getString("remoteHost",""),v->connectRemote());
-  text("通过 Tailscale 私网访问。关闭远程授权请连接红米热点，进入系统页。",14,slate,15);
- }else text("远程管理 · 先通过热点登录，在「系统」中配置 Tailscale。",14,slate,15);
- if(!saved.isEmpty()){
- text("已绑定  "+saved,15,ink,5);TextView fp=text(group(pref.getString("pin","")),12,slate,9);fp.setTypeface(android.graphics.Typeface.MONOSPACE);
- if(pref.contains("remote.encrypted"))button("清除远程登录密码",v->{forgetLogin(true);home("已清除远程密码，授权仍保留",false);});
- if(pref.contains("encrypted"))button("清除热点登录密码",v->{forgetLogin(false);home("已清除密码，证书绑定已保留",false);});
- TextView forget=text("解除绑定",15,purple,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin(true);forgetLogin(false);Monitor.stop(this);Tile.clear(this);pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
- text("连接红米热点后再打开本应用。首次连接需要核对红米的 SHA-256 证书指纹。勾选记住登录后，密码会加密保存在这台手机上。",14,slate,10);
- if(auto&&!saved.isEmpty())smartConnect(false);}
+ int security=0,manual=screen.getChildCount();
+ text("热点地址  ·  HTTPS 8444",14,slate,8);
+ ip=input("输入热点 IPv4 地址");String gw=gateway(wifi());
+ ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);ip.setText(bound?saved:local(gw)?gw:"");
+ go=button(bound?"验证并连接":"连接并配对",v->connect());
+ if(bound){
+  disclosure("手动连接热点",manual);
+  security=screen.getChildCount();
+  option("start43","打开应用时智能连接",true);
+  option("strong43","快捷登录仅用强生物识别",false);
+  text("勾选记住登录后，可用指纹等系统验证进入。仅用强生物识别时不提供锁屏密码备用，仍可手动输入管理密码。",14,slate,15);
+  text("热点  ·  "+saved,15,ink,5);
+  if(pref.contains("remotePin"))text("私网  ·  "+pref.getString("remoteHost",""),15,ink,5);
+  text("热点证书 SHA-256",13,slate,4);
+  TextView fp=text(group(pref.getString("pin","")),12,slate,15);fp.setTypeface(android.graphics.Typeface.MONOSPACE);fp.setTextIsSelectable(true);
+  if(pref.contains("remote.encrypted"))choice("清除远程登录密码",v->clear43(true));
+  if(pref.contains("encrypted"))choice("清除热点登录密码",v->clear43(false));
+ TextView forget=text("解除绑定",15,dark?0xffff9999:0xffae3545,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin(true);forgetLogin(false);Monitor.stop(this);Tile.clear(this);pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
+ if(bound)disclosure("登录与安全",security);
+ else text("首次连接请先加入红米热点，再核对设备证书指纹。",14,slate,10);
+ if(auto&&bound&&pref.getBoolean("start43",true)){
+  startup();smartConnect(true);if(go.isEnabled())showOptions();
+ }
+ }
+ void clear43(boolean remote){
+  new AlertDialog.Builder(this).setTitle(remote?"清除远程密码？":"清除热点密码？").setMessage("下次需重新输入管理密码，设备绑定会保留。").setPositiveButton("清除",(a,w)->{forgetLogin(remote);home("已清除保存的密码",false);}).setNegativeButton("取消",null).show();
+ }
  boolean remoteReady(){
   String mine=vpnIP();
   return tail(mine)&&mine.equals(pref.getString("remotePeer",""))&&tail(pref.getString("remoteHost",""))&&pref.getString("remotePin","").matches("[0-9a-f]{64}");
@@ -226,6 +293,7 @@ public class Main extends Activity{
  runOnUiThread(()->{if(gen!=id||isDestroyed())return;go.setEnabled(true);ip.setEnabled(true);
  if("ok".equals(r)){defaultRoute=viaDefault;openPanel();return;}
  if(tryRemote&&remoteReady()){connectRemote();return;}
+ if(launching)showOptions();
  if(!remote&&!pin.seen.isEmpty()&&known.isEmpty()){pair(s,pin.seen);return;}
  status.setText(!pin.seen.isEmpty()&&!known.equals(pin.seen)?"已阻止连接：证书指纹发生变化。请在红米上独立核对，暂勿输入密码。":r);});
  });}
@@ -245,11 +313,13 @@ public class Main extends Activity{
  byte[] bytes(InputStream in,int limit)throws IOException{ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[16384];int n;while((n=in.read(b))!=-1){if(o.size()+n>limit)throw new IOException();o.write(b,0,n);}return o.toByteArray();}
  @SuppressWarnings("SetJavaScriptEnabled")
  void openPanel(){
+ launching=false;
  String page;
  try{page=read(getAssets().open("panel.html"),300000);}catch(Exception e){home("页面载入失败",false);return;}
+ if(pref.contains(tail(host)?"remote.encrypted":"encrypted"))page=page.replace("<body>","<body class=waiting43>");
  if(tail(host))page=page.replace("红米证书已验证","远程连接 · 证书已验证").replace("记住登录","记住远程登录").replace("本地热点","Tailscale 私网").replace("data-via=\"local\"","data-via=\"remote\"");
  int g=++gen;
- web=new WebView(this);attach(web);WebSettings w=web.getSettings();
+ web=new WebView(this);web.setBackgroundColor(canvas);attach(web);WebSettings w=web.getSettings();
  w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setBlockNetworkLoads(true);w.setDomStorageEnabled(true);w.setJavaScriptEnabled(true);w.setSaveFormData(false);w.setSavePassword(false);w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);w.setCacheMode(WebSettings.LOAD_NO_CACHE);
  web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
  web.setWebChromeClient(new WebChromeClient(){
@@ -264,12 +334,13 @@ public class Main extends Activity{
  JSONObject o=new JSONObject(m.getData());String id=o.getString("id"),path=o.getString("path"),raw=o.optString("auth");
  if(!id.matches("[0-9]{1,12}"))return;
  if(path.equals("/smart")){home("正在重新选择连接…",false);smartConnect(true);return;}
+ if(path.equals("/back43")){home("",false);return;}
  if(path.equals("/exit")){Monitor.stop(Main.this);Tile.clear(Main.this);home("已退出本次管理",false);return;}
  if(path.equals("/timeout")){
  int minutes=o.optInt("minutes",0);
  if(minutes==2||minutes==5||minutes==15)pref.edit().putInt("lockMinutes",minutes).apply();
  sendTimeout();return;}
- if(path.equals("/quick")){sendTimeout();verifyLogin(g,null);return;}
+ if(path.equals("/quick")){sendTimeout();if(!pref.contains(tail(host)?"remote.encrypted":"encrypted"))signalLogin("forgot");else verifyLogin(g,null);return;}
  String auth="Bearer 🔒".equals(raw)?unlocked:raw;
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
  if(path.equals("/client29")){Upgrade.check(Main.this);return;}
@@ -403,7 +474,7 @@ public class Main extends Activity{
  String id=stageId,a=stageAuth;stageId=stageAuth=null;
  Uri u=i==null?null:i.getData();
  if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,499,"{}");}}
- public void onBackPressed(){if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
+ public void onBackPressed(){if(launching&&web==null){home("已取消自动连接",false);return;}if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
  protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
  protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>=60000L*timeoutMinutes()){home("已超时退出",true);}else {away=0;web.onResume();}}}
  protected void onDestroy(){closePanel();pool.shutdownNow();super.onDestroy();}

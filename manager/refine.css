@@ -87,3 +87,15 @@ body:has(#home:not([hidden])){height:calc(100dvh - 78px - env(safe-area-inset-bo
 nav{bottom:calc(7px + env(safe-area-inset-bottom))}
 }
 #rates60 .row>span small{text-align:left}
+#login{max-width:440px;margin:9vh auto 0;padding:24px}
+#login h2{font-size:23px;margin-bottom:8px}
+#login p{margin:0 0 20px}
+#login input#pw{min-height:50px;width:100%;box-sizing:border-box;font-size:16px}
+#login button{width:100%;min-height:46px;margin-top:12px}
+#login #back43{background:transparent;color:var(--dim)}
+#login #error:empty{display:none}
+#login #error{margin:14px 0 0}
+#verify43{display:none}
+body.waiting43 #verify43{display:block;padding:15vh 0;text-align:center;color:var(--dim)}
+body.waiting43 #login{display:none}
+@media(max-height:640px){#login{margin-top:12px;padding:16px}}
