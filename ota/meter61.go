@@ -9,8 +9,9 @@ import (
 )
 
 type totals61 struct {
-	WiFi, Cell, Unknown uint64
-	Ready               bool
+	EstimatedWiFi, EstimatedCell uint64
+	WiFi, Cell, Unknown          uint64
+	Ready                        bool
 }
 type apBook61 struct {
 	name, date, route string
@@ -29,6 +30,10 @@ func (b *apBook61) step(d *day60, ap, route string, p Pair, ok bool) {
 		switch {
 		case route != b.route:
 			v.Unknown += n
+		case strings.HasPrefix(route, "?wlan") || strings.HasPrefix(route, "?swlan"):
+			v.EstimatedWiFi += n
+		case strings.HasPrefix(route, "?") && physical52.MatchString(route[1:]):
+			v.EstimatedCell += n
 		case strings.HasPrefix(route, "wlan") || strings.HasPrefix(route, "swlan"):
 			v.WiFi += n
 		case physical52.MatchString(route):
@@ -105,7 +110,7 @@ func samplePeers61() any {
 	if live61.ap == s.AP && time.Since(live61.at) < 2*time.Second {
 		return live61.value
 	}
-	peers, ok := stations(s.AP)
+	peers, ok := collect62(s.AP, nil)
 	live61.at = time.Now()
 	live61.ap = s.AP
 	live61.value = map[string]any{"at": live61.at.UnixMilli(), "ap": s.AP, "ok": ok, "peers": peers}

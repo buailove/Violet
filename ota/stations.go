@@ -12,6 +12,7 @@ import (
 // Read nl80211 station counters for the tethered AP only. The driver's TX
 // counts downloads from the client's perspective. No traffic is intercepted.
 type Station struct {
+	Source   string
 	MAC      string
 	Down, Up uint64
 	Seconds  uint32

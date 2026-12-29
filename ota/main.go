@@ -459,10 +459,14 @@ func main() {
 				sig = radio(cmd("dumpsys", "telephony.registry"))
 			}
 		}
-		peers, available := stations(ap)
+		peers, available := collect62(ap, nil)
 		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)
 		pair61, ok61 := counters61(ap)
-		apBook.step(&ledger.Devices, ap, up, pair61, ok61)
+		path62 := up
+		if path62 == "" && route.Guess != "" {
+			path62 = "?" + route.Guess
+		}
+		apBook.step(&ledger.Devices, ap, path62, pair61, ok61)
 		ok := valid && disk.save(ledger)
 		temp, errTemp := strconv.Atoi(read("/sys/class/power_supply/battery/temp"))
 		if errTemp == nil && temp >= -300 && temp <= 900 {

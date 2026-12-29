@@ -134,9 +134,10 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #fields60 input[type=checkbox]:checked,label.row input[type=checkbox]:checked{background:#2563da}
 #fields60 input[type=checkbox]:before,label.row input[type=checkbox]:before{display:block;content:"";width:20px;height:20px;background:white;border-radius:50%}
 #fields60 input[type=checkbox]:checked:before,label.row input[type=checkbox]:checked:before{transform:translateX(18px)}
+#probe62{width:100%;margin-top:8px}#diag62{margin:12px 0 20px;padding:10px 13px;background:var(--bg);border-radius:16px}#diag62 .row{font-size:13px;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}#diag62 h3{font-size:15px;margin:14px 0 6px}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.1 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 6.1 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.2 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 6.2 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -163,7 +164,10 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section class="wide" data-view="3" id="setup60">
 <h2>智能维护 <small id="state60">等待红米 6.0</small></h2>
 <div class="metrics60"><div>电池功率<b id="watts60">—</b></div><div>电池状态<b id="battery60">—</b></div><div>采样间隔<b id="interval60">—</b></div></div>
-<small id="source61"></small><form id="form60"><fieldset id="fields60" disabled>
+<small id="source61"></small>
+<button type="button" id="probe62" class="primary">一键底层诊断</button>
+<small id="why62">只读检查设备计数、电池和上游，不修改设置。</small>
+<div id="diag62" hidden></div><form id="form60"><fieldset id="fields60" disabled>
 <details open><summary>网络质量与自动恢复</summary>
 <label class="row">外网检测<input id="Probe60" type="checkbox"></label>
 <small>每分钟检测一次，消耗少量流量。223.5.5.5 和华为检测站可见出口 IP。</small>
@@ -190,7 +194,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div id="totals60"></div><small id="note61"></small>
 <h2>设备流量排行 <small>今日累计</small></h2>
 <div id="rates60"></div><small id="hint61"></small>
-<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。线路按热点接口采样，出口变化或不明确时计入未分类。单台设备按驱动计数，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
+<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。单台设备按驱动计数，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
 <section class="wide" data-view="4" id="trend60">
 <h2>移动流量趋势 <select id="span60"><option>近四周</option><option>近六月</option></select></h2>
 <div id="bars60"></div><small id="missing60"></small></section>
@@ -307,12 +311,12 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 6.1 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 6.2 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
 function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
-function logout(){prev61=null;speed61={};stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+function logout(){reset62();prev61=null;speed61={};stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
 for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
 for(const id of ['group','node'])$(id).replaceChildren();
 txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
@@ -982,13 +986,36 @@ function rank61(s){
  }
  txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。驱动未提供有效计数时，单台设备用量和速率不可用。':'↓ 下载　↑ 上传 · 约 4 秒刷新');
 }
+let epoch62=0;
+function reset62(){
+ epoch62++;$('probe62').disabled=false;$('diag62').replaceChildren();$('diag62').hidden=true;
+ txt('why62','只读检查设备计数、电池和上游，不修改设置。')
+}
+$('probe62').onclick=async()=>{
+ reset62();
+ if(!(Number(planData?.version)>=6.2)){txt('why62','请先更新红米服务端至 6.2，重连后再试。');return}
+ const id=epoch62,box=$('diag62');
+ $('probe62').disabled=true;txt('why62','正在读取红米接口…');
+ try{
+  const d=await native31('enhance',JSON.stringify({action:'diagnose'}));
+  if(id!==epoch62)return;
+  if(!d['诊断时间'])throw Error(d.error||d['状态']||'暂无结果，请重试。');
+  txt('why62','北京时间 '+d['诊断时间']+' · 只读检查完成');
+  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游']],['单台设备计数',['nl80211','iw','hostapd_cli']],['电池与电量计',['电池服务','电荷计',...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
+   const h=document.createElement('h3');h.textContent=label;box.append(h);
+   for(const k of fields)row60(box,k,d[k]||'未检测')
+  }
+  box.hidden=false;
+ }catch(e){if(id===epoch62)txt('why62',e.message||'诊断失败，请重试。')}
+ finally{if(id===epoch62)$('probe62').disabled=false}
+};
 function rates61(a,b){
  const out={},dt=(b.at-a?.at)/1000;
  if(!a?.ok||!b.ok||a.ap!==b.ap||!(dt>=1&&dt<15))return out;
  for(const p of b.peers||[]){
  const q=a.peers?.find(x=>x.MAC===p.MAC);
- if(!p.HasBytes||!q?.HasBytes||p.Seconds<q.Seconds||p.Down<q.Down||p.Up<q.Up||!(p.Down+p.Up))continue;
- out[p.MAC]='↓ '+rate61((p.Down-q.Down)/dt)+'  ↑ '+rate61((p.Up-q.Up)/dt)
+ if(!p.HasBytes||!q?.HasBytes||p.Source!==q.Source||p.Seconds<q.Seconds||p.Down<q.Down||p.Up<q.Up||!(p.Down+p.Up))continue;
+ out[p.MAC]='↓ '+rate61((p.Down-q.Down)/dt)+'  ↑ '+rate61((p.Up-q.Up)/dt)+(p.Source?' · '+p.Source:'')
  }
  return out
 }
@@ -1026,16 +1053,17 @@ function render60(s){
  if(!dirty60)set60(c);else if(dirty60==='saved'&&keys60.every(k=>c[k]===get60()[k]))dirty60=false;
  txt('state60',e.Hot?'高温保护中':e.Quiet?'省电采样':'正常采样');
  txt('interval60',e.Quiet?'60 秒':'30 秒');txt('watts60',!(e.Watts>0)?'—':e.Watts<.01?'<0.01 W':e.Watts.toFixed(2)+' W');
- txt('source61',!(e.Watts>0)?'暂无有效功率读数，充电状态单独显示。':(e.PowerSource?.endsWith('_avg')?'按平均电流估算':'电池侧功率')+(e.PowerSource?' · '+e.PowerSource:''));
+ txt('source61',!(e.Watts>0)?(e.PowerHint||'暂无有效功率读数，充电状态单独显示。'):e.PowerSource?.includes('估算')?e.PowerSource:(e.PowerSource?.endsWith('_avg')?'按平均电流估算':'电池侧功率')+(e.PowerSource?' · '+e.PowerSource:''));
  txt('battery60',({Charging:'充电中',Discharging:'放电中',Full:'已充满','Not charging':'未充电'})[e.Status]||'未知');
  txt('qualityAt60',q.At||'未采样');txt('ping60',q.At&&q.Ping>=0?q.Ping+' ms':'—');txt('loss60',q.At&&q.Loss>=0?q.Loss+'%':'—');
  txt('online60',!c.Probe?'关闭':e.Hot?'已暂停':!q.At?'等待中':q.Online?'通过':'待确认');
  txt('qualityNote60',!c.Probe?'可在系统页启用外网检测。':e.Hot?'高温暂停，保留上次采样。':q.Note||'等待红米下一轮采样');
  const d=t.Devices, totals=d.Interface?.Ready?d.Interface:d;
  $('totals60').replaceChildren();
- const any=totals.WiFi+totals.Cell+totals.Unknown>0;
- if(any)for(const [k,label] of [['WiFi','Wi-Fi 中继'],['Cell','移动网络'],['Unknown','未分类']])row60($('totals60'),label,bytes61(totals[k]));
- txt('note61',!any?'暂无线路增量，等待有效采样。':totals===d?'按可读取的设备统计':'按热点接口统计 · 采样期间');
+ const breakdown=[['WiFi','Wi-Fi 中继'],['EstimatedWiFi','Wi-Fi 中继 · 推断'],['Cell','移动网络'],['EstimatedCell','移动网络 · 推断'],['Unknown','未分类']];
+ let subtotal=0;
+ for(const [k,label] of breakdown)if(totals[k]>0){subtotal+=totals[k];row60($('totals60'),label,bytes61(totals[k]))}
+ txt('note61',!subtotal?'尚无线路增量。可到「系统」运行底层诊断。':'已统计 '+bytes61(subtotal)+(totals===d?' · 按可读取的设备累计':' · 按热点接口累计')+'。采样起点可能晚于今日总量。'+(totals.EstimatedWiFi||totals.EstimatedCell?'推断依据红米默认网络，实际热点出口可能不同。':''));
  rank61(s);
  trend60(s)
 }

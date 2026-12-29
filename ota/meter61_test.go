@@ -31,7 +31,7 @@ func TestInterface61(t *testing.T) {
 	for i, r := range []string{"wlan0", "wlan0", "", "rmnet_data2", "rmnet_data2"} {
 		b.step(&d, "wlan2", r, Pair{uint64(i) * 10, 0}, true)
 	}
-	if d.Interface != (totals61{10, 10, 20, true}) {
+	if d.Interface != (totals61{WiFi: 10, Cell: 10, Unknown: 20, Ready: true}) {
 		t.Fatal(d)
 	}
 	b.step(&d, "wlan2", "rmnet_data2", Pair{2, 0}, true)

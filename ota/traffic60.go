@@ -25,7 +25,7 @@ func (b *stationBook) step(d *day60, date, route string, list []Station) {
 		}
 		next[v.MAC] = v
 		p, ok := b.previous[v.MAC]
-		if !ok || p.Down > v.Down || p.Up > v.Up || p.Seconds > v.Seconds {
+		if !ok || p.Source != v.Source || p.Down > v.Down || p.Up > v.Up || p.Seconds > v.Seconds {
 			continue
 		}
 		n := v.Down - p.Down + v.Up - p.Up

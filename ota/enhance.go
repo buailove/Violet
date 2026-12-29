@@ -130,6 +130,11 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 	}
 	result := map[string]any{"Config": cfg, "Quality": e.quality, "Quiet": quiet, "Hot": hot}
 	power61(result, read)
+	if result["Watts"] == nil {
+		backupPower62(result, now, &meter62, nil)
+	} else {
+		meter62 = charge62{}
+	}
 	return result
 }
 func enhanced(w http.ResponseWriter, r *http.Request) {
@@ -144,6 +149,9 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "diagnose":
+		reply(diagnose62())
+		return
 	case "rates":
 		reply(samplePeers61())
 		return
