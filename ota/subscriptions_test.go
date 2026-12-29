@@ -81,3 +81,22 @@ func TestSubRollback(t *testing.T) {
 		}
 	}
 }
+func TestProviderTemplate(t *testing.T) {
+	raw := "defaults: &common {type: http, interval: 7200}\nproxy-providers:\n  1.主要地址: {<<: *common, url: 'https://a.example/old'} # keep\n  111: {type: http, url: https://other.example}\n"
+	lines := strings.Split(raw, "\n")
+	x, ok := subBlock(lines, "1.主要地址")
+	if !ok || x.seconds != 7200 {
+		t.Fatal(x)
+	}
+	b := x.patch(lines, "https://a.example/new?q=1&b=2", 3600)
+	if !strings.Contains(string(b), "# keep") || !strings.Contains(string(b), "111: {type: http, url: https://other.example}") {
+		t.Fatal(string(b))
+	}
+	x, ok = subBlock(strings.Split(string(b), "\n"), "1.主要地址")
+	if !ok || x.seconds != 3600 || x.link != "https://a.example/new?q=1&b=2" {
+		t.Fatal(x)
+	}
+	if strings.Contains(subFailure(503, "https://a.example/SECRET timeout").Error(), "SECRET") {
+		t.Fatal("leaked url")
+	}
+}

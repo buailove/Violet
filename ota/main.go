@@ -361,7 +361,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V43_OK")
+		fmt.Println("V44_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {

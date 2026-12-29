@@ -110,7 +110,7 @@ public class Main extends Activity{
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
  text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.3",14,slate,30);
+ text("Redmi Note 7 Pro    /    客户端 2.4",14,slate,30);
  text("热点网关  ·  HTTPS 8444",14,slate,8);
  ip=input("输入红米的热点 IP");String gw=gateway(wifi());String saved=pref.getString("host","");
  ip.setText(local(gw)?gw:saved);ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);

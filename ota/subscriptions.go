@@ -44,7 +44,17 @@ func activeConfig() string {
 	args := strings.Split(strings.TrimSuffix(read(proc+"/cmdline"), "\x00"), "\x00")
 	dir, file := "", ""
 	for i := 1; i < len(args); i++ {
+		if strings.HasPrefix(args[i], "-d=") {
+			dir = args[i][3:]
+			continue
+		}
+		if strings.HasPrefix(args[i], "-f=") {
+			file = args[i][3:]
+			continue
+		}
 		switch args[i] {
+		case "-ext-ctl", "-ext-ui", "-secret", "-ext-ctl-unix", "-ext-ctl-pipe":
+			i++
 		case "-d", "-f":
 			k := args[i]
 			i++
@@ -61,6 +71,13 @@ func activeConfig() string {
 				return ""
 			}
 		}
+	}
+	if file != "" && !filepath.IsAbs(file) {
+		cwd, e := os.Readlink(proc + "/cwd")
+		if e != nil {
+			return ""
+		}
+		file = filepath.Join(cwd, file)
 	}
 	if file == "" && filepath.IsAbs(dir) {
 		file = filepath.Join(dir, "config.yaml")
@@ -103,122 +120,9 @@ type subItem struct {
 	Name, Host, Updated string
 	Count, Interval     int
 	Editable            bool
-}
-type subEdit struct {
-	host                 string
-	seconds, u, i, start int
+	Reason              string
 }
 
-var simpleName = regexp.MustCompile("^[\\p{L}\\p{N} _.-]{1,120}$")
-
-func unquoteSub(s string) string {
-	if len(s) >= 2 && (s[0] == '"' || s[0] == 39) && s[len(s)-1] == s[0] {
-		return s[1 : len(s)-1]
-	}
-	return s
-}
-
-// Restrict edits to a single block-style proxy-providers mapping. Preserve
-// unrelated sections verbatim. Unsupported YAML stays available for refresh.
-func subBlock(lines []string, name string) (subEdit, bool) {
-	bad := subEdit{}
-	if !simpleName.MatchString(name) {
-		return bad, false
-	}
-	seen, in, target := false, false, false
-	x := subEdit{i: -1, u: -1, start: -1}
-	typ := false
-	for n, line := range lines {
-		s := strings.TrimSpace(line)
-		if s == "" || strings.HasPrefix(s, "#") {
-			continue
-		}
-		if strings.Contains(line, "\t") || s == "---" || s == "..." {
-			return bad, false
-		}
-		indent := len(line) - len(strings.TrimLeft(line, " "))
-		if indent == 0 {
-			in = false
-			if unquoteSub(strings.TrimSpace(strings.SplitN(s, ":", 2)[0])) == "proxy-providers" {
-				if seen || s != "proxy-providers:" {
-					return bad, false
-				}
-				seen = true
-				in = true
-			}
-			continue
-		}
-		if !in {
-			continue
-		}
-		if indent == 2 {
-			k := unquoteSub(strings.TrimSpace(strings.TrimSuffix(s, ":")))
-			if !strings.HasSuffix(s, ":") || !simpleName.MatchString(k) {
-				return bad, false
-			}
-			target = k == name
-			if target {
-				if x.start >= 0 {
-					return bad, false
-				}
-				x.start = n
-			}
-			continue
-		}
-		if !target {
-			continue
-		}
-		if indent > 4 {
-			continue
-		}
-		if indent != 4 {
-			return bad, false
-		}
-		k, v, ok := strings.Cut(s, ":")
-		if !ok {
-			return bad, false
-		}
-		v = unquoteSub(strings.TrimSpace(v))
-		switch k {
-		case "type":
-			if typ || v != "http" {
-				return bad, false
-			}
-			typ = true
-		case "interval":
-			sec, e := strconv.Atoi(v)
-			if e != nil || sec < 0 || sec > 2147483647 || x.i >= 0 {
-				return bad, false
-			}
-			x.seconds = sec
-			x.i = n
-		case "url":
-			u, e := url.Parse(v)
-			if e != nil || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || x.u >= 0 || strings.ContainsAny(v, " \t") {
-				return bad, false
-			}
-			x.host = u.Hostname()
-			x.u = n
-		case "path", "health-check", "filter", "exclude-filter", "exclude-type", "dialer-proxy", "proxy", "size-limit", "override", "lazy":
-		default:
-			return bad, false
-		}
-	}
-	return x, typ && x.u >= 0
-}
-func (s subEdit) patch(lines []string, link string, sec int) []byte {
-	if link != "" {
-		b, _ := json.Marshal(link)
-		lines[s.u] = "    url: " + string(b)
-	}
-	v := "    interval: " + strconv.Itoa(sec)
-	if s.i >= 0 {
-		lines[s.i] = v
-	} else {
-		lines[s.start] += "\n" + v
-	}
-	return []byte(strings.Join(lines, "\n"))
-}
 func subURL(link string) bool {
 	u, e := url.Parse(link)
 	if len(link) > 4096 || e != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || strings.ContainsAny(link, " \t\r\n\\") || u.Port() != "" && u.Port() != "443" {
@@ -253,7 +157,8 @@ func (c subController) call(ctx context.Context, method, path string, data any, 
 		return errors.New("请检查上方 Clash API 密钥")
 	}
 	if r.StatusCode < 200 || r.StatusCode >= 300 {
-		return errors.New("Clash 拒绝请求，请检查订阅和内核支持")
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 4096))
+		return subFailure(r.StatusCode, string(body))
 	}
 	if out != nil && json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(out) != nil {
 		return errors.New("订阅列表格式不支持或过大")
@@ -295,7 +200,13 @@ func (c subController) apply(p, name string, old, next []byte) error {
 	if replaceSub(p, old, next) != nil {
 		return errors.New("配置无法写入或已变更，请重新读取")
 	}
-	if reload() == nil && c.refresh(ctx, name) == nil {
+	reason := reload()
+	stage := "重载配置"
+	if reason == nil {
+		stage = "更新订阅"
+		reason = c.refresh(ctx, name)
+	}
+	if reason == nil {
 		return nil
 	}
 	if replaceSub(p, next, old) != nil {
@@ -304,7 +215,7 @@ func (c subController) apply(p, name string, old, next []byte) error {
 	if reload() != nil {
 		return errors.New("已恢复原文件，重新载入失败，请在红米检查 Clash")
 	}
-	return errors.New("应用失败，已恢复并重新载入原配置")
+	return errors.New(stage + "失败，已恢复原配置。" + reason.Error())
 }
 func subscriptions(w http.ResponseWriter, r *http.Request) {
 	send := func(v any) { json.NewEncoder(w).Encode(v) }
@@ -314,7 +225,7 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 		Interval                             int
 	}
 	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 16384))
-	if e != nil || json.Unmarshal(b, &q) != nil || len(q.Secret) > 1024 || strings.ContainsAny(q.Secret, "\r\n") || !(q.Action == "list" || q.Action == "save" || q.Action == "refresh") {
+	if e != nil || json.Unmarshal(b, &q) != nil || len(q.Secret) > 1024 || strings.ContainsAny(q.Secret, "\r\n") || !(q.Action == "list" || q.Action == "show" || q.Action == "save" || q.Action == "refresh") {
 		fail("无效请求")
 		return
 	}
@@ -343,6 +254,7 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lines := strings.Split(string(raw), "\n")
+	providers := readProviders(raw)
 	items := []subItem{}
 	for n, v := range data.Providers {
 		if !strings.EqualFold(v.VehicleType, "http") || n == "." || n == ".." || strings.ContainsAny(n, "/\\?#%\r\n") || n == "" || len(n) > 256 {
@@ -351,13 +263,25 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 		if q.Action != "list" && n != q.Name {
 			continue
 		}
-		var x subEdit
-		ok := false
-		if len(raw)*len(data.Providers) <= 32<<20 || q.Action != "list" {
-			x, ok = subBlock(lines, n)
+		x, why := providerEdit(providers[n], n)
+		if p == "" {
+			why = "无法定位可写的 Clash 配置，可能由其他应用管理"
+		} else if len(raw) == 0 {
+			why = "配置文件不可读或超过 2 MiB"
+		} else if providers == nil {
+			why = "未找到有效的 proxy-providers 配置段"
+		}
+		ok := why == ""
+		if q.Action == "show" {
+			if !ok || q.Revision != digest(raw) {
+				fail("请重新读取配置")
+				return
+			}
+			send(map[string]string{"link": x.link})
+			return
 		}
 		if q.Action == "save" {
-			if len(raw)*len(data.Providers) > 32<<20 || !ok || q.Revision != digest(raw) || p != activeConfig() {
+			if !ok || q.Revision != digest(raw) || p != activeConfig() {
 				fail("配置已变化或不支持编辑，请重新读取")
 				return
 			}
@@ -365,7 +289,12 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 				fail("请填写 HTTPS 公网域名链接和 300 至 604800 秒的间隔")
 				return
 			}
-			if e = c.apply(p, n, raw, x.patch(lines, q.Link, q.Interval)); e != nil {
+			next := x.patch(lines, q.Link, q.Interval)
+			if len(next) == 0 {
+				fail("无法保留原配置格式，未写入")
+				return
+			}
+			if e = c.apply(p, n, raw, next); e != nil {
 				fail(e.Error())
 				return
 			}
@@ -380,7 +309,7 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 			send(map[string]bool{"ok": true})
 			return
 		}
-		items = append(items, subItem{n, x.host, v.UpdatedAt, len(v.Proxies), x.seconds, ok})
+		items = append(items, subItem{n, x.host, v.UpdatedAt, len(v.Proxies), x.seconds, ok, why})
 	}
 	if q.Action != "list" {
 		fail("订阅不存在，请重新读取")
@@ -388,4 +317,31 @@ func subscriptions(w http.ResponseWriter, r *http.Request) {
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].Name < items[j].Name })
 	send(map[string]any{"items": items, "revision": digest(raw)})
+}
+
+// Only return predefined diagnostics. Controller messages may contain API tokens.
+func subFailure(code int, raw string) error {
+	s := strings.ToLower(raw)
+	hint := "请检查红米上的 Clash 运行日志"
+	switch {
+	case strings.Contains(s, "no such host") || strings.Contains(s, "dns lookup"):
+		hint = "订阅域名解析失败"
+	case strings.Contains(s, "timeout") || strings.Contains(s, "deadline exceeded"):
+		hint = "访问订阅源超时"
+	case strings.Contains(s, "x509") || strings.Contains(s, "certificate"):
+		hint = "订阅源证书验证失败"
+	case strings.Contains(s, "403") || strings.Contains(s, "401"):
+		hint = "订阅源拒绝访问，请检查链接是否过期或需要授权"
+	case strings.Contains(s, "yaml") || strings.Contains(s, "unmarshal") || strings.Contains(s, "no proxy") || strings.Contains(s, "no proxies"):
+		hint = "订阅内容不兼容或未返回节点"
+	case strings.Contains(s, "connection refused"):
+		hint = "无法连接订阅源"
+	case code == 404:
+		hint = "找不到该集合，请重新读取订阅"
+	case code == 405:
+		hint = "当前 Clash 内核不支持该更新方式"
+	case code == 503:
+		hint = "内核未能更新订阅，请检查订阅源连接与内容"
+	}
+	return errors.New("Clash HTTP " + strconv.Itoa(code) + " · " + hint)
 }

@@ -128,8 +128,8 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
-s=s.replace("Violet 4.3","Violet 2.0")
-s=s.replace('Violet 2.0','Violet 2.3').replace('客户端 2.0','客户端 2.3')
+s=s.replace("Violet 4.4","Violet 2.0")
+s=s.replace('Violet 2.0','Violet 2.4').replace('客户端 2.0','客户端 2.4')
 s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
 a=s.index("$('upload31').onclick=")
 b=s.index('\n',a)
