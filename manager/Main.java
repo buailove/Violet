@@ -121,7 +121,7 @@ public class Main extends Activity{
  void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet 管理   /   3.2",23,-1,0);
+ TextView brand=text("Violet 管理   /   3.3",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff292961,0xff146865});

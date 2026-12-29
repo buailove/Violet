@@ -111,9 +111,11 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #net49{display:block;width:100%;max-width:100%;font:inherit;padding:12px;margin:7px 0;color:var(--ink);border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 #smart49 .apActions{flex-wrap:wrap}#smart49 .apActions button{flex:auto;padding:12px}
 #smart49 p{margin:12px 0}#msg49{display:block;margin-top:10px;overflow-wrap:anywhere}
-</style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 5.0 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 5.0 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+#diag51 b{max-width:68%;text-align:right;overflow-wrap:anywhere}#diag51 small{display:block;margin-top:8px}#diag51 h2 small{margin:0;font-size:13px}
+#run51{width:100%;margin:14px 0 4px}#result51{white-space:pre-line;overflow-wrap:anywhere;background:var(--bg);padding:15px;border-radius:16px;margin-top:12px;font-size:14px;line-height:1.85}
+#ports31{overflow-wrap:anywhere}</style></head><body>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 5.1 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 5.1 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -124,6 +126,14 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div class="apActions"><button id="list49">读取已存网络</button><button class="primary" id="enable49" hidden>开启切换</button><button class="danger" id="stop49" hidden>关闭切换</button></div>
 <small id="msg49" role="status"></small>
 <details><summary>切换规则</summary><p>请保持红米 Wi-Fi 和移动数据开启。离家后若没有其他 Wi-Fi，系统会使用移动网络。若已连其他已保存的 Wi-Fi，Violet 不强制断开。连接较弱时暂缓主动重连，实际热点上游见下方网络状态。关闭功能后保留系统网络开关。</p></details>
+</section>
+<section id="diag51" class="wide" data-view="4">
+<h2>热点线路 <small id="source51">等待采样</small></h2>
+<div class="row"><span>热点上游</span><b id="line51">—</b></div>
+<div class="row"><span>最近切换</span><b id="when51">—</b></div>
+<button id="run51" class="primary">一键网络诊断</button>
+<small>只读检查红米的网络和转发规则，不切换线路。</small>
+<div role="status" id="result51" hidden></div>
 </section><section id="ap48" class="wide" data-view="1,4">
 <div class="apHead"><div><small>WI-FI HOTSPOT</small><h2 id="ssid48">热点设置</h2><span id="info48">读取当前名称、频段与加密方式</span></div>
 <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 23 Q32 1 58 23M14 32Q32 16 50 32M23 41Q32 33 41 41"/><circle cx="32" cy="50" r="2"/></svg></div>
@@ -231,7 +241,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 5.0 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 5.1 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -263,7 +273,12 @@ txt('caption',(s.up&&s.up!=='null'?'上游 '+s.up:'上游未识别')+'　·　'+
 if(last&&s.ts>last.ts&&s.ip&&last.ip===s.ip&&last.tx>=0&&s.tx>=last.tx&&s.rx>=last.rx&&s.ts-last.ts<15000){
 let scale=.008/(s.ts-last.ts),d=(s.tx-last.tx)*scale,u=(s.rx-last.rx)*scale;points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000);txt('down',d.toFixed(2));txt('up',u.toFixed(2))}
 else if(!last||s.ts!==last.ts){points=[];txt('down','—');txt('up','—')}
-last=s;txt('route31',!s.ip?'热点未开启':/^s?wlan/.test(s.up)?'Wi-Fi 中继':/^(rmnet|ccmni)/.test(s.up)?'移动网络':!s.up||s.up==='null'?'上游未识别':'其他网络');txt('ports31',s.ip?'上游 '+(s.up||'—')+'  ·  热点 '+s.ip:'等待热点地址');poll31();overview(s);historyGraph(s);if(tab===0)graph();txt('sum',s.today?'今日 ↓ '+volume(s.today.Down)+'  ↑ '+volume(s.today.Up):'等待统计');
+last=s;txt('route31',!s.ip?'热点未开启':/^s?wlan/.test(s.up)?'Wi-Fi 中继':/^(rmnet|ccmni)/.test(s.up)?'移动网络':!s.up||s.up==='null'?'上游未识别':'其他网络');txt('ports31',s.ip?'上游 '+(s.up||'—')+'  ·  热点 '+s.ip:'等待热点地址');if(s.ip&&live50&&planData.route51){
+ const r=planData.route51;
+ if(r.Up)txt('ports31',line51(r,planData)+' · '+r.Source);
+ else if(r.WiFi)txt('ports31','红米已连接 '+r.WiFi+' · 热点线路待确认');
+ else if(r.Default)txt('ports31','红米默认网络 · '+kind51(r.Default)+' · 热点线路待确认');
+ }poll31();overview(s);historyGraph(s);if(tab===0)graph();txt('sum',s.today?'今日 ↓ '+volume(s.today.Down)+'  ↑ '+volume(s.today.Up):'等待统计');
 txt('mon',s.monitor?'监控运行中':'监控已停止');
 txt('charging',({Charging:'正在充电',Discharging:'放电中','Not charging':'未充电',Full:'已充满'})[s.status]||'未知');
 txt('strategy',s.charge?s.lo+'% 恢复 · '+s.hi+'% 停充':'充电保护未开启');
@@ -768,7 +783,33 @@ function insights(s){
  }
 }
 let profiles49=[],busy49=false,until49=0;
+let diagGeneration=0;
+function kind51(v){
+ return /^s?wlan/.test(v)?'Wi-Fi':/^(rmnet|ccmni)/.test(v)?'移动网络':/^tun/.test(v)?'虚拟接口':v?'其他网络':'未识别'
+}
+function line51(r,s){
+ if(!r.Up)return r.AP?'未识别':'未检测到热点';
+ const k=kind51(r.Up);
+ const extra=k==='Wi-Fi'?r.WiFi:k==='移动网络'?[s.op,s.net].filter(Boolean).join(' '):'';
+ return (extra||k)+' · '+r.Up
+}
+$('run51').onclick=async()=>{
+ const generation=++diagGeneration,btn=$('run51');
+ $('result51').hidden=false;
+ if(!(Number(planData?.version)>=5.1))return txt('result51','请先更新红米服务端至 5.1，等待下一次采样。');
+ btn.disabled=true;txt('result51','正在读取热点和路由…');
+ try{
+ const r=await native31('homewifi',JSON.stringify({action:'diagnose'}));
+ if(generation!==diagGeneration)return;
+ if(r.error)throw Error(r.error);
+ const lines=['诊断时间　'+r.At,'热点接口　'+(r.AP||'未检测到'),'热点上游　'+line51(r,planData||{}),'识别依据　'+(r.Source||'未找到热点专用路由'),'红米默认网络　'+kind51(r.Default)+(r.Default?' · '+r.Default:''),'红米 Wi-Fi　'+(r.WiFi||'未读取到名称')];
+ lines.push(!r.Up?'暂不能确认热点走哪条线路。请保持设备连着热点，打开网页后再试。':r.Source.includes('推算')?'根据 IPv4 转发路由推算，实际分流可能不同。':'以上是系统记录，未测试互联网是否可用。');
+ txt('result51',lines.join('\n'))
+ }catch(e){if(generation===diagGeneration)txt('result51',e.message||'读取失败，请重试')}
+ finally{if(generation===diagGeneration)btn.disabled=false}
+};
 function reset49(){
+ diagGeneration++;$('run51').disabled=false;$('result51').hidden=true;txt('result51','');txt('line51','—');txt('source51','等待采样');txt('when51','—');
  profiles49=[];until49=0;busy49=false;$('net49').replaceChildren();$('pick49').hidden=$('enable49').hidden=$('stop49').hidden=true;
  txt('msg49','');txt('chosen49','未设置');txt('flag49','检测中');txt('status49','到家优先 Wi-Fi，离家使用移动网络');$('list49').disabled=false
 }
@@ -805,6 +846,10 @@ async function smart49(action){
 }
 for(const [id,op] of [['list49','list'],['enable49','enable'],['stop49','disable']])$(id).onclick=()=>smart49(op);
 function display31(s){
+ const r51=s.route51;
+ txt('source51',r51?(r51.Source||'上游待确认'):'需红米 5.1');
+ txt('line51',r51?line51(r51,s):'—');
+ txt('when51',r51?(r51.Changed||'本次启动后未记录'):'—');
  if(!busy49&&Date.now()>=until49){
   if(Number(s.version)>=4.9)view49(s.home49);else txt('flag49','需红米 4.9')
  }

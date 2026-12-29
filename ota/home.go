@@ -107,6 +107,22 @@ func (h *homePolicy) handle(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
 		return
 	}
+	if q.Action == "diagnose" {
+		select {
+		case running51 <- struct{}{}:
+			defer func() { <-running51 }()
+		default:
+			fail("正在诊断，请稍后重试")
+			return
+		}
+		t := cmd("dumpsys", "tethering")
+		if t == "" {
+			fail("未能读取红米热点状态，请稍后重试")
+			return
+		}
+		send(inspect51(field(apRe, t), t, true, cmd))
+		return
+	}
 	h.Lock()
 	defer h.Unlock()
 	if q.Action == "disable" {
