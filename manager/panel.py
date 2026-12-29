@@ -187,4 +187,44 @@ let failures=0,nextTry=0;""")
 s=s.replace('function logout(){','function logout(){linkSince28=linkLast28=null;failures=0;nextTry=0;')
 s=s.replace('在本机加密保存，下次用指纹或锁屏密码验证','按连接方式分别加密保存，下次用指纹或锁屏密码验证')
 assert 'linkSample(performance.now()-started)' in s and 'data-via="local"' in s and 'id="smart28"' in s
+s=s.replace("客户端 2.8","客户端 2.9").replace("Violet 2.8","Violet 2.9")
+s=s.replace('<small id="summary4" role="status"></small>', '''<small id="summary4" role="status"></small>
+<div id="forecast29" hidden style="margin-top:12px;padding:14px;border-radius:14px;background:var(--bg)"><b id="estimate29"></b><br><small id="budget29"></small><br><small>按当月已过时间推算，漏采或中途启用会影响结果。请以运营商账单为准。</small></div>''')
+s=s.replace('<section data-view="3" class="wide"><h2>本机登录', '''<section data-view="3" class="wide"><h2>后台监测 <small id="state29">未开启</small></h2>
+<p>约每分钟检查当前连接。连续两次失败、恢复连接、电池高温或套餐达到提醒线与额度时通知。切换连接方式后请重新开启。</p>
+<button class="primary" id="watch29">开启监测</button>
+<p>桌面长按空白处，添加「Violet 热点」小组件。前台或监测时更新，网速为采样期间平均值。桌面会显示用量、电量与温度。</p></section>
+<section data-view="3" class="wide"><h2>客户端更新 <small>Violet 2.9</small></h2><button id="client29">检查客户端更新</button><p>点击后访问 GitHub。下载前会征求确认，校验通过后由系统安装。</p></section>
+<section data-view="3" class="wide"><h2>本机登录''')
+s=s.replace("if(m.event==='timeout'){","""if(['watchLocal','watchRemote','watchOff'].includes(m.event)){
+ const active=m.event!=='watchOff';
+ txt('state29',active?(m.event==='watchLocal'?'热点监测中':'远程监测中'):'未开启');
+ txt('watch29',active?'停止监测':'开启监测');$('watch29').dataset.active=active?'1':'0';return}
+ if(m.event==='timeout'){""")
+s=s.replace('function showPlan(){',"""function send29(path,args={}){
+ if(wire&&key)wire.postMessage(JSON.stringify({id:'0',path,auth:'Bearer '+key,...args}))
+}
+$('client29').onclick=()=>send29('/client29');
+$('watch29').onclick=()=>send29('/watch29',{cmd:$('watch29').dataset.active==='1'?'stop':'start'});
+function forecast29(config){
+ $('forecast29').hidden=true;
+ const m=planData?.month;
+ if(!m||planData.valid===false||!(config?.gb>0))return;
+ const used=(m.Rx+m.Tx)/1e9;
+ const now=new Date(Date.now()+8*3600000),day=now.getUTCDate();
+ const days=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();
+ const elapsed=day-1+(now.getUTCHours()+now.getUTCMinutes()/60)/24;
+ const estimate=used*days/Math.max(elapsed,1);
+ const balance=config.gb-used;
+ $('forecast29').hidden=false;
+ txt('estimate29',elapsed<1?'满一天后显示月底预测':'月底预计 '+estimate.toFixed(2)+' GB'+(estimate>config.gb?' · 可能超出 '+(estimate-config.gb).toFixed(2)+' GB':''));
+ $('estimate29').className=elapsed>=1&&estimate>config.gb?'warn':'';
+ txt('budget29',balance<=0?'本月额度已用完':'含今天还剩 '+(days-day+1)+' 天 · 日均可用 '+(balance/(days-day+1)).toFixed(2)+' GB')
+}
+function showPlan(){""")
+s=s.replace(' const enabled=config&&config.gb>0, month=', ''' forecast29(config);
+ send29('/plan29',{gb:config?.gb||0,line:config?.threshold||80});
+ const enabled=config&&config.gb>0, month=''')
+s=s.replace("draw(data);linkSample","draw(data);send29('/watch29',{cmd:'state'});linkSample")
+assert 'id="watch29"' in s and 'id="forecast29"' in s
 Path("assets/panel.html").write_text(s)

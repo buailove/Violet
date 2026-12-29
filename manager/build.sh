@@ -10,8 +10,8 @@ mkdir -p assets "$out/classes" "$out/dex"
 python3 panel.py
 cp ../dist/Violet41.sh assets/Violet41.sh
 "$bt/aapt2" compile --dir res -o "$out/res.zip"
-"$bt/aapt2" link -I "$platform" --manifest AndroidManifest.xml -A assets -o "$out/base.apk" "$out/res.zip"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$bt/core-lambda-stubs.jar" -d "$out/classes" Main.java Pin.java
+"$bt/aapt2" link -I "$platform" --manifest AndroidManifest.xml -A assets --java "$out" -o "$out/base.apk" "$out/res.zip"
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$bt/core-lambda-stubs.jar" -d "$out/classes" *.java "$out"/cn/violet/manager/R.java
 "$bt/d8" --min-api 30 --lib "$platform" --output "$out/dex" "$out"/classes/cn/violet/manager/*.class
 python3 - "$out" <<'PY'
 import sys,zipfile

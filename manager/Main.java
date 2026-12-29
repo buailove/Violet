@@ -56,6 +56,7 @@ public class Main extends Activity{
  }
  void forgetLogin(){forgetLogin(tail(host));}
  void forgetLogin(boolean remote){
+  Monitor.Watch w=Monitor.current;if(w!=null&&remote==!w.peer.isEmpty())Monitor.stop(this);
   if(remote==tail(host))unlocked=null;
   String prefix=remote?"remote.":"";
   String alias=remote?ALIAS+".remote":ALIAS;
@@ -122,7 +123,7 @@ public class Main extends Activity{
  closePanel();entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));screen.addView(logo,d(54),d(54));
  text("Violet 管理",30,ink,2).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
- text("Redmi Note 7 Pro    /    客户端 2.8",14,slate,30);
+ text("Redmi Note 7 Pro    /    客户端 2.9",14,slate,30);
  if(pref.contains("pin")){
   button("智能连接",v->smartConnect(true));
   text("优先匹配已绑定的热点，其次使用已授权的 Tailscale 私网。",14,slate,20);
@@ -141,7 +142,7 @@ public class Main extends Activity{
  text("已绑定  "+saved,15,ink,5);TextView fp=text(group(pref.getString("pin","")),12,slate,9);fp.setTypeface(android.graphics.Typeface.MONOSPACE);
  if(pref.contains("remote.encrypted"))button("清除远程登录密码",v->{forgetLogin(true);home("已清除远程密码，授权仍保留",false);});
  if(pref.contains("encrypted"))button("清除热点登录密码",v->{forgetLogin(false);home("已清除密码，证书绑定已保留",false);});
- TextView forget=text("解除绑定",15,purple,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin(true);forgetLogin(false);pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
+ TextView forget=text("解除绑定",15,purple,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin(true);forgetLogin(false);Monitor.stop(this);Tile.clear(this);pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
  text("连接红米热点后再打开本应用。首次连接需要核对红米的 SHA-256 证书指纹。勾选记住登录后，密码会加密保存在这台手机上。",14,slate,10);
  if(auto&&!saved.isEmpty())smartConnect(false);}
  boolean remoteReady(){
@@ -257,7 +258,7 @@ public class Main extends Activity{
  JSONObject o=new JSONObject(m.getData());String id=o.getString("id"),path=o.getString("path"),raw=o.optString("auth");
  if(!id.matches("[0-9]{1,12}"))return;
  if(path.equals("/smart")){home("正在重新选择连接…",false);smartConnect(true);return;}
- if(path.equals("/exit")){home("已退出本次管理",false);return;}
+ if(path.equals("/exit")){Monitor.stop(Main.this);Tile.clear(Main.this);home("已退出本次管理",false);return;}
  if(path.equals("/timeout")){
  int minutes=o.optInt("minutes",0);
  if(minutes==2||minutes==5||minutes==15)pref.edit().putInt("lockMinutes",minutes).apply();
@@ -265,6 +266,13 @@ public class Main extends Activity{
  if(path.equals("/quick")){sendTimeout();verifyLogin(g,null);return;}
  String auth="Bearer 🔒".equals(raw)?unlocked:raw;
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
+ if(path.equals("/client29")){Upgrade.check(Main.this);return;}
+ if(path.equals("/watch29")){watch(o.optString("cmd"),auth);return;}
+ if(path.equals("/plan29")){
+  double gb=o.optDouble("gb",0);int line=o.optInt("line",80);
+  if(gb>=0&&gb<=100000&&line>=1&&line<=100)pref.edit().putFloat("planGB",(float)gb).putInt("threshold",line).apply();
+  return;
+ }
  if(path.equals("/stage")){
  if(stageId!=null){reply(g,id,409,"{}");return;}
  if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
@@ -326,6 +334,11 @@ public class Main extends Activity{
  runOnUiThread(()->{
   if(gen!=g)return;
   network=verified;
+  if(code==200&&path.equals("/api"))try{
+   JSONObject sample=new JSONObject(payload);
+   if(sample.has("ts")&&sample.has("tx"))Tile.sample(this,sample);
+  }catch(Exception ignored){}
+  if(code==401&&Monitor.current!=null)Monitor.stop(this);
   if(code==401&&auth.equals(unlocked)){forgetLogin();signalLogin("forgot");}
   if(!remote&&code==200&&path.equals("/remote")){
    try{
@@ -350,6 +363,33 @@ public class Main extends Activity{
  catch(Exception e){runOnUiThread(()->reply(g,id,503,tail(s)?"{\"err\":\"红米私网暂时不可达，请检查两端 Tailscale 与红米网络\"}":"{\"err\":\"热点连接中断，请检查 Wi-Fi 或使用智能连接\"}"));}
  finally{if(c!=null)c.disconnect();}
  });}
+ void reportWatch(){
+  Monitor.Watch w=Monitor.current;
+  signalLogin(w==null?"watchOff":w.peer.isEmpty()?"watchLocal":"watchRemote");
+ }
+ void watch(String cmd,String auth){
+  if("stop".equals(cmd)){Monitor.stop(this);reportWatch();return;}
+  if(!"start".equals(cmd)||Monitor.current!=null){reportWatch();return;}
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){
+   requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},29);return;
+  }
+  if(!getSystemService(NotificationManager.class).areNotificationsEnabled()){tell("请先在系统设置中允许 Violet 通知");return;}
+  int g=gen;
+  new AlertDialog.Builder(this).setTitle("开启后台监测？")
+   .setMessage("每分钟通过当前连接读取红米状态，使用流量和电量。监测期间在内存保留管理凭据，面板锁定后继续运行。可在通知中停止，退出登录或进程结束后停止。")
+   .setNegativeButton("取消",null).setPositiveButton("开启",(d,i)->{
+    if(g!=gen||isFinishing()||Monitor.current!=null)return;
+    if(tail(host)&&!remoteReady()){tell("请先恢复私网连接");return;}
+    try{
+     Monitor.current=new Monitor.Watch(this,auth);
+     startForegroundService(new Intent(this,Monitor.class));reportWatch();
+    }catch(Exception e){Monitor.current=null;tell("无法开启，请检查后台运行限制");}
+   }).show();
+ }
+ public void onRequestPermissionsResult(int req,String[] p,int[] result){
+  super.onRequestPermissionsResult(req,p,result);
+  if(req==29)tell(result.length>0&&result[0]==0?"通知已允许，请再次点开启监测":"未开启通知，后台监测已取消");
+ }
  protected void onActivityResult(int req,int res,Intent i){super.onActivityResult(req,res,i);if(req==31&&stageId!=null){
  String id=stageId,a=stageAuth;stageId=stageAuth=null;
  Uri u=i==null?null:i.getData();
