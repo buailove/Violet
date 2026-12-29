@@ -402,6 +402,8 @@ func main() {
 	}
 	home.load()
 	load60()
+	owner.load()
+	go watchExit64()
 	trial.start()
 	go watchPrivate()
 	var ledger Ledger
@@ -459,6 +461,7 @@ func main() {
 				sig = radio(cmd("dumpsys", "telephony.registry"))
 			}
 		}
+		owner.sync(ap, nil)
 		peers, available := collect62(ap, nil)
 		route.Observed = forwarded63.evidence(ap)
 		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)
@@ -494,6 +497,8 @@ func main() {
 		data49 := dataSetting(sim, cmd)
 		typ, op = simLabels(typ), simLabels(op)
 		extra := sample60(now, temp, available && len(peers) == 0)
+		extra["Counting"] = owner.info()
+		extra["Outlet"] = routeWindow64.summary(ap, time.Now())
 		extra["Traffic"] = ledger.summary60(now, extra["Config"].(settings60).Day)
 		if extra["Hot"] != true {
 			home.tick(up, ready(sim), data49)

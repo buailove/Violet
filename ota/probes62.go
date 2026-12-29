@@ -174,6 +174,28 @@ func collect62(ap string, diag map[string]string) ([]Station, bool) {
 			list = append(list, v)
 		}
 	}
+	if diag == nil {
+		for _, v := range owner.peers(ap) {
+			found := false
+			for i, s := range list {
+				if s.MAC == v.MAC {
+					found = true
+					if useful62(v) || !useful62(s) {
+						list[i] = v
+					}
+					break
+				}
+			}
+			if !found {
+				list = append(list, v)
+			}
+		}
+	} else {
+		diag["独立计数"] = owner.info().Note
+		if diag["独立计数"] == "" {
+			diag["独立计数"] = "已关闭"
+		}
+	}
 	return list, ok || len(list) > 0
 }
 
@@ -228,7 +250,7 @@ func parseBattery62(raw string) (int64, int64) {
 
 const root62 = "/sys/class/power_supply/"
 
-func backupPower62(out map[string]any, now time.Time, b *charge62, diag map[string]string) {
+func backupPower62(out map[string]any, now time.Time, b *charge62, diag map[string]string, point ...*point64) {
 	raw, state := tool62("dumpsys", "battery")
 	q, mv := parseBattery62(raw)
 	source := "系统"
@@ -247,6 +269,11 @@ func backupPower62(out map[string]any, now time.Time, b *charge62, diag map[stri
 	}
 	if q > 20000000 {
 		q = 0
+	}
+	if len(point) > 0 {
+		point[0].q = q
+		point[0].mv = mv
+		point[0].mode = fmt.Sprint(out["Status"])
 	}
 	if diag != nil {
 		diag["电池服务"] = state

@@ -28,8 +28,8 @@ import (
 	"time"
 )
 
-const releaseCode = 63
-const releaseVersion = "6.3"
+const releaseCode = 64
+const releaseVersion = "6.4"
 const repo = "https://raw.githubusercontent.com/buailove/Violet/main/"
 const target = "violet-android17-arm64"
 

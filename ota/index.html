@@ -135,9 +135,17 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #fields60 input[type=checkbox]:before,label.row input[type=checkbox]:before{display:block;content:"";width:20px;height:20px;background:white;border-radius:50%}
 #fields60 input[type=checkbox]:checked:before,label.row input[type=checkbox]:checked:before{transform:translateX(18px)}
 #probe62{width:100%;margin-top:8px}#diag62{margin:12px 0 20px;padding:10px 13px;background:var(--bg);border-radius:16px}#diag62 .row{font-size:13px;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}#diag62 h3{font-size:15px;margin:14px 0 6px}
+#countpanel64,#window64{margin:12px 0;padding:12px 14px;background:var(--bg);border-radius:15px}
+#window64 .row{flex-wrap:wrap;gap:6px}
+#toggle64{width:100%}
+#countpanel64 h2{margin:0;flex-wrap:wrap;font-size:16px}
+.avg64{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avg64>div{padding:12px;background:var(--bg);color:var(--dim);font-size:13px;border-radius:14px}
+.avg64 b{display:block;color:var(--ink);font-size:18px;margin-top:6px}
+#setup60 .avg64 small{margin:4px 0 0;font-size:12px}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.3 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 6.3 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.4 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 6.4 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -152,7 +160,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section id="diag51" class="wide" data-view="4">
 <h2>热点线路 <small id="source51">等待采样</small></h2>
 <div class="row"><span>热点上游</span><b id="line51">—</b></div>
-<div class="row" id="obsrow63" hidden><span>IPv4 转发出口</span><b id="obs63">—</b></div><div class="row"><span>最近切换</span><b id="when51">—</b></div>
+<div class="row" id="obsrow63" hidden><span>IPv4 转发出口</span><b id="obs63">—</b></div><div id="window64" hidden><div class="row"><span>连续出口检测</span><b id="exit64">等待采样</b></div><small id="exitnote64"></small></div><div class="row"><span>最近切换</span><b id="when51">—</b></div>
 <button id="run51" class="primary">一键网络诊断</button>
 <small>只读检查红米的网络和转发规则，不切换线路。</small>
 <div role="status" id="result51" hidden></div>
@@ -165,6 +173,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <h2>智能维护 <small id="state60">等待红米 6.0</small></h2>
 <div class="metrics60"><div>电池功率<b id="watts60">—</b></div><div>电池状态<b id="battery60">—</b></div><div>采样间隔<b id="interval60">—</b></div></div>
 <small id="source61"></small>
+<div id="average64" hidden><div class="avg64"><div>近 5 分钟<b id="five64">—</b><small id="five64note"></small></div><div>近 15 分钟<b id="quarter64">—</b><small id="quarter64note"></small></div></div>
+<small>电池侧平均功率。按电荷净变化估算时，充电期间仅反映电池净充入或放出的功率。</small></div>
 <button type="button" id="probe62" class="primary">一键底层诊断</button>
 <small id="why62">只读检查设备计数、电池和上游，不修改设置。</small>
 <div id="diag62" hidden></div><form id="form60"><fieldset id="fields60" disabled>
@@ -192,9 +202,14 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section class="wide" data-view="1" id="clients60">
 <h2>今日热点用量 <small id="sum61">—</small></h2>
 <div id="totals60"></div><small id="note61"></small>
+<div id="countpanel64" hidden>
+<h2>独立设备计数 <small id="flag64">默认关闭</small></h2>
+<small id="countnote64"></small>
+<button id="toggle64" type="button">开启独立计数</button>
+<details><summary>工作方式与限制</summary><small>在红米的 IPv4 转发链按热点地址加入只计数规则，不改变放行或拦截结果。最多跟踪 32 个地址。可能包含后续被拦截的数据，硬件加速和 IPv6 可能漏计。关闭后移除本功能规则，保留已统计用量。</small></details></div>
 <h2>设备流量排行 <small>今日累计</small></h2>
 <div id="rates60"></div><small id="hint61"></small>
-<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。单台设备优先按驱动计数，缺失时尝试活跃 IPv4 转发增量，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
+<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。独立计数开启且有读数时优先使用，否则采用驱动计数或活跃 IPv4 转发增量，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
 <section class="wide" data-view="4" id="trend60">
 <h2>移动流量趋势 <select id="span60"><option>近四周</option><option>近六月</option></select></h2>
 <div id="bars60"></div><small id="missing60"></small></section>
@@ -311,12 +326,12 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 6.3 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 6.4 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
 function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
-function logout(){reset62();prev61=null;speed61={};stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+function logout(){state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
 for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
 for(const id of ['group','node'])$(id).replaceChildren();
 txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
@@ -1003,7 +1018,7 @@ $('probe62').onclick=async()=>{
   if(id!==epoch62)return;
   if(!d['诊断时间'])throw Error(d.error||d['状态']||'暂无结果，请重试。');
   txt('why62','北京时间 '+d['诊断时间']+' · 只读检查完成');
-  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游',...('IPv4 转发出口' in d?['IPv4 转发出口','转发计数链']:[])]],['单台设备计数',['nl80211','iw','hostapd_cli',...('连接跟踪' in d?['连接跟踪']:[])]],['电池与电量计',['电池服务','电荷计',...['电荷原值','电压原值'].filter(k=>k in d),...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
+  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游',...('IPv4 转发出口' in d?['IPv4 转发出口','转发计数链']:[])]],['单台设备计数',['nl80211','iw','hostapd_cli',...('连接跟踪' in d?['连接跟踪',...('独立计数' in d?['独立计数']:[])]:[])]],['电池与电量计',['电池服务','电荷计',...['电荷原值','电压原值'].filter(k=>k in d),...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
    const h=document.createElement('h3');h.textContent=label;box.append(h);
    for(const k of fields)row60(box,k,d[k]||'未检测')
   }
@@ -1032,8 +1047,9 @@ async function livePeers61(){
  loading61=true;
  const session=key;
  try{
- const snap=await native31('enhance',JSON.stringify({action:'rates'}));
+ const countId=epoch64,snap=await native31('enhance',JSON.stringify({action:'rates'}));
  if(session!==key||tab!==1||document.hidden)return;
+ if(snap.counting&&countId===epoch64)showCount64(snap.counting);
  speed61=rates61(prev61,snap);prev61=snap;
  }catch{prev61=null;speed61={}}
  finally{loading61=false}
@@ -1053,7 +1069,53 @@ function trend60(s){
  txt('missing60','按已记录用量汇总，缺失日期未计入。套餐从 '+t.Start+' 起算，缺失 '+t.Missing+' 天。')
 }
 $('span60').onchange=()=>trend60(planData);
+let state64=null,busy64=false,epoch64=0,hold64=0;
+function showCount64(v){
+ if(!v||busy64)return;
+ state64=v;
+ const btn=$('toggle64');
+ btn.disabled=false;btn.className=v.Enabled||v.Pending?'':'primary';
+ txt('flag64',v.Pending?'待清理':v.Enabled?'已开启':'已关闭');
+ txt('countnote64',v.Note||'驱动无计数时可手动开启，需红米具备防火墙管理权限。');
+ txt('toggle64',v.Pending?'重试清理':v.Enabled?'关闭并清理规则':'开启独立计数');
+}
+$('toggle64').onclick=async()=>{
+ if(!state64||busy64||!key)return;
+ const on=!state64.Enabled&&!state64.Pending;
+ if(on&&!confirm('在红米添加只计数的 IPv4 转发规则？开关会保留。关闭时清理 Violet 本功能的规则。'))return;
+ const id=++epoch64;busy64=true;$('toggle64').disabled=true;txt('countnote64',on?'正在核对规则…':'正在清理规则…');
+ try{
+  const r=await native31('enhance',JSON.stringify({action:'count64',enable:on}));
+  if(id!==epoch64)return;
+  if(typeof r.Enabled!=='boolean')throw Error(r.error||'需红米 6.4');
+  busy64=false;hold64=Date.now()+75000;showCount64(r);prev61=null;speed61={};
+ }catch(e){if(id===epoch64)txt('countnote64','操作结果未确认，请等待状态刷新。'+e.message)}
+ finally{if(id===epoch64){busy64=false;$('toggle64').disabled=false}}
+};
+function mean64(id,v,minutes){
+ if(!v)return;
+ txt(id,v.Watts>0?(v.Watts<.01?(v.Watts*1000).toFixed(1)+' mW':v.Watts.toFixed(2)+' W'):'—');
+ txt(id+'note',v.Source||'采样 '+Math.floor(v.Seconds/60)+' / '+minutes+' 分钟')
+}
+function exit64(v){
+ if(!v)return;txt('exit64',v.Label);
+ txt('exitnote64','约每 10 秒采样，最近 '+v.Samples+' 个区间中有 '+v.Active+' 个出现 IPv4 转发增量。未观察到增量时无法确认出口。')
+}
+let pulling64=false;
+setInterval(async()=>{
+ if(pulling64||tab!==4||!key||document.hidden||!(Number(planData?.version)>=6.4))return;
+ pulling64=true;try{const r=await native31('enhance',JSON.stringify({action:'outlet64'}));if(tab===4&&r.Label)exit64(r)}catch{}finally{pulling64=false}
+},10000);
 function render60(s){
+ const v=s.extra60,ready=Number(s.version)>=6.4;
+ $('countpanel64').hidden=!ready||!v?.Counting;
+ $('window64').hidden=!ready||!v?.Outlet;
+ $('average64').hidden=!ready||!v?.Five;
+ if(ready&&v){
+ if(!state64||Date.now()>hold64)showCount64(v.Counting);
+ mean64('five64',v.Five,5);mean64('quarter64',v.Fifteen,15);exit64(v.Outlet)
+ }
+
  const e=s.extra60;$('fields60').disabled=!e;
  if(!e){txt('state60','需红米 6.0');return}
  const c=e.Config,q=e.Quality,t=e.Traffic;

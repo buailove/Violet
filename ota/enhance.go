@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"os"
@@ -129,12 +130,22 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 		}()
 	}
 	result := map[string]any{"Config": cfg, "Quality": e.quality, "Quiet": quiet, "Hot": hot}
+	p64 := point64{at: now}
 	power61(result, read)
 	if result["Watts"] == nil {
-		backupPower62(result, now, &meter62, nil)
+		backupPower62(result, now, &meter62, nil, &p64)
 	} else {
 		meter62 = charge62{}
 	}
+	if p64.mode == "" {
+		p64.mode = fmt.Sprint(result["Status"])
+	}
+	if w, ok := result["Watts"].(float64); ok && result["PowerSource"] != "电荷变化估算 · 采样区间平均" {
+		p64.w = w
+	}
+	powerHistory64.push(p64)
+	result["Five"] = powerHistory64.mean(5)
+	result["Fifteen"] = powerHistory64.mean(15)
 	return result
 }
 func enhanced(w http.ResponseWriter, r *http.Request) {
@@ -142,6 +153,7 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 	fail := func(s string) { reply(map[string]string{"error": s}) }
 	var q struct {
 		Action, Secret, Node string
+		Enable               *bool
 		Config               settings60
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&q) != nil {
@@ -149,6 +161,16 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "count64":
+		if q.Enable == nil {
+			fail("缺少开关状态")
+			return
+		}
+		reply(owner.sync(currentAP64(), q.Enable))
+		return
+	case "outlet64":
+		reply(routeWindow64.summary(currentAP64(), time.Now()))
+		return
 	case "diagnose":
 		reply(diagnose62())
 		return

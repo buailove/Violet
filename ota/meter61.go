@@ -111,6 +111,6 @@ func samplePeers61() any {
 	peers, ok := collect62(s.AP, nil)
 	live61.at = time.Now()
 	live61.ap = s.AP
-	live61.value = map[string]any{"at": live61.at.UnixMilli(), "ap": s.AP, "ok": ok, "peers": peers}
+	live61.value = map[string]any{"at": live61.at.UnixMilli(), "ap": s.AP, "ok": ok, "counting": owner.info(), "peers": peers}
 	return live61.value
 }
