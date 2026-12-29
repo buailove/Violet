@@ -8,6 +8,7 @@ import (
 )
 
 type route51 struct {
+	Guess   string
 	AP      string
 	Up      string
 	Source  string
@@ -88,6 +89,7 @@ func lookup51(ap string, run func(string, ...string) string) string {
 func inspect51(ap, t string, full bool, run func(string, ...string) string) route51 {
 	r := route51{AP: ap, At: time.Now().In(time.FixedZone("CN", 28800)).Format("01-02 15:04:05")}
 	if ap == "" && !full {
+		r.Guess = r.estimate()
 		return r
 	}
 	if ap != "" {
@@ -119,7 +121,24 @@ func inspect51(ap, t string, full bool, run func(string, ...string) string) rout
 			r.WiFi = ""
 		}
 	}
+	r.Guess = r.estimate()
 	return r
 }
 
 var running51 = make(chan struct{}, 1)
+
+// Keep estimates out of the actual forwarding state and switching policy.
+var physical52 = regexp.MustCompile(`^(?:s?wlan|rmnet_data|rmnet|ccmni)[0-9]+$`)
+
+func (r route51) estimate() string {
+	if r.AP != "" && r.Up == "" && r.AP != r.Default && physical52.MatchString(r.Default) {
+		return r.Default
+	}
+	return ""
+}
+func (r route51) eventLine() string {
+	if r.Guess != "" {
+		return r.Guess + "（默认网络推断）"
+	}
+	return r.Up
+}

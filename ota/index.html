@@ -114,8 +114,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #diag51 b{max-width:68%;text-align:right;overflow-wrap:anywhere}#diag51 small{display:block;margin-top:8px}#diag51 h2 small{margin:0;font-size:13px}
 #run51{width:100%;margin:14px 0 4px}#result51{white-space:pre-line;overflow-wrap:anywhere;background:var(--bg);padding:15px;border-radius:16px;margin-top:12px;font-size:14px;line-height:1.85}
 #ports31{overflow-wrap:anywhere}</style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 5.1 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 5.1 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 5.2 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 5.2 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -228,7 +228,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section data-view="4"><h2>LTE 信号与基站 <small id="grade42">—</small></h2><div class=duo><div><small>信号强度 RSRP</small><b id="rsrp">—</b></div><div><small>信号质量 RSRQ</small><b id="rsrq">—</b></div></div>
 <div class=row>接收功率 RSSI<b id="rssi42">—</b></div><div class=row>跟踪区 TAC<b id="tac42">—</b></div><div class=row>频段<b id="band">—</b></div><div class=row>物理小区 PCI<b id="pci">—</b></div><div class=row>小区标识 CI<b id="cell">—</b></div><div class=row>信道 EARFCN<b id="earfcn">—</b></div>
 <small>取自 Android 电话服务中可读的 LTE 记录。强度分级仅供参考，双卡时可能来自不同卡槽，缺失字段显示为横线。</small></section>
-<section class="wide" data-view="4"><h2>上游变化 <small>最近 12 条</small></h2><div id="log4"></div><small>本次启动以来的接口变化，不能代表互联网可达性。</small></section>
+<section class="wide" data-view="4"><h2>上游变化 <small>最近 12 条</small></h2><div id="log4"></div><small>推断项仅反映红米默认网络，不计入最近切换。接口变化不能代表互联网可达性。</small></section>
 <section class="wide" data-view="4"><h2>移动流量 <small>最近 7 天</small></h2><div class=duo><div><small>今天</small><b id="today31">—</b></div><div><small>本月</small><b id="month31">—</b></div></div>
 <div class=row>今日下载 / 上传<b id="io31">—</b></div><div id="trend"></div><p id="event31"></p>
 <small>点击日期看用量。仅统计监测期间 rmnet_data 接口，包含红米自身用量。按北京时间结算，断线或重启可能漏计。历史自升级后逐日生成。</small></section>
@@ -241,7 +241,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 5.1 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 5.2 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -276,6 +276,12 @@ else if(!last||s.ts!==last.ts){points=[];txt('down','—');txt('up','—')}
 last=s;txt('route31',!s.ip?'热点未开启':/^s?wlan/.test(s.up)?'Wi-Fi 中继':/^(rmnet|ccmni)/.test(s.up)?'移动网络':!s.up||s.up==='null'?'上游未识别':'其他网络');txt('ports31',s.ip?'上游 '+(s.up||'—')+'  ·  热点 '+s.ip:'等待热点地址');if(s.ip&&live50&&planData.route51){
  const r=planData.route51;
  if(r.Up)txt('ports31',line51(r,planData)+' · '+r.Source);
+ else if(guess52(r)){
+  const v=guess52(r);
+  txt('caption','推断上游 '+v+'　·　'+s.ip);
+  txt('route31',(kind51(v)==='Wi-Fi'?'Wi-Fi 中继':'移动网络')+' · 推断');
+  txt('ports31',line51({...r,Up:v},planData)+' · 依据红米默认网络')
+ }
  else if(r.WiFi)txt('ports31','红米已连接 '+r.WiFi+' · 热点线路待确认');
  else if(r.Default)txt('ports31','红米默认网络 · '+kind51(r.Default)+' · 热点线路待确认');
  }poll31();overview(s);historyGraph(s);if(tab===0)graph();txt('sum',s.today?'今日 ↓ '+volume(s.today.Down)+'  ↑ '+volume(s.today.Up):'等待统计');
@@ -787,6 +793,15 @@ let diagGeneration=0;
 function kind51(v){
  return /^s?wlan/.test(v)?'Wi-Fi':/^(rmnet|ccmni)/.test(v)?'移动网络':/^tun/.test(v)?'虚拟接口':v?'其他网络':'未识别'
 }
+function guess52(r){
+ if(!r?.AP||r.Up||r.Default===r.AP)return '';
+ const v=r.Guess??r.Default;
+ return /^(?:s?wlan|rmnet_data|rmnet|ccmni)[0-9]+$/.test(v)?v:''
+}
+function estimate52(r,s){
+ const v=guess52(r);
+ return line51({...r,Up:v},s)+' · 推断'
+}
 function line51(r,s){
  if(!r.Up)return r.AP?'未识别':'未检测到热点';
  const k=kind51(r.Up);
@@ -803,7 +818,9 @@ $('run51').onclick=async()=>{
  if(generation!==diagGeneration)return;
  if(r.error)throw Error(r.error);
  const lines=['诊断时间　'+r.At,'热点接口　'+(r.AP||'未检测到'),'热点上游　'+line51(r,planData||{}),'识别依据　'+(r.Source||'未找到热点专用路由'),'红米默认网络　'+kind51(r.Default)+(r.Default?' · '+r.Default:''),'红米 Wi-Fi　'+(r.WiFi||'未读取到名称')];
- lines.push(!r.Up?'暂不能确认热点走哪条线路。请保持设备连着热点，打开网页后再试。':r.Source.includes('推算')?'根据 IPv4 转发路由推算，实际分流可能不同。':'以上是系统记录，未测试互联网是否可用。');
+ if(guess52(r)){
+  lines.push('推断线路　'+estimate52(r,planData||{}),'仅依据红米默认网络，热点实际出口可能不同。')
+ }else lines.push(!r.Up?'暂不能确认热点走哪条线路。请保持设备连着热点，打开网页后再试。':r.Source.includes('推算')?'根据 IPv4 转发路由推算，实际分流可能不同。':'以上是系统记录，未测试互联网是否可用。');
  txt('result51',lines.join('\n'))
  }catch(e){if(generation===diagGeneration)txt('result51',e.message||'读取失败，请重试')}
  finally{if(generation===diagGeneration)btn.disabled=false}
@@ -847,9 +864,9 @@ async function smart49(action){
 for(const [id,op] of [['list49','list'],['enable49','enable'],['stop49','disable']])$(id).onclick=()=>smart49(op);
 function display31(s){
  const r51=s.route51;
- txt('source51',r51?(r51.Source||'上游待确认'):'需红米 5.1');
- txt('line51',r51?line51(r51,s):'—');
- txt('when51',r51?(r51.Changed||'本次启动后未记录'):'—');
+ const guess=guess52(r51);txt('source51',guess?'按默认网络推断':r51?(r51.Source||'上游待确认'):'需红米 5.1');
+ txt('line51',guess?estimate52(r51,s):r51?line51(r51,s):'—');
+ txt('when51',r51?(r51.Changed||'未记录到热点切换'):'—');
  if(!busy49&&Date.now()>=until49){
   if(Number(s.version)>=4.9)view49(s.home49);else txt('flag49','需红米 4.9')
  }
@@ -860,7 +877,7 @@ function display31(s){
  for(const item of s.events||['升级红米端至 4.0 后可查看记录']){let row=document.createElement('div');row.textContent=item;$('log4').append(row)}
 
 const slot=s.sim.split(',').map(v=>({ABSENT:'无卡',LOADED:'可用',READY:'就绪',NOT_READY:'未就绪',PIN_REQUIRED:'需 PIN',UNKNOWN:'未识别'}[v]||v||'未知')).join(' / ');
-txt('slot','SIM  ·  '+slot);txt('sim31',slot);txt('op31',s.op||'—');txt('net31',s.net||'—');txt('ap31',s.ap||'—');txt('up31',!s.up||s.up==='null'?'未识别':s.up);
+txt('slot','SIM  ·  '+slot);txt('sim31',slot);txt('op31',s.op||'—');txt('net31',s.net||'—');txt('ap31',s.ap||'—');txt('up31',guess?guess+' · 推断':!s.up||s.up==='null'?'未识别':s.up);
 txt('vtime',s.time+' 采样 · 约 30 秒刷新'+(s.saved?'':' · 记录写入失败'));
 txt('mobile31',!s.ready?'无可用卡':s.mobile==='1'?'数据开关已开':s.mobile==='0'?'数据开关已关':'开关未知');
 $('on31').disabled=$('off31').disabled=!s.ready;txt('advice31',s.ready?'开启移动数据后，Android 按系统策略在 Wi-Fi 和移动网络之间选路。切换可能短暂断网并消耗套餐。':'检测到可用 SIM 卡后，可设置移动数据备用。当前保持系统设置。');

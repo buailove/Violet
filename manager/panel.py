@@ -128,7 +128,7 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
-s=s.replace("Violet 5.1","Violet 2.0")
+s=s.replace("Violet 5.2","Violet 2.0")
 s=s.replace('Violet 2.0','Violet 2.8').replace('客户端 2.0','客户端 2.8')
 s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
 a=s.index("$('upload31').onclick=")
@@ -187,14 +187,14 @@ let failures=0,nextTry=0;""")
 s=s.replace('function logout(){','function logout(){linkSince28=linkLast28=null;failures=0;nextTry=0;')
 s=s.replace('在本机加密保存，下次用指纹或锁屏密码验证','按连接方式分别加密保存，下次用指纹或锁屏密码验证')
 assert 'linkSample(performance.now()-started)' in s and 'data-via="local"' in s and 'id="smart28"' in s
-s=s.replace("客户端 2.8","客户端 3.3").replace("Violet 2.8","Violet 3.3")
+s=s.replace("客户端 2.8","客户端 3.4").replace("Violet 2.8","Violet 3.4")
 s=s.replace('<small id="summary4" role="status"></small>', '''<small id="summary4" role="status"></small>
 <div id="forecast29" hidden style="margin-top:12px;padding:14px;border-radius:14px;background:var(--bg)"><b id="estimate29"></b><br><small id="budget29"></small><br><small>按当月已过时间推算，漏采或中途启用会影响结果。请以运营商账单为准。</small></div>''')
 s=s.replace('<section data-view="3" class="wide"><h2>本机登录', '''<section data-view="3" class="wide"><h2>后台监测 <small id="state29">未开启</small></h2>
 <p>约每分钟检查当前连接。连续两次失败、恢复连接、电池高温或套餐达到提醒线与额度时通知。切换连接方式后请重新开启。</p>
 <button class="primary" id="watch29">开启监测</button>
 <p>桌面长按空白处，添加「Violet 热点」小组件。前台或监测时更新，网速为采样期间平均值。桌面会显示用量、电量与温度。</p></section>
-<section data-view="3" class="wide"><h2>客户端更新 <small>Violet 3.3</small></h2><button id="client29">检查客户端更新</button><p>点击后访问 GitHub。下载前会征求确认，校验通过后由系统安装。</p></section>
+<section data-view="3" class="wide"><h2>客户端更新 <small>Violet 3.4</small></h2><button id="client29">检查客户端更新</button><p>点击后访问 GitHub。下载前会征求确认，校验通过后由系统安装。</p></section>
 <section data-view="3" class="wide"><h2>本机登录''')
 s=s.replace("if(m.event==='timeout'){","""if(['watchLocal','watchRemote','watchOff'].includes(m.event)){
  const active=m.event!=='watchOff';

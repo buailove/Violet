@@ -368,7 +368,7 @@ func main() {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "check" {
-		fmt.Println("V51_OK")
+		fmt.Println("V52_OK")
 		return
 	}
 	if os.Chdir("/data/adb/violet3") != nil {
@@ -421,7 +421,7 @@ func main() {
 		}
 		last = a
 		now := time.Now().In(zone)
-		logbook.observe(now.Format("01-02 15:04:05"), ap, up, t != "")
+		logbook.observe(now.Format("01-02 15:04:05"), ap, route.eventLine(), t != "")
 		raw := read("/proc/net/dev")
 		cur := counters(raw)
 		valid := strings.Contains(raw, "|") && strings.Contains(raw, ":")
