@@ -3,6 +3,7 @@ package main
 import "time"
 
 type day60 struct {
+	Interface           totals61
 	Date                string
 	Clients             map[string]uint64
 	WiFi, Cell, Unknown uint64

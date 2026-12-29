@@ -129,15 +129,7 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 		}()
 	}
 	result := map[string]any{"Config": cfg, "Quality": e.quality, "Quiet": quiet, "Hot": hot}
-	current, ce := strconv.ParseInt(read("/sys/class/power_supply/battery/current_now"), 10, 64)
-	voltage, ve := strconv.ParseInt(read("/sys/class/power_supply/battery/voltage_now"), 10, 64)
-	if ce == nil && ve == nil && voltage >= 2000000 && voltage <= 5500000 && current >= -15000000 && current <= 15000000 {
-		if current < 0 {
-			current = -current
-		}
-		result["Watts"] = float64(current*voltage) / 1e12
-		result["Status"] = read("/sys/class/power_supply/battery/status")
-	}
+	power61(result, read)
 	return result
 }
 func enhanced(w http.ResponseWriter, r *http.Request) {
@@ -152,6 +144,9 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "rates":
+		reply(samplePeers61())
+		return
 	case "save":
 		if !q.Config.valid() {
 			fail("请核对阈值和检测设置")

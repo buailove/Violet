@@ -416,6 +416,7 @@ func main() {
 	var disk writer
 	var logbook journal
 	var book stationBook
+	var apBook apBook61
 	var clock routeClock
 	var thermal []int
 	var srv, local *http.Server
@@ -460,6 +461,8 @@ func main() {
 		}
 		peers, available := stations(ap)
 		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)
+		pair61, ok61 := counters61(ap)
+		apBook.step(&ledger.Devices, ap, up, pair61, ok61)
 		ok := valid && disk.save(ledger)
 		temp, errTemp := strconv.Atoi(read("/sys/class/power_supply/battery/temp"))
 		if errTemp == nil && temp >= -300 && temp <= 900 {

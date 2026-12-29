@@ -1,8 +1,8 @@
 from pathlib import Path
 
 def refine(s):
-    s=s.replace('Violet 4.0','Violet 4.1').replace('客户端 4.0','客户端 4.1').replace('</style>',Path('refine.css').read_text()+'</style>',1)
-    s=s.replace('</span>Violet 4.1 <small>','</span>Violet <em>4.1</em><small>',1)
+    s=s.replace('Violet 4.0','Violet 4.2').replace('客户端 4.0','客户端 4.2').replace('</style>',Path('refine.css').read_text()+'</style>',1)
+    s=s.replace('</span>Violet 4.2 <small>','</span>Violet <em>4.2</em><small>',1)
     s=s.replace('<h1 id="title">','<div class="heading41"><h1 id="title">').replace('id="sample"></span></div>','id="sample"></span></div></div>',1)
     s=s.replace('>延迟</small><b id="ms28"', '>管理延迟</small><b id="ms28"')
     icons={'0':'M3 4h7v7H3zM14 4h7v4h-7zM3 15h7v5H3zM14 12h7v8h-7z','4':'M2 8Q12 -1 22 8M5.5 12q6.5-6 13 0M9 16q3-3 6 0M12 20h.01','1':'M11 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1M8 17v3M5 20h6M15 10h7v11h-7zM18 18h1','2':'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5','3':'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}
@@ -24,4 +24,4 @@ def refine(s):
     s=s.replace('只读检查红米的网络和转发规则，不切换线路。','仅读取线路信息，不改变连接。')
     a=s.index('<section class="wide" id="q60"');b=s.index('</section>',a)+10
     block=s[a:b];s=s[:a]+s[b:]
-    return s.replace('<section id="smart49"',block+'\n<section id="smart49"',1)
+    return s.replace('window.scrollTo(0,0)', 'window.scrollTo(0,0);document.body.scrollTop=0').replace('<section id="smart49"',block+'\n<section id="smart49"',1)
