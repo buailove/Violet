@@ -8,14 +8,15 @@ import (
 )
 
 type route51 struct {
-	Guess   string
-	AP      string
-	Up      string
-	Source  string
-	Default string
-	WiFi    string
-	At      string
-	Changed string
+	Observed string
+	Guess    string
+	AP       string
+	Up       string
+	Source   string
+	Default  string
+	WiFi     string
+	At       string
+	Changed  string
 }
 
 type routeClock struct{ last, changed string }

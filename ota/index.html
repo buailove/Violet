@@ -136,8 +136,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #fields60 input[type=checkbox]:checked:before,label.row input[type=checkbox]:checked:before{transform:translateX(18px)}
 #probe62{width:100%;margin-top:8px}#diag62{margin:12px 0 20px;padding:10px 13px;background:var(--bg);border-radius:16px}#diag62 .row{font-size:13px;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}#diag62 h3{font-size:15px;margin:14px 0 6px}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.2 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 6.2 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 6.3 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 6.3 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
 <section id="smart49" class="wide" data-view="4">
@@ -152,7 +152,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section id="diag51" class="wide" data-view="4">
 <h2>热点线路 <small id="source51">等待采样</small></h2>
 <div class="row"><span>热点上游</span><b id="line51">—</b></div>
-<div class="row"><span>最近切换</span><b id="when51">—</b></div>
+<div class="row" id="obsrow63" hidden><span>IPv4 转发出口</span><b id="obs63">—</b></div><div class="row"><span>最近切换</span><b id="when51">—</b></div>
 <button id="run51" class="primary">一键网络诊断</button>
 <small>只读检查红米的网络和转发规则，不切换线路。</small>
 <div role="status" id="result51" hidden></div>
@@ -194,7 +194,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div id="totals60"></div><small id="note61"></small>
 <h2>设备流量排行 <small>今日累计</small></h2>
 <div id="rates60"></div><small id="hint61"></small>
-<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。单台设备按驱动计数，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
+<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。单台设备优先按驱动计数，缺失时尝试活跃 IPv4 转发增量，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
 <section class="wide" data-view="4" id="trend60">
 <h2>移动流量趋势 <select id="span60"><option>近四周</option><option>近六月</option></select></h2>
 <div id="bars60"></div><small id="missing60"></small></section>
@@ -311,7 +311,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 6.2 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 6.3 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -856,7 +856,7 @@ function insights(s){
  const mac=x.MAC.toLowerCase(),c=last?.clients?.find(v=>v.mac?.toLowerCase()===mac),label=last?.opts?.Devices?.[mac]?.Label;
  const row=document.createElement('div'),name=document.createElement('b'),info=document.createElement('span'),flow=document.createElement('div');
  name.textContent=label||c?.ip||mac;info.textContent=[label?c?.ip:'',label||c?mac:'',x.Seconds?'已连接 '+Math.floor(x.Seconds/60)+' 分钟':''].filter(Boolean).join(' · ');
- flow.textContent=x.HasBytes?'↓ '+volume(x.Down)+'　↑ '+volume(x.Up):'驱动未提供字节数';
+ flow.textContent=x.Source==='IPv4 转发'?'转发采样累计 ↓ '+volume(x.Down)+' ↑ '+volume(x.Up):x.HasBytes?'↓ '+volume(x.Down)+'　↑ '+volume(x.Up):'驱动未提供字节数';
  row.className='row';name.append(info);row.append(name,flow);list.append(row);
  }
 }
@@ -890,6 +890,7 @@ $('run51').onclick=async()=>{
  if(generation!==diagGeneration)return;
  if(r.error)throw Error(r.error);
  const lines=['诊断时间　'+r.At,'热点接口　'+(r.AP||'未检测到'),'热点上游　'+line51(r,planData||{}),'识别依据　'+(r.Source||'未找到热点专用路由'),'红米默认网络　'+kind51(r.Default)+(r.Default?' · '+r.Default:''),'红米 Wi-Fi　'+(r.WiFi||'未读取到名称')];
+ if(r.Observed)lines.push('IPv4 转发出口　'+r.Observed+' · 仅代表采样时有增量的转发连接');
  if(guess52(r)){
   lines.push('推断线路　'+estimate52(r,planData||{}),'仅依据红米默认网络，热点实际出口可能不同。')
  }else lines.push(!r.Up?'暂不能确认热点走哪条线路。请保持设备连着热点，打开网页后再试。':r.Source.includes('推算')?'根据 IPv4 转发路由推算，实际分流可能不同。':'以上是系统记录，未测试互联网是否可用。');
@@ -936,6 +937,7 @@ async function smart49(action){
 for(const [id,op] of [['list49','list'],['enable49','enable'],['stop49','disable']])$(id).onclick=()=>smart49(op);
 function display31(s){render60(s);
  const r51=s.route51;
+ $('obsrow63').hidden=!(Number(s.version)>=6.3);txt('obs63',r51?.Observed||'未观察到增量');
  const guess=guess52(r51);txt('source51',guess?'按默认网络推断':r51?(r51.Source||'上游待确认'):'需红米 5.1');
  txt('line51',guess?estimate52(r51,s):r51?line51(r51,s):'—');
  txt('when51',r51?(r51.Changed||'未记录到热点切换'):'—');
@@ -984,7 +986,7 @@ function rank61(s){
    const btn=document.createElement('button');btn.textContent='备注';btn.onclick=()=>edit61(client||{mac,ip:'离线'},last?.opts?.Devices?.[mac]||{});row.append(btn)
   }
  }
- txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。驱动未提供有效计数时，单台设备用量和速率不可用。':'↓ 下载　↑ 上传 · 约 4 秒刷新');
+ txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在系统页检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新');
 }
 let epoch62=0;
 function reset62(){
@@ -1001,9 +1003,14 @@ $('probe62').onclick=async()=>{
   if(id!==epoch62)return;
   if(!d['诊断时间'])throw Error(d.error||d['状态']||'暂无结果，请重试。');
   txt('why62','北京时间 '+d['诊断时间']+' · 只读检查完成');
-  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游']],['单台设备计数',['nl80211','iw','hostapd_cli']],['电池与电量计',['电池服务','电荷计',...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
+  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游',...('IPv4 转发出口' in d?['IPv4 转发出口','转发计数链']:[])]],['单台设备计数',['nl80211','iw','hostapd_cli',...('连接跟踪' in d?['连接跟踪']:[])]],['电池与电量计',['电池服务','电荷计',...['电荷原值','电压原值'].filter(k=>k in d),...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
    const h=document.createElement('h3');h.textContent=label;box.append(h);
    for(const k of fields)row60(box,k,d[k]||'未检测')
+  }
+  if('连接跟踪' in d){
+   const tip=document.createElement('small');
+   tip.textContent='功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。转发统计只覆盖可读取的活跃 IPv4 连接，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
+   box.append(tip)
   }
   box.hidden=false;
  }catch(e){if(id===epoch62)txt('why62',e.message||'诊断失败，请重试。')}
@@ -1052,8 +1059,8 @@ function render60(s){
  const c=e.Config,q=e.Quality,t=e.Traffic;
  if(!dirty60)set60(c);else if(dirty60==='saved'&&keys60.every(k=>c[k]===get60()[k]))dirty60=false;
  txt('state60',e.Hot?'高温保护中':e.Quiet?'省电采样':'正常采样');
- txt('interval60',e.Quiet?'60 秒':'30 秒');txt('watts60',!(e.Watts>0)?'—':e.Watts<.01?'<0.01 W':e.Watts.toFixed(2)+' W');
- txt('source61',!(e.Watts>0)?(e.PowerHint||'暂无有效功率读数，充电状态单独显示。'):e.PowerSource?.includes('估算')?e.PowerSource:(e.PowerSource?.endsWith('_avg')?'按平均电流估算':'电池侧功率')+(e.PowerSource?' · '+e.PowerSource:''));
+ txt('interval60',e.Quiet?'60 秒':'30 秒');txt('watts60',!(e.Watts>0)?'—':e.Watts<.01?(e.Watts*1000).toFixed(1)+' mW':e.Watts.toFixed(2)+' W');
+ txt('source61',!(e.Watts>0)?(e.PowerHint||'暂无有效功率读数，充电状态单独显示。'):e.PowerSource?.includes('估算')?e.PowerSource:(e.PowerSource?.endsWith('power_avg')?'平均功率':e.PowerSource?.endsWith('current_avg')?'按平均电流估算':'电池侧功率')+(e.PowerSource?' · '+e.PowerSource:''));
  txt('battery60',({Charging:'充电中',Discharging:'放电中',Full:'已充满','Not charging':'未充电'})[e.Status]||'未知');
  txt('qualityAt60',q.At||'未采样');txt('ping60',q.At&&q.Ping>=0?q.Ping+' ms':'—');txt('loss60',q.At&&q.Loss>=0?q.Loss+'%':'—');
  txt('online60',!c.Probe?'关闭':e.Hot?'已暂停':!q.At?'等待中':q.Online?'通过':'待确认');
@@ -1063,7 +1070,7 @@ function render60(s){
  const breakdown=[['WiFi','Wi-Fi 中继'],['EstimatedWiFi','Wi-Fi 中继 · 推断'],['Cell','移动网络'],['EstimatedCell','移动网络 · 推断'],['Unknown','未分类']];
  let subtotal=0;
  for(const [k,label] of breakdown)if(totals[k]>0){subtotal+=totals[k];row60($('totals60'),label,bytes61(totals[k]))}
- txt('note61',!subtotal?'尚无线路增量。可到「系统」运行底层诊断。':'已统计 '+bytes61(subtotal)+(totals===d?' · 按可读取的设备累计':' · 按热点接口累计')+'。采样起点可能晚于今日总量。'+(totals.EstimatedWiFi||totals.EstimatedCell?'推断依据红米默认网络，实际热点出口可能不同。':''));
+ txt('note61',!subtotal?'尚无线路增量。可到「系统」运行底层诊断。':'已统计 '+bytes61(subtotal)+(totals===d?' · 按可读取的设备累计':' · 按热点接口累计')+'。采样起点可能晚于今日总量。'+(totals.EstimatedWiFi||totals.EstimatedCell?'推断参考默认网络或活跃转发出口，可能存在分流。':''));
  rank61(s);
  trend60(s)
 }

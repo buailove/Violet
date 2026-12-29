@@ -460,11 +460,17 @@ func main() {
 			}
 		}
 		peers, available := collect62(ap, nil)
+		route.Observed = forwarded63.evidence(ap)
 		book.step(&ledger.Devices, now.Format("2006-01-02"), up, peers)
 		pair61, ok61 := counters61(ap)
 		path62 := up
 		if path62 == "" && route.Guess != "" {
 			path62 = "?" + route.Guess
+		}
+		if route.Observed == "多出口" || (up != "" && route.Observed != "" && route.Observed != up) {
+			path62 = ""
+		} else if up == "" && route.Observed != "" {
+			path62 = "?" + route.Observed
 		}
 		apBook.step(&ledger.Devices, ap, path62, pair61, ok61)
 		ok := valid && disk.save(ledger)

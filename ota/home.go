@@ -124,7 +124,12 @@ func (h *homePolicy) handle(w http.ResponseWriter, r *http.Request) {
 			fail("未能读取红米热点状态，请稍后重试")
 			return
 		}
-		send(inspect51(field(apRe, t), t, true, cmd))
+		r63 := inspect51(field(apRe, t), t, true, cmd)
+		if ap62.MatchString(r63.AP) {
+			forwarded63.sample(r63.AP, nil)
+			r63.Observed = forwarded63.evidence(r63.AP)
+		}
+		send(r63)
 		return
 	}
 	h.Lock()

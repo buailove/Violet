@@ -165,6 +165,15 @@ func collect62(ap string, diag map[string]string) ([]Station, bool) {
 			full = full && useful62(s)
 		}
 	}
+	for _, v := range forwarded63.sample(ap, diag) {
+		if i, exists := by[v.MAC]; exists {
+			if !useful62(list[i]) {
+				list[i] = v
+			}
+		} else {
+			list = append(list, v)
+		}
+	}
 	return list, ok || len(list) > 0
 }
 
@@ -242,6 +251,12 @@ func backupPower62(out map[string]any, now time.Time, b *charge62, diag map[stri
 	if diag != nil {
 		diag["电池服务"] = state
 		if q > 0 {
+			diag["电荷原值"] = fmt.Sprintf("%d µAh", q)
+		}
+		if mv >= 2000 && mv <= 5500 {
+			diag["电压原值"] = fmt.Sprintf("%d mV", mv)
+		}
+		if q > 0 {
 			diag["电荷计"] = source + " · 可读取"
 		} else {
 			diag["电荷计"] = "无有效值"
@@ -310,7 +325,7 @@ func diagnose62() map[string]string {
 	}
 	collect62(snap.AP, d)
 	for _, dev := range []string{"battery", "bms"} {
-		for _, key := range []string{"power_now", "current_now", "current_avg", "voltage_now"} {
+		for _, key := range []string{"power_now", "power_avg", "current_now", "current_avg", "voltage_now", "charge_counter"} {
 			k := dev + "/" + key
 			raw, e := os.ReadFile(root62 + k)
 			switch {
@@ -324,10 +339,8 @@ func diagnose62() map[string]string {
 				n, err := strconv.ParseInt(strings.TrimSpace(string(raw)), 10, 64)
 				if err != nil {
 					d[k] = "格式异常"
-				} else if n == 0 {
-					d[k] = "返回零"
 				} else {
-					d[k] = "有非零读数"
+					d[k] = raw63(key, n)
 				}
 			}
 		}

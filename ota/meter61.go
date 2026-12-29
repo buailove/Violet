@@ -67,12 +67,10 @@ func power61(out map[string]any, get func(string) string) {
 		}
 		return n
 	}
-	for _, dev := range []string{"battery", "bms"} {
-		if w := value(dev + "/power_now"); w >= 10000 && w <= 80000000 {
-			out["Watts"] = float64(w) / 1e6
-			out["PowerSource"] = dev + "/power_now"
-			return
-		}
+	if watts, src := sensor63(get); src != "" {
+		out["Watts"] = watts
+		out["PowerSource"] = src
+		return
 	}
 	var voltage int64
 	for _, dev := range []string{"battery", "bms"} {
