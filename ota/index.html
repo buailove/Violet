@@ -221,6 +221,28 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #home #link28{margin:9px 0}
 #home .grid:empty{display:none}
 @media(min-width:740px){#home #chart{height:150px}#tools74 button{flex-direction:row;gap:12px}}
+#picker75{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:25px;padding:0;margin:auto auto max(10px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 20px));max-width:none;max-height:80vh;max-height:80dvh;overflow:hidden;box-shadow:0 15px 55px #06123430;font:inherit}
+#picker75[open]{display:flex;flex-direction:column}
+#picker75::backdrop{background:rgba(10,20,42,.42);backdrop-filter:blur(3px)}
+#picker75 .cap75{display:flex;align-items:center;gap:10px;padding:15px 16px 12px 20px;flex:none}
+#picker75 .cap75 strong{font-size:18px;flex:1}
+#picker75 .cap75 button{background:var(--bg);color:var(--dim);padding:0;width:40px;min-height:40px;border-radius:50%;font-size:23px;line-height:1}
+#picker75 .find75{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;margin:0 14px 10px;padding:0 12px;color:var(--dim);flex:none}
+#picker75 .find75[hidden]{display:none}
+#picker75 .find75 input{flex:1;width:0;min-width:0;background:none;color:var(--ink);border:none;outline:none;padding:10px 0;margin:0;font-size:16px;min-height:42px}
+#picker75 .find75:focus-within{box-shadow:inset 0 0 0 1px var(--blue)}
+#choices75{overscroll-behavior:contain;overflow:auto;padding:0 10px 10px;scroll-padding:10px;min-height:0}
+#choices75 button{width:100%;text-align:left;padding:11px 12px;display:flex;align-items:center;gap:12px;background:none;color:var(--ink);margin:0;border:none;min-height:49px;border-radius:16px;font-size:15px;font-weight:500;line-height:1.35}
+#choices75 button[aria-pressed=true]{color:var(--blue);background:var(--soft);font-weight:650}
+#choices75 button:active{background:var(--line)}
+#choices75 button:disabled{opacity:.45}
+#choices75 span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#choices75 small{display:block;float:none;font-size:12px;line-height:1.4;margin-top:4px;color:var(--dim);font-weight:400}
+#choices75 svg{flex:none;color:var(--dim)}
+#choices75 button[aria-pressed=true] svg{color:var(--blue)}
+#choices75 p{margin:18px;text-align:center;color:var(--dim);font-size:14px}
+@media(min-width:640px){#picker75{margin:auto}}
+@media(prefers-reduced-motion:no-preference){#picker75[open]{animation:reveal75 .16s ease-out}@keyframes reveal75{from{transform:translateY(18px);opacity:.65}}}
 </style></head><body>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.4 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
 <section id="login"><h2>Violet 7.4 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
@@ -1103,7 +1125,13 @@ async function smart49(action){
   view49(v);until49=Date.now()+45000;
   profiles49=action==='list'?v.networks||[]:[];
   const list=$('net49');list.replaceChildren();
-  for(const p of profiles49)list.add(new Option(p.name+'  ·  '+p.security.replaceAll('^','')+(p.name===v.current?'  ·  当前':'')));
+  for(const p of profiles49){
+   const security=p.security.replaceAll('^','').toUpperCase();
+   const opt=new Option(p.name+'  ·  '+security);
+   opt.dataset.ssid=p.name;
+   opt.dataset.security=security;
+   list.add(opt)
+  }
   let prefer=profiles49.findIndex(p=>v.enabled?p.id===v.profile.id:p.name===v.current);
   if(prefer>=0)list.selectedIndex=prefer;
   $('pick49').hidden=$('enable49').hidden=!profiles49.length;
@@ -1619,4 +1647,71 @@ for(const k of ['secret','group','node'])$(k).addEventListener('input',stop60);
 $('priority60').onchange=()=>{const v=$('priority60').value;if(v!=='')$('rate').value=v};
 
 document.onvisibilitychange=()=>{if(!document.hidden){fetched31=0;refresh()}};window.ononline=refresh;refresh();setInterval(()=>{if(!document.hidden)refresh()},3200)
+;
+// Keep the original select as the form value and the fallback on older WebViews.
+(()=>{
+ const sheet=document.createElement('dialog');
+ if(!sheet.showModal)return;
+ const titles={primary70:'首选上网卡',profile70:'监测模式',net49:'选择家庭 Wi-Fi',Hour60:'每日 Wi-Fi 扫描时间',span60:'统计周期',order60:'首页优先展示',band48:'热点频段',security48:'加密方式',width70:'信道宽度',iso72:'设备间隔离',duration72:'热点用途',lockAfter:'自动锁定',mode:'运行模式',group:'策略组',node:'代理节点',subName:'订阅配置',priority60:'带宽分配预设',agPick:'过滤订阅'};
+ sheet.id='picker75';sheet.setAttribute('aria-labelledby','title75');
+ sheet.innerHTML='<div class="cap75"><strong id="title75"></strong><button type="button" aria-label="关闭" autofocus>×</button></div><label class="find75"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" aria-label="筛选选项"></label><div id="choices75"></div>';
+ document.body.append(sheet);
+ const list=$('choices75'),search=sheet.querySelector('input');
+ let source=null,items=[];
+ const wifi='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20h.01"/></svg>';
+ const check='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="var(--paper)" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ function draw(){
+  const q=search.value.trim().toLowerCase(),frag=document.createDocumentFragment();
+  for(const opt of items){
+   if(opt.hidden||!opt.label.toLowerCase().includes(q))continue;
+   const row=document.createElement('button'),name=document.createElement('span');
+   row.type='button';row.disabled=opt.matches(':disabled');row.setAttribute('aria-pressed',String(opt.selected));
+   if(source.id==='net49'){
+    row.innerHTML=wifi;name.textContent=opt.dataset.ssid??opt.label;
+    const info=document.createElement('small');info.textContent=opt.dataset.security||'';name.append(info)
+   }else name.textContent=opt.label;
+   row.append(name);if(opt.selected)row.insertAdjacentHTML('beforeend',check);
+   row.onclick=()=>{
+    const el=source;sheet.close();
+    if(!el||!el.isConnected||el.matches(':disabled')||opt.matches(':disabled')||opt.hidden||el.options[opt.index]!==opt||opt.selected)return;
+    el.selectedIndex=opt.index;
+    for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}))
+   };
+   frag.append(row)
+  }
+  if(!frag.childNodes.length){const msg=document.createElement('p');msg.textContent=q?'没有匹配的选项':'暂无可选项';frag.append(msg)}
+  list.replaceChildren(frag);list.scrollTop=0
+ }
+ function open(el){
+  if(sheet.open)return;
+  source=el;items=Array.from(el.options);
+  $('title75').textContent=titles[el.id]||'请选择';
+  search.value='';search.parentElement.hidden=items.length<7;
+  search.placeholder=el.id==='net49'?'搜索网络名称或加密方式':'搜索选项';
+  draw();sheet.showModal();
+  const active=list.querySelector('[aria-pressed=true]');
+  if(active)list.scrollTop=active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2
+ }
+ function target(e){
+  const el=e.target;
+  return el instanceof HTMLSelectElement&&!el.multiple&&el.size<=1&&!el.matches(':disabled')&&el.id in titles
+ }
+ document.addEventListener('mousedown',e=>{if(e.button===0&&target(e)){e.preventDefault();open(e.target)}},true);
+ document.addEventListener('click',e=>{if(target(e)){e.preventDefault();open(e.target)}},true);
+ document.addEventListener('keydown',e=>{if(target(e)&&[' ','Enter','F4','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(e.target)}},true);
+ search.oninput=draw;
+ search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();sheet.close()}};
+ sheet.querySelector('button').onclick=()=>sheet.close();
+ sheet.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const rows=Array.from(list.querySelectorAll('button:enabled'));
+  if(!rows.length)return;
+  const n=rows.indexOf(document.activeElement);
+  e.preventDefault();
+  rows[n<0?(e.key==='ArrowUp'?rows.length-1:0):(n+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length].focus()
+ });
+ sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}};
+ sheet.onclose=()=>{if(!sheet.open){source=null;items=[];search.value='';list.replaceChildren()}};
+ new MutationObserver(()=>{if(sheet.open&&source&&(!source.getClientRects().length||source.matches(':disabled')))sheet.close()}).observe($('home'),{subtree:true,attributes:true,attributeFilter:['hidden','disabled']})
+})();
 </script></body></html>

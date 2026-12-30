@@ -474,7 +474,14 @@ public class Main extends Activity{
  String id=stageId,a=stageAuth;stageId=stageAuth=null;
  Uri u=i==null?null:i.getData();
  if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,499,"{}");}}
- public void onBackPressed(){if(launching&&web==null){home("已取消自动连接",false);return;}if(web!=null||entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
+ public void onBackPressed(){if(launching&&web==null){home("已取消自动连接",false);return;}if(web!=null){
+   WebView active=web;
+   active.evaluateJavascript("(()=>{const d=document.getElementById('picker75');if(!d||!d.open)return false;d.close();return true})()",result->{
+    if(active==web&&!"true".equals(result)){entry=null;home("",false);}
+   });
+   return;
+  }
+  if(entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
  protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
  protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>=60000L*timeoutMinutes()){home("已超时退出",true);}else {away=0;web.onResume();}}}
  protected void onDestroy(){closePanel();pool.shutdownNow();super.onDestroy();}
