@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.violet.manager2" android:versionCode="48" android:versionName="6.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.violet.manager2" android:versionCode="51" android:versionName="6.5">
 <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 <uses-permission android:name="android.permission.INTERNET"/>
@@ -9,7 +9,7 @@
 <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 <queries><package android:name="com.carriez.flutter_hbb"/></queries>
-<application android:label="Violet 新版" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<application android:label="Violet 新版" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@mipmap/icon" android:roundIcon="@mipmap/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>

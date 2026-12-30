@@ -258,4 +258,14 @@ from layout62 import layout
 s=layout(s)
 from layout63 import layout63
 s=layout63(s)
+# Match the adaptive launcher glyph in the management header.
+import xml.etree.ElementTree as ET
+android='{http://schemas.android.com/apk/res/android}'
+mark=ET.parse('res/drawable/violet_mark.xml')
+glyph='<svg viewBox="18 18 72 72" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+for path in mark.findall('path'):
+ glyph+='<path d="{}" stroke="{}" stroke-width="{}"/>'.format(*(path.get(android+k) for k in ('pathData','strokeColor','strokeWidth')))
+start=s.index('<svg',s.index('<span class="logo">'))
+s=s[:start]+glyph+'</svg>'+s[s.index('</svg>',start)+6:]
+s=s.replace('</style>','header .brand .logo{background:linear-gradient(163deg,#ffffff52,#ffffff12 43%,transparent 44%),radial-gradient(circle at 83% 100%,#55f8ff70,transparent 46%),linear-gradient(135deg,#9164ff -25%,#414de8 50%,#007eca 125%);box-shadow:inset 0 1px 1px #ffffff66}header .brand .logo svg{width:100%;height:100%}</style>',1)
 Path("assets/panel.html").write_text(s)
