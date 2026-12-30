@@ -234,4 +234,15 @@ from refine import refine
 s=refine(s)
 from single51 import adapt
 s=adapt(s)
+anchor="const mainAP74=$('auto').closest('section');"
+assert s.count(anchor)==1
+s=s.replace(anchor,"""
+{
+ const remote=document.createElement('button');
+ remote.type='button';remote.id='screen59';
+ remote.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4M9 10h6m-3-3 3 3-3 3"/></svg><span>远程控制红米<small>使用 RustDesk 查看屏幕和操作手机</small></span><i aria-hidden="true"></i>';
+ remote.onclick=()=>send29('/screen59');
+ $('more74').insertBefore(remote,$('group74_6'));
+}
+"""+anchor)
 Path("assets/panel.html").write_text(s)

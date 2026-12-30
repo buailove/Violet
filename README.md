@@ -13,6 +13,15 @@
 
 上图为模拟数据。实机已验证无卡 Wi-Fi 中继、3.1 登录和总览显示。插卡后的数据切换、基站字段和不同内核的充电控制仍需分别验证。
 
+## 客户端 5.9 · 远程控制红米
+
+在「更多 → 版本更新」检查客户端更新，或覆盖安装 [VioletManager-5.9.apk](dist/VioletManager-5.9.apk?raw=true)。服务端保持 7.8。远控为可选功能，由独立的 RustDesk 建立连接，不使用 Violet 管理密码，也不要求先连上红米热点。RustDesk 的网络与中继设置独立于 Violet 的 Tailscale 连接。
+
+1. 在两台手机安装 [RustDesk 官方 Android 版](https://github.com/rustdesk/rustdesk/releases/latest)。在红米按 [Android 设置说明](https://rustdesk.com/docs/zh-cn/client/android/) 开启屏幕捕获及 RustDesk 输入辅助服务，启动共享。只授权需要的功能。
+2. 需要无人值守时，在红米的 RustDesk 安全设置里设置独立强密码，选择允许密码验证的模式。不要把密码填入 Violet。记下红米的 RustDesk ID。
+3. 在主力手机的 Violet 连接页或「更多」点「远程控制红米」，填写数字 ID，按需勾选仅在本机记住。点「连接」后在 RustDesk 验证。留空直接打开 RustDesk。若安装版本未接收跳转，请在 RustDesk 手动输入 ID。
+4. 离开前在主力手机切换到移动网络，确认红米端无需额外操作即可连接和滑动。重启、锁屏、系统回收或共享终止后可能需要在红米上重新确认。需要停用时请在红米上停止共享、撤销输入授权。清除 Violet 中的 ID 只清除本地记录。
+
 ## 红米 7.8 与客户端 5.8 · 开机热点恢复
 
 在「更多 → 版本更新」先更新服务端，重新连接后再更新客户端。也可覆盖安装 [VioletManager-5.8.apk](dist/VioletManager-5.8.apk?raw=true)。服务端更新会短暂中断管理连接。无需立即重启手机。
