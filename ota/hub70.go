@@ -133,7 +133,7 @@ func swap70(a, b card70, why string) string {
 	if r.Join == "changed" {
 		msg = fmt.Sprintf("%s · 已切换到 SIM %d", why, b.Slot)
 	} else if r.Error != "" {
-		msg += " · " + r.Error
+		msg += " · 请刷新后核对默认上网卡"
 	}
 	hub70.weak = 0
 	hub70.stable = 0
@@ -308,9 +308,12 @@ func control70(action string, p plan70, slot, id int) any {
 	if action != "status70" {
 		return map[string]string{"Message": msg}
 	}
-	r := mobile70()
+	r, message := normalize71(mobile70())
+	if len(r.Cards) == 0 {
+		r.Error = slotSummary71(cmd("getprop", "gsm.sim.state"), cmd("getprop", "gsm.sim.operator.alpha"), cmd("getprop", "gsm.network.type"))
+	}
 	u, _, _ := usbState70()
-	return map[string]any{"Plan": h.Plan, "Events": h.Events, "Signal": h.signal, "Cards": r.Cards, "MobileError": r.Error, "USB": u + " · " + wired70(), "Power": power70(), "Message": "已读取红米状态"}
+	return map[string]any{"Plan": h.Plan, "Events": h.Events, "Signal": h.signal, "Cards": r.Cards, "MobileError": r.Error, "USB": u + " · " + wired70(), "Power": power70(), "Message": message}
 }
 func channel70(b, c, limit int) bool {
 	if limit < 0 || limit > 32 && limit != 99 {

@@ -114,30 +114,49 @@ public final class VioletAP {
   JSONObject out=new JSONObject();
   android.telephony.SubscriptionManager sm=ctx.getSystemService(android.telephony.SubscriptionManager.class);
   android.telephony.TelephonyManager tmgr=ctx.getSystemService(android.telephony.TelephonyManager.class);
-  int current=android.telephony.SubscriptionManager.getDefaultDataSubscriptionId();
+  if(sm==null)sm=(android.telephony.SubscriptionManager)ctx.getSystemService("telephony_subscription_service");
+  if(tmgr==null)tmgr=(android.telephony.TelephonyManager)ctx.getSystemService(Context.TELEPHONY_SERVICE);
+  if(sm==null)return out.put("error","订阅服务不可用");
+  int current=-1;
+  try{current=android.telephony.SubscriptionManager.getDefaultDataSubscriptionId();}catch(RuntimeException ignored){}
+
   org.json.JSONArray cards=new org.json.JSONArray();
-  java.util.List<android.telephony.SubscriptionInfo> active=sm.getActiveSubscriptionInfoList();
-  if(active==null)return out.put("error","无可读 SIM");
+  java.util.List<android.telephony.SubscriptionInfo> active=null;
+  try{active=sm.getActiveSubscriptionInfoList();}catch(RuntimeException ignored){}
+  if(active==null||active.isEmpty()){
+   active=new java.util.ArrayList<>();
+   for(int slot=0;slot<2;slot++)try{
+    android.telephony.SubscriptionInfo info=sm.getActiveSubscriptionInfoForSimSlotIndex(slot);
+    if(info!=null&&info.getSimSlotIndex()==slot)active.add(info);
+   }catch(RuntimeException ignored){}
+  }
+  if(active.isEmpty())return out.put("error","未读到活动订阅");
   for(android.telephony.SubscriptionInfo sub:active){
+   if(sub==null)continue;
    int slot=sub.getSimSlotIndex()+1,id=sub.getSubscriptionId();
    if(slot<1||slot>2||id<0)continue;
-   android.telephony.TelephonyManager t=tmgr.createForSubscriptionId(id);
-   JSONObject c=new JSONObject().put("Slot",slot).put("ID",id).put("Name",String.valueOf(sub.getCarrierName())).put("Default",current==id);
-   try{c.put("Ready",t.getServiceState().getState()==0&&!t.isNetworkRoaming());}catch(Exception ignored){}
-   try{c.put("Level",t.getSignalStrength().getLevel());}catch(Exception ignored){}
+   android.telephony.TelephonyManager t=null;
+   try{if(tmgr!=null)t=tmgr.createForSubscriptionId(id);}catch(RuntimeException ignored){}
+   CharSequence carrier=sub.getCarrierName();
+   JSONObject c=new JSONObject().put("Slot",slot).put("ID",id).put("Name",carrier==null?"":carrier.toString()).put("Default",current==id);
+   if(t==null){cards.put(c);continue;}
+   try{android.telephony.ServiceState service=t.getServiceState();
+    if(service!=null){
+     c.put("Ready",service.getState()==0&&!service.getRoaming()&&!t.isNetworkRoaming());
+     int[] widths=service.getCellBandwidths();
+     if(widths!=null&&widths.length>0)c.put("Carriers",widths.length);
+    }
+   }catch(Exception ignored){}
+   try{android.telephony.SignalStrength strength=t.getSignalStrength();if(strength!=null)c.put("Level",strength.getLevel());}catch(Exception ignored){}
    try{c.put("Data",t.isDataEnabled());}catch(Exception ignored){}
    try{c.put("Network",t.getDataNetworkType());}catch(Exception ignored){}
-   try{
-    int[] widths=t.getServiceState().getCellBandwidths();
-    if(widths.length>0)c.put("Carriers",widths.length);
-   }catch(Exception ignored){}
+
    long start=q.optLong("start",0);
    if(start>0&&start<=System.currentTimeMillis())try{
     String subscriber=t.getSubscriberId();
     if(subscriber!=null&&!subscriber.isEmpty()){
      android.app.usage.NetworkStats.Bucket b=ctx.getSystemService(android.app.usage.NetworkStatsManager.class).querySummaryForDevice(0,subscriber,start,System.currentTimeMillis());
-     long bytes=b.getRxBytes()+b.getTxBytes();
-     if(bytes>=0)c.put("Used",bytes);
+     if(b!=null&&b.getRxBytes()>=0&&b.getTxBytes()>=0)c.put("Used",b.getRxBytes()+b.getTxBytes());
     }
    }catch(Exception ignored){}
    cards.put(c);
@@ -148,7 +167,7 @@ public final class VioletAP {
     JSONObject c=cards.getJSONObject(i);
     if(c.getInt("ID")==target&&c.getInt("Slot")==q.getInt("slot")&&c.optBoolean("Ready"))ok=true;
    }
-   if(!ok||current!=q.getInt("from")||current==target||tmgr.getCallState()!=0)return out.put("error","卡状态已变、漫游、无服务或通话中");
+   if(tmgr==null||cards.length()!=2||current<0||!ok||current!=q.getInt("from")||current==target||tmgr.getCallState()!=0)return out.put("error","卡状态已变、漫游、无服务或通话中");
    invoke(sm,"setDefaultDataSubId",int.class,target);
    for(int i=0;i<16;i++){
     Thread.sleep(300);
@@ -184,10 +203,16 @@ public final class VioletAP {
   Looper.prepareMainLooper();
   Class<?> at=Class.forName("android.app.ActivityThread");
   Context ctx=(Context)get(at.getMethod("systemMain").invoke(null),"getSystemContext");
+  String action=q.getString("action");
+  if(action.equals("mobile70")||action.equals("switch70")){
+   try{return mobile70(ctx,q);}
+   catch(SecurityException denied){return new JSONObject().put("error","系统拒绝 SIM 管理权限");}
+   catch(Exception failure){return new JSONObject().put("error",action.equals("switch70")?"未能确认切卡结果，请刷新":"SIM 订阅接口暂不可用");}
+  }
   wifi=ctx.getSystemService("wifi");tether=ctx.getSystemService("tethering");
   ap=Class.forName("android.net.wifi.SoftApConfiguration");
   builder=Class.forName(ap.getName()+"$Builder");tm=Class.forName("android.net.TetheringManager");
-  String action=q.getString("action");
+
   if(action.equals("idle70")){
    if(ctx.getSystemService(android.telephony.TelephonyManager.class).getCallState()==0&&!ctx.getSystemService(PowerManager.class).isInteractive())return new JSONObject().put("join","idle");
    return new JSONObject();
@@ -204,7 +229,7 @@ public final class VioletAP {
    if(w.getConnectionInfo().getNetworkId()==q.getInt("networkId")&&w.reassociate())return new JSONObject().put("join","requested");
    return new JSONObject();
   }
-  if(action.equals("mobile70")||action.equals("switch70"))return mobile70(ctx,q);
+
   if(action.equals("usb70"))return usb70(q.getBoolean("on"));
   if(action.equals("scan70"))return scan70();
   if(action.equals("weakLeave")){
