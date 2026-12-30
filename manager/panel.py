@@ -232,4 +232,6 @@ s=s.replace("draw(data);linkSample","draw(data);send29('/watch29',{cmd:'state'})
 assert 'id="watch29"' in s and 'id="forecast29"' in s
 from refine import refine
 s=refine(s)
+from single51 import adapt
+s=adapt(s)
 Path("assets/panel.html").write_text(s)
