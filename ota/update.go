@@ -28,12 +28,12 @@ import (
 	"time"
 )
 
-const releaseCode = 74
-const releaseVersion = "7.4"
+const releaseCode = 75
+const releaseVersion = "7.5"
 const repo = "https://raw.githubusercontent.com/buailove/Violet/main/"
 const target = "violet-android17-arm64"
 
-//go:embed release.pub
+//go:embed release-v2.pub
 var publicKey string
 
 type Release struct {
@@ -146,7 +146,7 @@ func updateRequest(w http.ResponseWriter, r *http.Request) {
 	switch q.Action {
 	case "check":
 		ticket = ""
-		raw, e := fetch(r.Context(), "releases/stable.json", 8192)
+		raw, e := fetch(r.Context(), "releases/stable-v2.json", 8192)
 		if e != nil {
 			fail("红米无法读取 GitHub 更新清单，请检查网络与时间")
 			return

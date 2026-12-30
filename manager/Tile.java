@@ -1,4 +1,4 @@
-package cn.violet.manager;
+package cn.violet.manager2;
 import android.app.*;
 import android.appwidget.*;
 import android.content.*;

@@ -1,4 +1,4 @@
-package cn.violet.manager;
+package cn.violet.manager2;
 import android.app.*;
 import android.hardware.biometrics.BiometricPrompt;
 import android.security.keystore.KeyGenParameterSpec;
@@ -95,7 +95,7 @@ public class Main extends Activity{
  public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);home("",true);}
  void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(canvas);
  root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(dark?0:8208);root.requestApplyInsets();}
- static final String ALIAS="cn.violet.manager.login.1";
+ static final String ALIAS="cn.violet.manager2.login.1";
  CancellationSignal prompt;
  String unlocked;
  void tell(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
@@ -174,7 +174,7 @@ public class Main extends Activity{
  void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    5.4",23,-1,0);
+ TextView brand=text("Violet    5.5",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -211,6 +211,7 @@ public class Main extends Activity{
  TextView forget=text("解除绑定",15,dark?0xffff9999:0xffae3545,20);forget.setPadding(0,d(7),0,d(7));forget.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("解除本机绑定？").setMessage("请先确认能从红米读取正确指纹。下次连接需要重新核对。").setPositiveButton("解除",(a,w)->{forgetLogin(true);forgetLogin(false);Monitor.stop(this);Tile.clear(this);pref.edit().clear().apply();home("已解除绑定",false);}).setNegativeButton("取消",null).show());}
  if(bound)disclosure("登录与安全",security);
  else text("首次连接请先加入红米热点，再核对设备证书指纹。",14,slate,10);
+ Migration.add(this);
  if(auto&&bound&&pref.getBoolean("start43",true)){
   startup();smartConnect(true);if(go.isEnabled())showOptions();
  }

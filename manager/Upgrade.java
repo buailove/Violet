@@ -1,4 +1,4 @@
-package cn.violet.manager;
+package cn.violet.manager2;
 import android.app.AlertDialog;
 import android.content.*;
 import android.content.pm.*;
@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 // Only the verified client package is exposed, with a temporary URI grant.
 public class Upgrade extends ContentProvider {
- static final Uri URI=Uri.parse("content://cn.violet.manager.update/client.apk");
+ static final Uri URI=Uri.parse("content://cn.violet.manager2.update/client.apk");
  static final String ROOT="https://raw.githubusercontent.com/buailove/Violet/main/";
  static final String TYPE="application/vnd.android.package-archive";
  static File apk(Context c){return new File(c.getCacheDir(),"client.apk");}
@@ -47,7 +47,7 @@ public class Upgrade extends ContentProvider {
   m.tell("正在检查 GitHub 客户端版本…");
   m.pool.execute(()->{
    try{
-    JSONObject j=new JSONObject(new String(load(m,"releases/client.json",8192),"UTF-8"));
+    JSONObject j=new JSONObject(new String(load(m,"releases/client-v2.json",8192),"UTF-8"));
     long code=j.getLong("code");String v=j.getString("version"),hash=j.getString("sha256");
     if(!v.matches("[0-9]+([.][0-9]+){1,2}")||!hash.matches("[0-9a-f]{64}"))throw new IOException();
     long now=m.getPackageManager().getPackageInfo(m.getPackageName(),0).getLongVersionCode();

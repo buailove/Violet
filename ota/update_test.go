@@ -92,7 +92,7 @@ func TestPublished41(t *testing.T) {
 	if testing.Short() {
 		t.Skip("release check")
 	}
-	b, err := os.ReadFile("../releases/stable.json")
+	b, err := os.ReadFile("../releases/stable-v2.json")
 	if err != nil {
 		t.Fatal(err)
 	}
