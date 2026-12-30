@@ -20,6 +20,9 @@ import (
 var apDex []byte
 
 type apConfig struct {
+	Width    int    `json:"width"`
+	Channel  int    `json:"channel"`
+	Limit    int    `json:"limit"`
 	SSID     string `json:"ssid"`
 	Security int    `json:"security"`
 	Band     int    `json:"band"`
@@ -29,6 +32,9 @@ type apConfig struct {
 	Sae      *bool  `json:"sae,omitempty"`
 }
 type apInput struct {
+	Width    int    `json:"width"`
+	Channel  int    `json:"channel"`
+	Limit    int    `json:"limit"`
 	Action   string `json:"action"`
 	SSID     string `json:"ssid"`
 	Security int    `json:"security"`
@@ -37,6 +43,8 @@ type apInput struct {
 	Password string `json:"password"`
 }
 type apResult struct {
+	Cards []card70
+	Air   []air70
 	apConfig
 	Error, Password, Backup, Target, Join string
 	Unchanged                             bool
@@ -77,6 +85,12 @@ func bridgeAP(request any) (res apResult) {
 	return out
 }
 func (a apInput) valid() bool {
+	if a.Width != 0 && a.Width != 1 && a.Width != 20 && a.Width != 40 && a.Width != 80 {
+		return false
+	}
+	if !channel70(a.Band, a.Channel, a.Limit) {
+		return false
+	}
 	if len(a.SSID) > 32 || strings.TrimSpace(a.SSID) == "" || !utf8.ValidString(a.SSID) || strings.IndexFunc(a.SSID, unicode.IsControl) >= 0 {
 		return false
 	}

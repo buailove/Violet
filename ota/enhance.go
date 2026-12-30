@@ -92,7 +92,8 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 	defer e.Unlock()
 	cfg := e.config
 	hot := cfg.Guard && temp > 0 && temp >= cfg.Hot*10
-	quiet := cfg.Idle && idle || cfg.Night && (now.Hour() >= 23 || now.Hour() < 7) || hot
+	mode := mode70()
+	quiet := mode == 2 || mode == 0 && (cfg.Idle && idle || cfg.Night && (now.Hour() >= 23 || now.Hour() < 7)) || hot
 	if cfg.Hour == now.Hour() && !hot && e.scanned != now.Format("2006-01-02") {
 		e.scanned = now.Format("2006-01-02")
 		go func() {
@@ -153,6 +154,8 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 	fail := func(s string) { reply(map[string]string{"error": s}) }
 	var q struct {
 		Action, Secret, Node string
+		Plan                 plan70
+		Slot, ID             int
 		Enable               *bool
 		Config               settings60
 	}
@@ -161,6 +164,9 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "status70", "plan70", "swap70", "usbOn70", "usbOff70", "scan70", "apn70", "radio70", "settings70":
+		reply(control70(q.Action, q.Plan, q.Slot, q.ID))
+		return
 	case "path65", "on65", "off65", "pause65", "restore65":
 		reply(inspect65(q.Action))
 		return

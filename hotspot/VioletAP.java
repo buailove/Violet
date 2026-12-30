@@ -34,6 +34,7 @@ public final class VioletAP {
    .put("hidden",get(a,"isHiddenSsid")).put("band",b.length==1?b[0]:0).put("running",enabled());
   try{o.put("five",get(wifi,"is5GHzBandSupported"));}catch(Exception ignored){}
   try{o.put("sae",get(wifi,"isWpa3SaeSupported"));}catch(Exception ignored){}
+  try{o.put("width",width70(a)).put("channel",get(a,"getChannel")).put("limit",get(a,"getMaxNumberOfClients"));}catch(Exception ignored){}
   return o;
  }
  static String pack(Object a){
@@ -48,9 +49,17 @@ public final class VioletAP {
    return ((Parcelable.Creator<?>)ap.getField("CREATOR").get(null)).createFromParcel(p);
   }finally{p.recycle();}
  }
+ static int width70(Object a){
+  try{
+   int code=(Integer)get(a,"getMaxChannelBandwidth");
+   Class<?> t=Class.forName("android.net.wifi.SoftApInfo");
+   for(int n:new int[]{20,40,80,160,320})if(code==t.getField("CHANNEL_WIDTH_"+n+"MHZ").getInt(null))return n;
+   return 0;
+  }catch(Exception e){return -1;}
+ }
  static boolean same(Object a,Object b)throws Exception{
-  return name(a).equals(name(b))&&mode(a)==mode(b)&&java.util.Objects.equals(password(a),password(b))
-   &&Arrays.equals(bands(a),bands(b))&&get(a,"isHiddenSsid").equals(get(b,"isHiddenSsid"));
+  return width70(a)==width70(b)&&name(a).equals(name(b))&&mode(a)==mode(b)&&java.util.Objects.equals(password(a),password(b))
+   &&get(a,"getChannel").equals(get(b,"getChannel"))&&get(a,"getMaxNumberOfClients").equals(get(b,"getMaxNumberOfClients"))&&Arrays.equals(bands(a),bands(b))&&get(a,"isHiddenSsid").equals(get(b,"isHiddenSsid"));
  }
  static void write(Object a)throws Exception{
   if(!(Boolean)invoke(wifi,"setSoftApConfiguration",ap,a))throw new IllegalStateException();
@@ -101,6 +110,76 @@ public final class VioletAP {
   }
   return out.put("error","系统未提供匹配的加密配置，请在红米确认已保存并允许自动连接");
  }
+ static JSONObject mobile70(Context ctx,JSONObject q)throws Exception{
+  JSONObject out=new JSONObject();
+  android.telephony.SubscriptionManager sm=ctx.getSystemService(android.telephony.SubscriptionManager.class);
+  android.telephony.TelephonyManager tmgr=ctx.getSystemService(android.telephony.TelephonyManager.class);
+  int current=android.telephony.SubscriptionManager.getDefaultDataSubscriptionId();
+  org.json.JSONArray cards=new org.json.JSONArray();
+  java.util.List<android.telephony.SubscriptionInfo> active=sm.getActiveSubscriptionInfoList();
+  if(active==null)return out.put("error","无可读 SIM");
+  for(android.telephony.SubscriptionInfo sub:active){
+   int slot=sub.getSimSlotIndex()+1,id=sub.getSubscriptionId();
+   if(slot<1||slot>2||id<0)continue;
+   android.telephony.TelephonyManager t=tmgr.createForSubscriptionId(id);
+   JSONObject c=new JSONObject().put("Slot",slot).put("ID",id).put("Name",String.valueOf(sub.getCarrierName())).put("Default",current==id);
+   try{c.put("Ready",t.getServiceState().getState()==0&&!t.isNetworkRoaming());}catch(Exception ignored){}
+   try{c.put("Level",t.getSignalStrength().getLevel());}catch(Exception ignored){}
+   try{c.put("Data",t.isDataEnabled());}catch(Exception ignored){}
+   try{c.put("Network",t.getDataNetworkType());}catch(Exception ignored){}
+   try{
+    int[] widths=t.getServiceState().getCellBandwidths();
+    if(widths.length>0)c.put("Carriers",widths.length);
+   }catch(Exception ignored){}
+   long start=q.optLong("start",0);
+   if(start>0&&start<=System.currentTimeMillis())try{
+    String subscriber=t.getSubscriberId();
+    if(subscriber!=null&&!subscriber.isEmpty()){
+     android.app.usage.NetworkStats.Bucket b=ctx.getSystemService(android.app.usage.NetworkStatsManager.class).querySummaryForDevice(0,subscriber,start,System.currentTimeMillis());
+     long bytes=b.getRxBytes()+b.getTxBytes();
+     if(bytes>=0)c.put("Used",bytes);
+    }
+   }catch(Exception ignored){}
+   cards.put(c);
+  }
+  if(q.getString("action").equals("switch70")){
+   int target=q.getInt("id");boolean ok=false;
+   for(int i=0;i<cards.length();i++){
+    JSONObject c=cards.getJSONObject(i);
+    if(c.getInt("ID")==target&&c.getInt("Slot")==q.getInt("slot")&&c.optBoolean("Ready"))ok=true;
+   }
+   if(!ok||current!=q.getInt("from")||current==target||tmgr.getCallState()!=0)return out.put("error","卡状态已变、漫游、无服务或通话中");
+   invoke(sm,"setDefaultDataSubId",int.class,target);
+   for(int i=0;i<16;i++){
+    Thread.sleep(300);
+    if(android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()==target)return out.put("join","changed");
+   }
+   return out.put("error","切卡未确认，请刷新后核对");
+  }
+  return out.put("Cards",cards);
+ }
+ static JSONObject usb70(boolean on)throws Exception{
+  JSONObject out=new JSONObject();
+  if(!on)invoke(tether,"stopTethering",int.class,1);
+  else{
+   Class<?> cb=Class.forName("android.net.TetheringManager$StartTetheringCallback");
+   Object callback=Proxy.newProxyInstance(VioletAP.class.getClassLoader(),new Class<?>[]{cb},(proxy,m,args)->{
+    if(m.getName().equals("hashCode"))return System.identityHashCode(proxy);
+    if(m.getName().equals("equals"))return proxy==args[0];return null;});
+   Object req=get(Class.forName("android.net.TetheringManager$TetheringRequest$Builder").getConstructor(int.class).newInstance(1),"build");
+   tm.getMethod("startTethering",req.getClass(),Executor.class,cb).invoke(tether,req,(Executor)Runnable::run,callback);
+  }
+  return out.put("join","requested");
+ }
+ static JSONObject scan70()throws Exception{
+  org.json.JSONArray rows=new org.json.JSONArray();
+  for(ScanResult r:((WifiManager)wifi).getScanResults()){
+   long age=SystemClock.elapsedRealtime()-r.timestamp/1000;
+   if(age<0||age>180000||rows.length()>=256)continue;
+   rows.put(new JSONObject().put("MHz",r.frequency).put("Dbm",r.level));
+  }
+  return new JSONObject().put("Air",rows);
+ }
  static JSONObject run(JSONObject q)throws Exception{
   Looper.prepareMainLooper();
   Class<?> at=Class.forName("android.app.ActivityThread");
@@ -109,6 +188,25 @@ public final class VioletAP {
   ap=Class.forName("android.net.wifi.SoftApConfiguration");
   builder=Class.forName(ap.getName()+"$Builder");tm=Class.forName("android.net.TetheringManager");
   String action=q.getString("action");
+  if(action.equals("idle70")){
+   if(ctx.getSystemService(android.telephony.TelephonyManager.class).getCallState()==0&&!ctx.getSystemService(PowerManager.class).isInteractive())return new JSONObject().put("join","idle");
+   return new JSONObject();
+  }
+  if(action.equals("retry70")){
+   android.net.ConnectivityManager cm=ctx.getSystemService(android.net.ConnectivityManager.class);
+   android.net.Network net=cm.getActiveNetwork();
+   if(net==null)return new JSONObject();
+   cm.reportNetworkConnectivity(net,false);
+   return new JSONObject().put("join","requested");
+  }
+  if(action.equals("rejoin70")){
+   WifiManager w=(WifiManager)wifi;
+   if(w.getConnectionInfo().getNetworkId()==q.getInt("networkId")&&w.reassociate())return new JSONObject().put("join","requested");
+   return new JSONObject();
+  }
+  if(action.equals("mobile70")||action.equals("switch70"))return mobile70(ctx,q);
+  if(action.equals("usb70"))return usb70(q.getBoolean("on"));
+  if(action.equals("scan70"))return scan70();
   if(action.equals("weakLeave")){
    WifiManager w=(WifiManager)wifi;
    WifiInfo n=w.getConnectionInfo();
@@ -140,7 +238,16 @@ public final class VioletAP {
   invoke(b,"setSsid",String.class,q.getString("ssid"));
   invoke(b,"setHiddenSsid",boolean.class,q.getBoolean("hidden"));
   int sec=q.getInt("security"),band=q.getInt("band");
-  if(band!=0)invoke(b,"setBand",int.class,band);
+  int width=q.optInt("width",0);
+  if(width!=0){
+   Class<?> t=Class.forName("android.net.wifi.SoftApInfo");
+   int code=t.getField(width==1?"CHANNEL_WIDTH_AUTO":"CHANNEL_WIDTH_"+width+"MHZ").getInt(null);
+   invoke(b,"setMaxChannelBandwidth",int.class,code);
+  }
+  int ch=q.optInt("channel",0),limit=q.optInt("limit",0);
+  if(limit>0)invoke(b,"setMaxNumberOfClients",int.class,limit==99?0:limit);
+  if(ch>0)b.getClass().getMethod("setChannel",int.class,int.class).invoke(b,ch,band);
+  else if(band!=0)invoke(b,"setBand",int.class,band);
   String pass=q.getString("password");
   if(pass.isEmpty())pass=password(a);
   if(pass==null||pass.length()<8||pass.length()>63||pass.matches("[*]+"))return new JSONObject().put("error","请重新输入 8–63 位密码");
