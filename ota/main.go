@@ -216,7 +216,7 @@ func getStatus(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(resp.StatusCode)
 	io.Copy(w, io.LimitReader(resp.Body, 4<<20))
 }
-func handler(address string) http.HandlerFunc {
+func handler(address string, hotspot ...bool) http.HandlerFunc {
 	var gate sync.Mutex
 	var count int
 	var start time.Time
@@ -258,6 +258,12 @@ func handler(address string) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
+		case "/drive/list", "/drive/on", "/drive/off", "/drive/get", "/drive/put", "/drive/remove":
+			if len(hotspot) == 0 || !hotspot[0] || !hotspot76(address, r) {
+				http.Error(w, "hotspot only", 403)
+				return
+			}
+			disk76.serve(w, r)
 		case "/api":
 			getStatus(w, r)
 		case "/status":
@@ -354,7 +360,7 @@ func serve(a string) *http.Server {
 	if e != nil {
 		return nil
 	}
-	srv := &http.Server{Handler: handler(host), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 65 * time.Second, IdleTimeout: 12 * time.Second, MaxHeaderBytes: 4096}
+	srv := &http.Server{Handler: handler(host, a != "127.0.0.1"), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 65 * time.Second, IdleTimeout: 12 * time.Second, MaxHeaderBytes: 4096}
 	go srv.Serve(tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}))
 	fmt.Printf("https://%s/  SHA256 %x\n", host, sha256.Sum256(cert.Certificate[0]))
 	return srv

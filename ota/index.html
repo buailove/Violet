@@ -243,9 +243,23 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #choices75 p{margin:18px;text-align:center;color:var(--dim);font-size:14px}
 @media(min-width:640px){#picker75{margin:auto}}
 @media(prefers-reduced-motion:no-preference){#picker75[open]{animation:reveal75 .16s ease-out}@keyframes reveal75{from{transform:translateY(18px);opacity:.65}}}
+#drive76 .hero76{background:radial-gradient(circle at 88% -30%,#4395a8,transparent 55%),linear-gradient(125deg,#14284f,#155575);color:white;padding:20px;border-radius:18px}
+#drive76 .hero76 small{color:#98e7e0;font-size:11px;letter-spacing:1.6px}
+#drive76 .hero76 h2{font-size:24px;margin:10px 0 6px;color:white}
+#capacity76{font-size:13px;color:#d9e7ff}
+#actions76{min-width:0;border:0;padding:0;margin:0 0 14px}
+#find76{width:100%;margin:12px 0}
+#tabs76{display:flex;gap:6px}
+#tabs76 button{flex:1;padding:8px 0;background:none;color:var(--dim)}
+#tabs76 button[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+#files76 article{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#files76 article span{flex:1 1 145px;min-width:0;overflow-wrap:anywhere;font-weight:600}
+#files76 article small{display:block;font-size:12px;font-weight:400;float:none;margin-top:5px}
+#files76 button{font-size:13px;padding:8px}
+#status76{font-size:14px;color:var(--dim)}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.5 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 7.5 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.6 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 7.6 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav aria-label="主导航"><button class="sel" data-tab="0">首页</button><button data-tab="3">更多</button></nav>
 <div id="more74" hidden></div>
@@ -300,6 +314,20 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <h2>网络质量 <small id="qualityAt60">等待采样</small></h2>
 <div class="metrics60"><div>往返延迟<b id="ping60">—</b></div><div>丢包率<b id="loss60">—</b></div><div>检测状态<b id="online60">关闭</b></div></div>
 <small id="qualityNote60">可在「更多 → 系统与电源」启用外网检测。</small>
+</section>
+<section data-view="8" id="drive76" class="wide">
+<div class="hero76"><small>VIOLET　/　本地共享</small><h2>随身云盘</h2><span id="capacity76">连接红米热点后使用</span></div>
+<div class="row"><button id="refresh76">刷新</button><button id="switch76" class="primary" hidden>开启共享</button></div>
+<p role="status" id="status76">需要红米服务端 7.6 或更高版本。</p>
+<fieldset id="actions76" hidden>
+<div class="apActions"><button id="send76" class="primary">上传文件</button><button id="photos76">备份照片</button></div>
+<input id="browse76" multiple type="file" hidden>
+<input id="find76" type="search" placeholder="搜索文件名" aria-label="搜索文件名">
+<div id="tabs76"><button aria-pressed="true">全部</button><button aria-pressed="false">文件</button><button aria-pressed="false">照片</button></div>
+<div id="files76"></div>
+</fieldset>
+<small>仅限已登录的热点用户。所有管理员均可查看和删除，关闭共享保留文件，服务重启后需重新开启。退出登录不会关闭共享。</small>
+<details><summary>存储与备份说明</summary><p>文件存放在红米服务目录 shared76，清除服务数据或刷机可能丢失，请保留原件。照片需手动选择。每次最多 50 个，每个不超过 256 MiB，共享区最多 4 GiB、1000 个文件，预留 1 GiB。相同分类中内容重复会跳过，同名不同内容会分别保存。传输时请保持前台，避免同时升级或重启。</p></details>
 </section>
 <section class="wide" data-view="3" id="setup60">
 <h2>智能维护 <small id="state60">等待红米 6.0</small></h2>
@@ -490,12 +518,12 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 7.5 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 7.6 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
 function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
-function logout(){clear70();reset65();state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+function logout(){clearDrive76();clear70();reset65();state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
 for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
 for(const id of ['group','node'])$(id).replaceChildren();
 txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
@@ -714,7 +742,7 @@ tab=i;txt('title',i===0?'首页':'更多');$('quick').hidden=i!==0;
  if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')
  }
  for(const btn of document.querySelectorAll('[data-group74]'))btn.setAttribute('aria-expanded',String(+btn.dataset.group74===i));
- if(i===0)requestAnimationFrame(graph)
+ if(i===8)operate76('list');if(i===0)requestAnimationFrame(graph)
 }
 function open74(i,target){
  selectTab(i);
@@ -1535,7 +1563,9 @@ const icons74=[
 'M13 2L5 14h6l-1 8 9-12h-7z',
 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'];
 function icon74(n){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons74[n]+'"/></svg>'}
+icons74.push('M3 6h7l2 2h9v12H3zM3 11h18');
 const groups74=[
+ [8,7,'随身云盘','文件传输、照片备份与存储空间'],
  [6,3,'控制中心','SIM 卡、套餐、断网恢复与 USB'],
  [1,1,'热点与设备','名称与密码、定时、设备管理'],
  [4,4,'网络与信号','智能切换、网络质量与流量记录'],
@@ -1648,6 +1678,92 @@ $('priority60').onchange=()=>{const v=$('priority60').value;if(v!=='')$('rate').
 
 document.onvisibilitychange=()=>{if(!document.hidden){fetched31=0;refresh()}};window.ononline=refresh;refresh();setInterval(()=>{if(!document.hidden)refresh()},3200)
 ;
+let driveSession76=0,driveOn76=false,files76=[],filter76=0,busy76=false;
+function clearDrive76(){
+ driveSession76++;driveOn76=busy76=false;files76=[];filter76=0;
+ $('actions76').hidden=$('switch76').hidden=true;
+ $('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=false;
+ $('find76').value=$('browse76').value='';$('files76').replaceChildren();
+ txt('capacity76','连接红米热点后使用');txt('status76','需要服务端 7.6 或更高版本。')
+}
+const size76=n=>n<1024?n+' B':volume(n);
+async function sendDrive76(op,data,body){
+ const k=key,epoch=driveSession76;
+ if(!k)throw Error('请重新登录');
+ const r=await fetch(op==='pick'?'/pick76':'/drive/'+op,{method:'POST',headers:{Authorization:'Bearer '+k},body:body??JSON.stringify(data||{})});
+ if(k!==key||epoch!==driveSession76)throw Error('会话已结束');
+ if(!r.ok)throw Error(r.status===403?'仅限红米热点本地连接':r.status===404?'请先将红米升级到 7.6':'无法访问，请核对连接和登录状态');
+ if(r.headers.get('Content-Type')==='application/octet-stream')return r;
+ const v=await r.json();if(v.error)throw Error(v.error);return v
+}
+function displayFiles76(){
+ const list=$('files76'),q=$('find76').value.trim().toLowerCase();
+ list.replaceChildren();
+ Array.from($('tabs76').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filter76)));
+ for(const f of files76){
+  if((filter76&&filter76!==(f.Photo?2:1))||!f.Name.toLowerCase().includes(q))continue;
+  const row=document.createElement('article'),name=document.createElement('span'),meta=document.createElement('small');
+  name.textContent=f.Name;name.dir='auto';meta.textContent=(f.Photo?'照片':'文件')+' · '+size76(f.Size)+' · '+new Date(f.Time).toLocaleString('zh-CN');
+  name.append(meta);row.append(name);
+  for(const [label,event] of [['下载','get'],['删除','remove']]){
+   const b=document.createElement('button');b.textContent=label;
+   if(event==='remove')b.className='danger';b.onclick=()=>operate76(event,f);row.append(b)
+  }
+  list.append(row)
+ }
+ if(!list.childElementCount)list.textContent=files76.length?'没有匹配项':'还没有文件，选择上传或备份照片。'
+}
+async function operate76(op,file,files){
+ if(busy76||!key)return;
+ if(op==='remove'&&!confirm('永久删除红米共享区中的「'+file.Name+'」？此操作无法撤销。'))return;
+ if(op==='on'&&!confirm('允许已登录的热点管理员上传、下载和删除共享文件，直到手动关闭或服务重启？'))return;
+ const epoch=driveSession76;
+ busy76=true;$('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=true;
+ txt('status76','正在处理，请保持连接…');
+ let note='';
+ try{
+  if(op==='get'||op==='put'||op==='photo'){
+   if(typeof callPanel==='function'){
+    note=(await sendDrive76('pick',{get:op==='get',photo:op==='photo',name:file?.Name,id:file?.ID})).message
+   }else if(op==='get'){
+    const r=await sendDrive76('get?id='+file.ID),blob=await r.blob();
+    if(blob.size!==file.Size||epoch!==driveSession76)throw Error('下载未完成');
+    const a=document.createElement('a');a.download=file.Name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);note='已提交浏览器保存'
+   }else{
+    if(!files?.length||files.length>50)throw Error('请选择 1–50 个文件');
+    let saved=0,skip=0;
+    for(const f of files){
+     if(epoch!==driveSession76)return;
+     txt('status76','正在上传 '+(saved+skip+1)+' / '+files.length);
+     if(f.size>268435456)throw Error('单个文件不能超过 256 MiB');
+     const v=await sendDrive76('put?photo='+(op==='photo'?1:0)+'&name='+encodeURIComponent(f.name),null,f);
+     if(!v.file)throw Error('未能确认上传');if(v.duplicate)skip++;else saved++
+    }
+    note='新增 '+saved+' 个，跳过重复 '+skip+' 个'
+   }
+  }
+  if(op==='remove'){await sendDrive76('remove',{id:file.ID,confirm:'yes'});note='已删除'}
+  if(epoch!==driveSession76)return;
+  const v=await sendDrive76(['on','off'].includes(op)?op:'list');
+  if(epoch!==driveSession76)return;
+  driveOn76=!!v.on;files76=v.files||[];$('actions76').hidden=!v.on;
+  $('switch76').hidden=false;txt('switch76',v.on?'关闭共享':'开启共享');
+  txt('capacity76',v.on?'已用 '+size76(v.used)+' · 可用 '+size76(v.free)+' · '+files76.length+' 个':'共享已关闭');
+  txt('status76',note||(v.on?'仅通过红米热点共享':'开启后可在手机、电脑和平板之间传文件。'));
+  displayFiles76()
+ }catch(e){if(epoch===driveSession76)txt('status76',(e.message||'传输失败')+'。请刷新核对。')}
+ finally{if(epoch===driveSession76){busy76=false;$('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=false}}
+}
+$('refresh76').onclick=()=>operate76('list');
+$('switch76').onclick=()=>operate76(driveOn76?'off':'on');
+$('find76').oninput=displayFiles76;
+Array.from($('tabs76').children).forEach((b,i)=>b.onclick=()=>{filter76=i;displayFiles76()});
+for(const [id,action] of [['send76','put'],['photos76','photo']])$(id).onclick=()=>{
+ if(typeof callPanel==='function')return operate76(action);
+ const input=$('browse76');input.value='';input.accept=action==='photo'?'image/*':'';
+ input.onchange=()=>operate76(action,null,Array.from(input.files));input.click()
+};
+
 // Keep the original select as the form value and the fallback on older WebViews.
 (()=>{
  const sheet=document.createElement('dialog');

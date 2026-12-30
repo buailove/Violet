@@ -171,10 +171,11 @@ public class Main extends Activity{
    });
   }catch(Exception ex){prompt=null;if(!saving)signalLogin("manual43");tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
  }
- void closePanel(){gen++;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
+ Drive drive;
+ void closePanel(){gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    5.5",23,-1,0);
+ TextView brand=text("Violet    5.6",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -344,6 +345,11 @@ public class Main extends Activity{
  if(path.equals("/quick")){sendTimeout();if(!pref.contains(tail(host)?"remote.encrypted":"encrypted"))signalLogin("forgot");else verifyLogin(g,null);return;}
  String auth="Bearer 🔒".equals(raw)?unlocked:raw;
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
+ if(path.equals("/pick76")){
+  if(drive!=null){reply(g,id,409,"{}");return;}
+  JSONObject spec=new JSONObject(o.optString("body","{}"));
+  drive=new Drive(Main.this,id,auth,spec);drive.pick(spec.optString("name","Violet"));return;
+ }
  if(path.equals("/client29")){Upgrade.check(Main.this);return;}
  if(path.equals("/watch29")){watch(o.optString("cmd"),auth);return;}
  if(path.equals("/plan29")){
@@ -359,7 +365,7 @@ public class Main extends Activity{
  if("builtin40".equals(o.optString("body"))){post(g,id,path,auth,"builtin40",null,false);return;}
  stageId=id;stageAuth=auth;
  try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),31);}catch(Exception e){stageId=null;stageAuth=null;reply(g,id,424,"{}");}return;}
- if(!path.equals("/enhance")&&!path.equals("/homewifi")&&!path.equals("/hotspot")&&!path.equals("/remote")&&!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
+ if(!path.matches("/drive/(list|on|off|remove)")&&!path.equals("/enhance")&&!path.equals("/homewifi")&&!path.equals("/hotspot")&&!path.equals("/remote")&&!path.equals("/adguard")&&!path.equals("/subscriptions")&&!path.equals("/ota")&&!path.equals("/api")&&!path.equals("/status")&&!path.equals("/mobile")){reply(g,id,404,"{}");return;}
  String body=o.optString("body","");
  boolean remember=o.optBoolean("remember")&&path.equals("/api")&&raw.equals(auth)&&"status".equals(new JSONObject(body).optString("action"));
  post(g,id,path,auth,body,null,remember);
@@ -471,7 +477,7 @@ public class Main extends Activity{
   super.onRequestPermissionsResult(req,p,result);
   if(req==29)tell(result.length>0&&result[0]==0?"通知已允许，请再次点开启监测":"未开启通知，后台监测已取消");
  }
- protected void onActivityResult(int req,int res,Intent i){super.onActivityResult(req,res,i);if(req==31&&stageId!=null){
+ protected void onActivityResult(int req,int res,Intent i){super.onActivityResult(req,res,i);if(req==Drive.PICK&&drive!=null){drive.result(res,i);return;}if(req==31&&stageId!=null){
  String id=stageId,a=stageAuth;stageId=stageAuth=null;
  Uri u=i==null?null:i.getData();
  if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,499,"{}");}}
