@@ -349,10 +349,10 @@ func radio(s string) map[string]int {
 	}
 	return m
 }
-func serve(a string) *http.Server {
+func serve(a string) *listener78 {
 	base := old + "cert-" + a
-	cert, e := tls.LoadX509KeyPair(base+".pem", base+".key")
-	if e != nil {
+	cert := pair78(base)
+	if cert == nil {
 		return nil
 	}
 	host := a + ":8444"
@@ -361,9 +361,12 @@ func serve(a string) *http.Server {
 		return nil
 	}
 	srv := &http.Server{Handler: handler(host, a != "127.0.0.1"), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 65 * time.Second, IdleTimeout: 12 * time.Second, MaxHeaderBytes: 4096}
-	go srv.Serve(tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}))
+	l := &listener78{Server: srv}
+	l.cert.Store(cert)
+	cfg := &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: func(*tls.ClientHelloInfo) (*tls.Certificate, error) { return l.cert.Load(), nil }}
+	go func() { defer l.ended.Store(true); srv.Serve(tls.NewListener(ln, cfg)) }()
 	fmt.Printf("https://%s/  SHA256 %x\n", host, sha256.Sum256(cert.Certificate[0]))
-	return srv
+	return l
 }
 func main() {
 	if len(os.Args) == 4 && os.Args[1] == "activate" {
@@ -414,11 +417,7 @@ func main() {
 	load72()
 	go watchExit64()
 	go watchPrivate()
-	var ledger Ledger
-	if raw := read("usage.json"); raw != "" && json.Unmarshal([]byte(raw), &ledger) != nil {
-		fmt.Println("usage error")
-		return
-	}
+	ledger, canSave78 := history78("usage.json")
 	boot := read("/proc/sys/kernel/random/boot_id")
 	if boot == "" {
 		boot = strconv.Itoa(os.Getpid())
@@ -429,7 +428,7 @@ func main() {
 	var apBook apBook61
 	var clock routeClock
 	var thermal []int
-	var srv, local *http.Server
+	var srv, local *listener78
 	last := ""
 	zone := time.FixedZone("CN", 28800)
 	for {
@@ -485,7 +484,7 @@ func main() {
 			path62 = "?" + route.Observed
 		}
 		apBook.step(&ledger.Devices, ap, path62, pair61, ok61)
-		ok := valid && disk.save(ledger)
+		ok := valid && canSave78 && disk.save(ledger)
 		temp, errTemp := strconv.Atoi(read("/sys/class/power_supply/battery/temp"))
 		if errTemp == nil && temp >= -300 && temp <= 900 {
 			thermal = append(thermal, temp)
@@ -512,6 +511,7 @@ func main() {
 		}
 		extra["Radio72"] = radio72(sig, op)
 		extra["Schedule72"] = summary72()
+		go boot78(now, ap, available, len(peers))
 		go tick70(now, route.Up, extra["Quality"].(quality60), extra["Hot"] == true, peers, available, sig, ap)
 		extra["Counting"] = owner.info()
 		extra["Outlet"] = routeWindow64.summary(ap, time.Now())
@@ -519,10 +519,12 @@ func main() {
 		if extra["Hot"] != true {
 			home.tick(up, ready(sim), data49)
 		}
-		b, _ := json.Marshal(map[string]any{"extra60": extra, "route51": route, "home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
+		b, _ := json.Marshal(map[string]any{"quota78": read78(), "extra60": extra, "route51": route, "home49": home.status(), "peers": peers, "staAvailable": available, "thermal": thermal, "version": releaseVersion, "upgrade": read("upgrade.status"), "events": logbook.events, "date": now.Format("2006-01-02"), "valid": valid, "history": hist, "radio": sig, "mobile": data49, "ready": ready(sim), "ap": ap, "up": up, "time": now.Format("01-02 15:04:05"), "sim": sim, "net": typ, "op": op, "today": ledger.Daily, "month": ledger.Monthly, "count": len(cur), "saved": ok})
 		mu.Lock()
 		snapshot = b
 		mu.Unlock()
+		local = local.check("127.0.0.1")
+		srv = srv.check(a)
 		if local == nil {
 			local = serve("127.0.0.1")
 		}

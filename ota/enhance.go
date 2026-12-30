@@ -124,7 +124,7 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 			if cfg != e.config {
 				return
 			}
-			if !q.Online && q.Ping < 0 {
+			if outage78(q) {
 				q.Failures = e.quality.Failures + 1
 			}
 			if cfg.Recover && q.Failures >= 3 && now.After(e.repair) && cmd("settings", "get", "global", "airplane_mode_on") == "0" {

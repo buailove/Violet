@@ -20,6 +20,7 @@ type card70 struct {
 }
 type air70 struct{ MHz, Dbm int }
 type plan70 struct {
+	Boot78                                   *bool
 	Heal, Restart, Auto, Return, USB, Notify bool
 	Primary, Mode                            int
 	Quota                                    [2]int
@@ -39,9 +40,10 @@ func (p plan70) valid() bool {
 }
 
 type record70 struct {
-	Plan         plan70
-	Events       []string
-	Last, Reboot int64
+	BootName, BootID string
+	Plan             plan70
+	Events           []string
+	Last, Reboot     int64
 }
 
 var hub70 struct {
@@ -269,6 +271,24 @@ func control70(action string, p plan70, slot, id int) any {
 			p.IDs[b.Slot-1] = b.ID
 		}
 		v := h.record70
+		if p.Boot78 == nil {
+			p.Boot78 = h.Plan.Boot78
+		}
+		if p.Boot78 != nil && *p.Boot78 && (h.Plan.Boot78 == nil || !*h.Plan.Boot78) {
+			if !trial.TryLock() {
+				return fail("热点正在调整，请稍后保存")
+			}
+			defer trial.Unlock()
+			if trial.phase != "" {
+				return fail("请先结束热点试用")
+			}
+			r := bridgeAP(map[string]any{"action": "read"})
+			if r.Error != "" || !r.Running || r.SSID == "" || r.Security < 1 || r.Security > 3 || read(id78) == "" {
+				return fail("请先开启加密热点并核对名称")
+			}
+			v.BootID = read(id78)
+			v.BootName = digest([]byte(r.SSID))
+		}
 		v.Plan = p
 		if !persist70(v) {
 			return fail("未能保存配置")

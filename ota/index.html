@@ -258,8 +258,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #files76 button{font-size:13px;padding:8px}
 #status76{font-size:14px;color:var(--dim)}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.7 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 7.7 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.8 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 7.8 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav aria-label="主导航"><button class="sel" data-tab="0">首页</button><button data-tab="3">更多</button></nav>
 <div id="more74" hidden></div>
@@ -281,6 +281,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 </details>
 <details><summary>断网恢复与电源</summary>
 <div id="power70"></div><label class="row">监测模式<select id="profile70"><option id="adaptive72" value="3" disabled>智能 · 随使用状态调整</option><option value="0">沿用夜间和空闲设置</option><option value="1">常驻 · 正常采样</option><option value="2">外出 · 降低采样频率</option></select></label>
+<div id="bootBox78" hidden><label class="row">开机后恢复热点<input id="Boot7870" type="checkbox"></label>
+<small>从下次重启生效。开机 90 秒至 10 分钟内，解锁后检查一次。按当前加密热点名称开启或重开空闲热点，可能短暂中断连接。改名后请关闭保存再重新启用。暂停计划优先。</small></div>
 <label class="row">连续失败后修复网络<input id="Heal70" type="checkbox"></label>
 <label class="row">持续断网时允许整机重启<input id="Restart70" type="checkbox"></label>
 <small>需在「更多 → 系统与电源」开启外网检测。连续 3 轮无响应时请求网络重验，家庭 Wi-Fi 可尝试重新关联。连续 8 轮无响应且满足供电、熄屏、无已知接入设备和通话空闲等条件才会尝试重启，每 24 小时最多一次。重启后可能需要手动解锁。</small>
@@ -433,6 +435,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div class="quick" id="quick"><div><small>今日热点</small><b id="daily">—</b></div><div><small>近期设备</small><b id="recent">—</b></div><div><small>电量</small><b id="level74">—</b></div><div><small>温度</small><b id="degrees">—</b></div></div>
 <div id="hot" hidden></div><div id="tools74" data-view="0"></div><div id="daily74" data-view="0"></div>
 <section id="plan4" data-view="0,4">
+<div id="cbn78" hidden style="padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid #8997a640">
+<small id="cbnName78"></small><br><b id="cbnValue78" style="font-size:23px"></b><br><small id="cbnInfo78"></small></div>
 <div class="flex"><div><small id="cycle4">本期移动流量</small><br><b id="balance4">等待读取</b></div><button id="edit4">设置套餐</button></div>
 <div class="quotaLine" id="track4" hidden><div id="planBar"></div></div>
 <small id="summary4" role="status"></small>
@@ -518,7 +522,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 7.7 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 7.8 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -999,6 +1003,15 @@ const k=key;if(!k)throw Error('请登录');let r=await fetch('/'+path,{method:'P
 if(k!==key)throw Error('会话已更新');if(!r.ok)throw Error(r.status===409?'请检查 SIM 状态或稍后重试':r.status===400?'文件格式或大小不符合要求':'操作失败，请核对权限和连接');return r.json()}
 let planData=null,planWarned=false;
 function showPlan(){
+ const q78=planData?.quota78;
+ $('cbn78').hidden=!q78;
+ if(q78){
+ const state=['尚未查询','等待回复','已更新','未识别回复','发送失败','回复超时','检查权限或 SIM','计划启动失败'][q78.State];
+ const dt=new Date(q78.At).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ txt('cbnName78','中国广电 · SIM '+q78.Slot+' · 短信余量');
+ txt('cbnValue78',q78.Value||'等待首次结果');
+ txt('cbnInfo78',(q78.At?((Date.now()-q78.At>86400000?'已过期 · ':'')+'上次 '+dt+' · '):'')+state+' · '+(q78.Hour<0?'定时关闭':'每天 '+q78.Hour+' 点起'));
+ }
  const config=JSON.parse(localStorage.getItem('plan4')||'null');
  const enabled=config&&config.gb>0, month=planData?.extra60?.Traffic?.Total||planData?.month;
  txt('edit4',$('planForm').hidden?(enabled?'调整套餐':'设置套餐'):'收起');
@@ -1422,6 +1435,8 @@ function clear70(){epoch72++;$('form72').hidden=true;$('trusted72').value='';$('
 const flags70=['Auto','Return','Heal','Restart','Notify','USB'];
 function view70(v){
  const c=v.Plan;
+ $('bootBox78').hidden=!Object.hasOwn(c,'Boot78');
+ $('Boot7870').checked=c.Boot78===true;
  for(const f of flags70)$(f+'70').checked=!!c[f];
  $('primary70').value=c.Primary;$('profile70').value=c.Mode;
  $('q170').value=c.Quota[0];$('q270').value=c.Quota[1];
@@ -1455,6 +1470,7 @@ async function call70(action,args={}){
 $('save70').onclick=()=>{
  const plan={Primary:+$('primary70').value,Mode:+$('profile70').value,Quota:[+$('q170').value,+$('q270').value]};
  for(const f of flags70)plan[f]=$(f+'70').checked;
+ if(!$('bootBox78').hidden)plan.Boot78=$('Boot7870').checked;
  if(plan.Restart&&!plan.Heal)return txt('feedback70','请先开启连续失败后修复网络');
  if(plan.Restart&&!confirm('确认允许红米在持续断网且空闲时自动重启整机？'))return;
  call70('plan70',{plan})
