@@ -26,7 +26,7 @@ public final class Desk70 extends Activity {
   KeyStore k=KeyStore.getInstance("AndroidKeyStore");k.load(null);return k;
  }
  static void clear(SharedPreferences p){
-  p.edit().remove(BLOB).remove(IV).apply();
+  p.edit().remove("cast71").remove(BLOB).remove(IV).apply();
   try{keys().deleteEntry(ALIAS);}catch(Exception ignored){}
  }
  static byte[] aad(String pin){return (LOCAL+"|8444|"+pin).getBytes(StandardCharsets.UTF_8);}
@@ -158,6 +158,52 @@ public final class Desk70 extends Activity {
    }
   });
  }
+ boolean allowCast(){return prefs.contains(BLOB)&&prefs.getBoolean("cast71",false);}
+ void updatePrivacy(){
+  if(allowCast())getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  js("casting("+allowCast()+")");
+ }
+ void castOption(){
+  if(allowCast()){
+   prefs.edit().remove("cast71").apply();updatePrivacy();return;
+  }
+  if(!prefs.contains(BLOB)){android.widget.Toast.makeText(this,"请先在管理面板启用专属桌面",0).show();return;}
+  new AlertDialog.Builder(this).setTitle("允许远控显示仪表盘？")
+   .setMessage("已授权的录屏、投屏和远控工具将能看到专属桌面上的流量、信号和电量等数据。联网二维码仍在独立防录屏窗口显示。此选项会保留，不会自动开启录屏或解锁手机。")
+   .setNegativeButton("取消",null).setPositiveButton("允许显示",(d,n)->{
+    if(!active(epoch)||!prefs.contains(BLOB))return;
+    prefs.edit().putBoolean("cast71",true).apply();updatePrivacy();
+   }).show();
+ }
+ Dialog qrDialog;
+ void closeQR(){if(qrDialog!=null)qrDialog.dismiss();}
+ void privateQR(JSONObject data,int id){
+  closeQR();
+  Dialog dlg=new Dialog(this,android.R.style.Theme_Material_NoActionBar_Fullscreen);
+  dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  WebView code=new WebView(this);
+  code.setBackgroundColor(0xff071827);
+  WebSettings w=code.getSettings();w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setBlockNetworkLoads(true);w.setJavaScriptEnabled(true);
+  code.setWebViewClient(new WebViewClient(){
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public void onPageFinished(WebView v,String url){
+    if(active(id)&&qrDialog==dlg&&dlg.isShowing()&&prefs.contains(BLOB)&&"https://qr.invalid/".equals(url))
+     v.evaluateJavascript("render("+data+")",null);
+   }
+  });
+  code.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP)dlg.dismiss();return true;});
+  dlg.setContentView(code);
+  Runnable expire=dlg::dismiss;
+  dlg.setOnDismissListener(x->{ui.removeCallbacks(expire);if(qrDialog==dlg)qrDialog=null;code.stopLoading();
+   if(code.getParent() instanceof ViewGroup)((ViewGroup)code.getParent()).removeView(code);code.destroy();});
+  qrDialog=dlg;dlg.show();ui.postDelayed(expire,30000);
+  try(InputStream in=getAssets().open("qr71.html")){
+   ByteArrayOutputStream buf=new ByteArrayOutputStream();byte[] b=new byte[4096];int k;
+   while((k=in.read(b))!=-1)buf.write(b,0,k);
+   code.loadDataWithBaseURL("https://qr.invalid/",buf.toString("UTF-8"),"text/html","UTF-8",null);
+  }catch(Exception e){dlg.dismiss();}
+ }
  void share(){
   int id=epoch;
   new AlertDialog.Builder(this).setTitle("分享热点二维码？").setMessage("附近的人可扫码连接，30 秒后隐藏。")
@@ -167,14 +213,15 @@ public final class Desk70 extends Activity {
      try{
       JSONObject a=read("hotspot",id),q=new JSONObject();
       for(String f:new String[]{"ssid","password","security","hidden"})q.put(f,a.opt(f));
-      ui.post(()->{if(active(id)&&prefs.contains(BLOB))js("showQR("+q+")");});
-     }catch(Exception e){ui.post(()->{if(active(id))js("showQR(null)");});}
+      ui.post(()->{if(active(id)&&prefs.contains(BLOB))privateQR(q,id);});
+     }catch(Exception e){ui.post(()->{if(active(id))android.widget.Toast.makeText(this,"二维码读取失败",0).show();});}
     });
    }).show();
  }
  void menu(){
   new AlertDialog.Builder(this).setTitle("路由器桌面").setItems(new String[]{
-   "进入管理面板","设置或切换默认桌面",keep?"关闭插电常亮":"开启插电常亮","系统设置","退出试用 / 恢复原桌面"},(d,n)->{
+   "进入管理面板","设置或切换默认桌面",keep?"关闭插电常亮":"开启插电常亮","系统设置","退出试用 / 恢复原桌面",allowCast()?"关闭远控显示仪表盘":"允许远控显示仪表盘"},(d,n)->{
+    if(n==5)castOption();
     if(n==0)manage();
     if(n==1)settings(this);
     if(n==2){keep=!keep;prefs.edit().putBoolean("keep70",keep).apply();power();}
@@ -208,7 +255,7 @@ public final class Desk70 extends Activity {
   page.addJavascriptInterface(new Controls(),"Router");
   page.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
-   public void onPageFinished(WebView v,String url){if(!ready){ready=true;poll();}}
+   public void onPageFinished(WebView v,String url){if(!ready){ready=true;updatePrivacy();poll();}}
   });
   try(InputStream in=getAssets().open("desk70.html")){
    ByteArrayOutputStream buf=new ByteArrayOutputStream();byte[] b=new byte[4096];int k;
@@ -218,12 +265,12 @@ public final class Desk70 extends Activity {
  }
  public void onBackPressed(){menu();}
  protected void onResume(){
-  super.onResume();resumed=true;page.onResume();
+  super.onResume();resumed=true;page.onResume();updatePrivacy();
   IntentFilter f=new IntentFilter(Intent.ACTION_POWER_CONNECTED);
   f.addAction(Intent.ACTION_POWER_DISCONNECTED);f.addAction(Intent.ACTION_USER_PRESENT);
   if(Build.VERSION.SDK_INT>=33)registerReceiver(changes,f,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(changes,f);
   poll();
  }
- protected void onPause(){unregisterReceiver(changes);resumed=false;epoch++;ui.removeCallbacks(tick);page.setKeepScreenOn(false);js("offline('等待连接')");page.onPause();super.onPause();}
+ protected void onPause(){closeQR();unregisterReceiver(changes);resumed=false;epoch++;ui.removeCallbacks(tick);page.setKeepScreenOn(false);js("offline('等待连接')");page.onPause();super.onPause();}
  protected void onDestroy(){epoch++;workers.shutdownNow();page.destroy();super.onDestroy();}
 }

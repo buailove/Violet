@@ -274,4 +274,5 @@ s=s.replace('</script>',Path('scene66.js').read_text()+'</script>',1)
 Path("assets/panel.html").write_text(s)
 
 qr=s[s.index('function wifiQr48('):s.index('let busy48=false')]
-Path('assets/desk70.html').write_text(Path('desk70.html').read_text().replace('/*wifiQR*/',qr))
+Path('assets/desk70.html').write_text(Path('desk70.html').read_text())
+Path('assets/qr71.html').write_text(Path('qr71.html').read_text().replace('/*wifiQR*/',qr))

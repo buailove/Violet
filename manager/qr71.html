@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#071827;color:white;font:16px system-ui;margin:0;display:grid;place-content:center;min-height:100vh;text-align:center;user-select:none}
+canvas{width:min(78vw,60vh,350px);margin:auto;border-radius:14px}strong{overflow-wrap:anywhere;max-width:84vw;margin:12px auto 6px}small{color:#aac7da}
+</style>
+<canvas id="code" hidden></canvas><strong id="name">正在生成二维码…</strong><small>仅在红米显示 · 30 秒后关闭</small>
+<script>
+/*wifiQR*/
+function render(q){
+ const name=document.getElementById('name'),canvas=document.getElementById('code');
+ try{
+  if(!q.ssid||!q.password||![1,2,3].includes(q.security))throw Error();
+  wifiQr48(canvas,q);name.textContent=q.ssid;canvas.hidden=false
+ }catch(e){name.textContent='无法分享当前热点';canvas.hidden=true;canvas.width=0}
+}
+</script></html>

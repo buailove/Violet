@@ -25,8 +25,6 @@ b{display:block;font-size:clamp(16px,4.7vw,25px);font-weight:520;margin-top:5px;
 .rate{color:#83edd2;font-size:clamp(21px,6.6vw,32px);justify-content:flex-start;font-weight:580;margin-top:5px}
 #up{color:#9ebeff}
 #speeds{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid #ceeaff19}
-#qr{text-align:center}canvas{display:block;margin:0 auto 12px;width:min(62vw,34vh,330px);border-radius:12px}
-#qr b{overflow-wrap:anywhere;font-size:18px;margin-bottom:5px}
 footer button{color:#9fe2dc;flex-shrink:0}
 footer span{line-height:1.7}
 @media(orientation:landscape){
@@ -38,20 +36,20 @@ header,footer{grid-column:1/-1}time{font-size:min(14vw,27vh)}
 @media(max-height:380px){main{padding:7px 3vw;gap:3px 12px}#stats{padding:8px}.grid{gap:3px}.grid>div{padding:1px}button{padding:6px 13px}#network{margin-top:10px}small,footer{font-size:12px}}
 </style></head>
 <body><main>
-<header>VIOLET<button id="menu">桌面设置　•••</button></header>
+<header><span>VIOLET <small id="cast" hidden style="letter-spacing:0;color:#87e1cf">可投屏</small></span><button id="menu">桌面设置　•••</button></header>
 <div id="clock"><time id="time"></time><span id="date"></span><div id="network">连接红米中</div></div>
 <section id="stats">
 <div class="grid" id="speeds"><div><small>↓ 下载　Mbps</small><div class="rate" id="down">—</div></div><div><small>↑ 上传　Mbps</small><div class="rate" id="up">—</div></div></div>
 <div class="grid"><div><small>移动信号</small><b id="signal">—</b></div><div><small>近期设备</small><b id="clients">—</b></div>
 <div><small>电量 · 温度</small><b id="battery">—</b></div><div><small id="quota">本期移动流量</small><b id="balance">—</b></div></div>
 </section>
-<section id="qr" hidden><canvas id="code"></canvas><b id="ssid"></b><small>轻触收起 · 30 秒自动隐藏</small></section>
 <footer><span><span id="power">跟随系统息屏</span><br>长按时钟进入管理</span><button id="share">联网二维码</button></footer>
 </main>
 <script>
-/*wifiQR*/
+
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
-let prev=null,last=0,qrTimer,hold,tap=0;
+let prev=null,last=0,hold,tap=0;
+function casting(enabled){$('cast').hidden=!enabled}
 function power(plug,on,night){
  document.body.classList.toggle('night',night);
  txt('power',(night?'夜间 · ':'')+(on?'插电常亮':plug?'跟随系统息屏':'电池省电'))
@@ -76,24 +74,15 @@ function sample(s){
  txt('battery',(s.level==null||s.level===''?'—':s.level+'%')+' · '+(s.temp?(s.temp/10).toFixed(1)+'°':'—'));
  txt('quota',m.limit>0?(m.used>m.limit?'超额估算':'本期剩余估算'):'本期移动流量');
  txt('balance',m.used==null?'—':(m.limit>0?Math.abs(m.limit-m.used):m.used).toFixed(2)+' GB');
- $('share').disabled=!s.ip;if(!s.ip)hideQR()
+ $('share').disabled=!s.ip;
 }
 function offline(msg){
- prev=null;last=0;document.body.classList.remove('live');hideQR();$('share').disabled=true;
+ prev=null;last=0;document.body.classList.remove('live');$('share').disabled=true;
  txt('network',msg);for(const x of ['down','up','signal','clients','battery','balance'])txt(x,'—')
 }
-function hideQR(){clearTimeout(qrTimer);$('code').width=0;txt('ssid','');$('qr').hidden=true;$('stats').hidden=false;txt('share','联网二维码')}
-function showQR(q){
- if(!last||document.hidden||!prev?.ip)return;
- try{
-  if(!q?.ssid||!q.password||![1,2,3].includes(q.security))throw Error();
-  wifiQr48($('code'),q);txt('ssid',q.ssid);$('stats').hidden=true;$('qr').hidden=false;txt('share','收起二维码');qrTimer=setTimeout(hideQR,30000)
- }catch(e){hideQR();txt('share','读取失败 · 重试')}
-}
-$('menu').onclick=()=>{hideQR();Router.tap('menu')};
-$('share').onclick=()=>{if(!$('qr').hidden)return hideQR();if(last)Router.tap('qr')};
-$('qr').onclick=hideQR;
-$('clock').onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(()=>{hold=null;tap=0;hideQR();Router.tap('admin')},700)};
+$('menu').onclick=()=>Router.tap('menu');
+$('share').onclick=()=>{if(last)Router.tap('qr')};
+$('clock').onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(()=>{hold=null;tap=0;Router.tap('admin')},700)};
 $('clock').onpointerup=()=>{if(!hold)return;clearTimeout(hold);hold=null;const n=Date.now();if(n-tap<400){tap=0;$('share').click()}else tap=n};
 $('clock').onpointercancel=()=>{clearTimeout(hold);hold=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){$('clock').onpointercancel();offline('等待连接')}});
