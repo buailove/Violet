@@ -18,7 +18,7 @@ final class Drive {
  final boolean get,photo;
  final int gen;
  static final int PICK=76;
- static final long MAX=256L<<20;
+ static final int BLOCK=4<<20;
  Drive(Main m,String id,String auth,JSONObject spec){
   this.m=m;this.id=id;this.auth=auth;gen=m.gen;host=m.host;pin=m.expected;
   get=spec.optBoolean("get");photo=spec.optBoolean("photo");fileId=spec.optString("id");
@@ -78,7 +78,7 @@ final class Drive {
   while((n=in.read(buf))!=-1){
    total+=n;if(gen!=m.gen||total>expected)throw new IOException();
    if(digest!=null)digest.update(buf,0,n);
-   out.write(buf,0,n);
+   out.write(buf,0,n);progress(total,expected);
   }
   if(total!=expected)throw new IOException();
  }
@@ -89,7 +89,8 @@ final class Drive {
    if(c==null||!c.moveToFirst()||c.isNull(1))throw new IOException();
    name=c.getString(0);size=c.getLong(1);
   }
-  if(size<0||size>MAX||name==null)throw new IOException();
+  if(size<0||name==null)throw new IOException();
+  if(size>BLOCK)return blocks(u,"chunk?photo="+(photo?"1":"0")+"&name="+Uri.encode(name),size);
   HttpsURLConnection c=connect("put?photo="+(photo?"1":"0")+"&name="+Uri.encode(name));
   try{
    c.setDoOutput(true);c.setFixedLengthStreamingMode(size);
@@ -97,11 +98,56 @@ final class Drive {
    return new JSONObject(m.read(c.getInputStream(),8192));
   }finally{c.disconnect();}
  }
+ void progress(long done,long total){
+  int pct=(int)(100.0*done/Math.max(1,total));
+  if(pct==previous)return;
+  previous=pct;
+  m.runOnUiThread(()->{if(m.drive==this&&m.web!=null&&m.gen==gen)m.web.evaluateJavascript("progress77("+done+","+total+")",null);});
+ }
+ int previous=-1;
+ JSONObject blocks(Uri u,String path,long size)throws Exception{
+  final String key=UUID.randomUUID().toString().replace("-","");
+  MessageDigest hash=MessageDigest.getInstance("SHA-256");
+  byte[] block=new byte[BLOCK];long offset=0;
+  try(InputStream in=m.getContentResolver().openInputStream(u)){
+   while(offset<size){
+    int len=(int)Math.min(BLOCK,size-offset),used=0;
+    while(used<len){int n=in.read(block,used,len-used);if(n<=0)throw new IOException();used+=n;}
+    if(offset+len==size&&in.read()!=-1)throw new IOException();
+    hash.update(block,0,len);
+    String next=path+"&key="+key+"&total="+size+"&offset="+offset;
+    JSONObject ack=null;
+    for(int attempt=0;attempt<5;attempt++){
+     if(attempt>0)Thread.sleep(1000L<<(attempt-1));
+     if(gen!=m.gen)throw new IOException();
+     HttpsURLConnection c=null;
+     try{
+      c=connect(next);c.setDoOutput(true);c.setFixedLengthStreamingMode(len);
+      try(OutputStream out=c.getOutputStream()){out.write(block,0,len);}
+      if(c.getResponseCode()==404)return new JSONObject().put("error","请先升级红米服务端至 7.7");
+      ack=new JSONObject(m.read(c.getInputStream(),8192));break;
+     }catch(IOException e){if(attempt==4)throw e;}
+     finally{if(c!=null)c.disconnect();}
+    }
+    if(ack==null)throw new IOException();
+    if(ack.has("error"))return ack;
+    offset+=len;
+    if(ack.getLong("next")!=offset)throw new IOException();
+    progress(offset,size);
+    if(offset==size){
+     String actual=ack.getJSONObject("file").getString("ID");
+     if(!actual.equals((photo?"p":"f")+Pin.hex(hash.digest())))throw new IOException();
+     return ack;
+    }
+   }
+  }
+  throw new IOException();
+ }
  void download(Uri u)throws Exception{
   HttpsURLConnection c=connect("get?id="+fileId);
   try{
    if(c.getResponseCode()!=200||!"application/octet-stream".equals(c.getContentType()))throw new IOException();
-   long n=c.getContentLengthLong();if(n<0||n>MAX)throw new IOException();
+   long n=c.getContentLengthLong();if(n<0)throw new IOException();
    MessageDigest hash=MessageDigest.getInstance("SHA-256");
    try(InputStream in=c.getInputStream();OutputStream out=m.getContentResolver().openOutputStream(u,"wt")){copy(in,out,n,hash);}
    if(!Pin.hex(hash.digest()).equals(fileId.substring(1)))throw new IOException();

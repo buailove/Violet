@@ -21,7 +21,7 @@ import (
 )
 
 const maxFile76 int64 = 256 << 20
-const limit76 int64 = 4 << 30
+
 const reserve76 int64 = 1 << 30
 
 type entry76 struct {
@@ -31,8 +31,9 @@ type entry76 struct {
 }
 type drive76 struct {
 	sync.Mutex
-	dir string
-	on  bool
+	dir     string
+	on      bool
+	partial *transfer77
 }
 
 var disk76 = drive76{dir: "shared76"}
@@ -90,7 +91,7 @@ func (d *drive76) scan() ([]entry76, int64, int64, error) {
 	if e = syscall.Statfs(d.dir, &stat); e != nil {
 		return nil, 0, 0, e
 	}
-	free := max(int64(0), min(limit76-used, int64(stat.Bavail)*int64(stat.Bsize)-reserve76))
+	free := max(int64(0), int64(stat.Bavail)*int64(stat.Bsize)-reserve76)
 	sort.Slice(rows, func(i, j int) bool { return rows[i].Time > rows[j].Time })
 	return rows, used, free, nil
 }
@@ -104,6 +105,7 @@ func (d *drive76) serve(w http.ResponseWriter, r *http.Request) {
 	defer d.Unlock()
 	action := r.URL.Path
 	if action == "/drive/off" {
+		d.clear77()
 		d.on = false
 	}
 	if action == "/drive/on" {
@@ -114,6 +116,10 @@ func (d *drive76) serve(w http.ResponseWriter, r *http.Request) {
 		st, e := os.Lstat(d.dir)
 		if e != nil || !st.IsDir() || st.Mode().Perm() != 0700 {
 			fail("共享目录权限异常")
+			return
+		}
+		if !d.on && os.RemoveAll(filepath.Join(d.dir, ".parts77")) != nil {
+			fail("无法清理临时文件")
 			return
 		}
 		// No other transfer can be active while this lock is held.
@@ -133,13 +139,29 @@ func (d *drive76) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if r.URL.Path == "/drive/chunk" && d.partial != nil && d.partial.pos < d.partial.total && r.URL.Query().Get("offset") != "0" {
+		// Avoid rescanning the entire directory for each chunk.
+		if off, err := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64); err == nil && off >= 0 && d.partial.total-off > chunk77 {
+			var stat syscall.Statfs_t
+			if syscall.Statfs(d.dir, &stat) != nil {
+				fail("无法核对剩余容量")
+				return
+			}
+			d.chunk(w, r, max(int64(0), int64(stat.Bavail)*int64(stat.Bsize)-reserve76), nil)
+			return
+		}
+	}
 	rows, used, free, e := d.scan()
 	if e != nil {
 		fail("读取失败，请检查红米存储")
 		return
 	}
+	if action == "/drive/chunk" {
+		d.chunk(w, r, free, rows)
+		return
+	}
 	if action == "/drive/list" || action == "/drive/on" {
-		send(map[string]any{"on": true, "files": rows, "used": used, "free": free})
+		send(map[string]any{"on": true, "files": rows, "used": used, "chunk": chunk77, "free": free})
 		return
 	}
 	q := r.URL.Query()
@@ -161,7 +183,7 @@ func (d *drive76) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		n := r.ContentLength
 		if n < 0 || n > maxFile76 {
-			fail("需要已知大小且不超过 256 MiB 的文件")
+			fail("请用新版客户端分片上传大文件")
 			return
 		}
 		if n > free || len(rows) >= 1000 {
@@ -225,11 +247,11 @@ func (d *drive76) serve(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			defer f.Close()
-			http.NewResponseController(w).SetWriteDeadline(time.Now().Add(10 * time.Minute))
+
 			w.Header().Set("Content-Type", "application/octet-stream")
 			w.Header().Set("Content-Disposition", "attachment")
 			w.Header().Set("Content-Length", strconv.FormatInt(v.Size, 10))
-			io.Copy(w, f)
+			stream77(w, f)
 			return
 		case "/drive/remove":
 			if q.Get("confirm") != "yes" {

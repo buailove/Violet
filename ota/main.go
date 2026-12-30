@@ -258,7 +258,7 @@ func handler(address string, hotspot ...bool) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/drive/list", "/drive/on", "/drive/off", "/drive/get", "/drive/put", "/drive/remove":
+		case "/drive/chunk", "/drive/list", "/drive/on", "/drive/off", "/drive/get", "/drive/put", "/drive/remove":
 			if len(hotspot) == 0 || !hotspot[0] || !hotspot76(address, r) {
 				http.Error(w, "hotspot only", 403)
 				return
