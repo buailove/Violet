@@ -184,7 +184,7 @@ public class Main extends Activity{
  void closePanel(){if(web!=null)web.setKeepScreenOn(false);gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    6.6",23,-1,0);
+ TextView brand=text("Violet    6.7",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -317,8 +317,38 @@ public class Main extends Activity{
  if(!remote&&!pin.seen.isEmpty()&&known.isEmpty()){pair(s,pin.seen);return;}
  status.setText(!pin.seen.isEmpty()&&!known.equals(pin.seen)?"已阻止连接：证书指纹发生变化。请在红米上独立核对，暂勿输入密码。":r);});
  });}
+ void bind67(String s,String h){
+  pref.edit().putString("pin",h).putString("host",s).apply();
+  if(self66(s)){home("已绑定本机，正在重新验证…",false);connect();}
+  else home("已绑定，请连接红米热点。",true);
+ }
  void pair(String s,String seen){
  screen.removeAllViews();text("首次绑定",27,ink,6);text(s+"  ·  8444",15,purple,20);
+ if(self66(s)){
+  text("只在这台红米上使用。授权 Root 后只读核对本机公钥证书、已保存指纹和当前连接，不读取私钥。",15,ink,12);
+  TextView note=text("",14,slate,8);
+  final int epoch=gen;
+  final LinearLayout owner=screen;
+  button("本机自动核对（Root）",v->{
+   v.setEnabled(false);note.setText("请确认 Root 授权，正在核对…");
+   pool.execute(()->{
+    String result;
+    try{result=LocalPin67.verify(seen);}catch(Exception e){result="无法核对证书，请检查 Root 授权、证书有效期和本机时间。";}
+    final String message=result;
+    runOnUiThread(()->{
+     if(gen!=epoch||owner!=screen||isFinishing()||isDestroyed()||!v.isAttachedToWindow())return;
+     v.setEnabled(true);
+     if(!message.isEmpty()){note.setText(message);return;}
+     note.setText("本机证书与当前连接一致。");
+     new AlertDialog.Builder(this).setTitle("绑定本机 Violet？").setMessage("三项核对通过。绑定后重新验证连接，仍需使用管理员密码登录。")
+      .setNegativeButton("取消",null).setPositiveButton("绑定并连接",(d,n)->{
+       if(gen==epoch&&owner==screen&&v.isAttachedToWindow())bind67(s,seen);
+      }).show();
+    });
+   });
+  });
+  text("也可手动核对",16,ink,10);
+ }
  text("在已授权的 Bugjaeger 终端运行以下只读命令，获取红米保存的证书指纹。",15,ink,12);
  String cmd="su -c 'cat /data/adb/violet_web/cert-"+s+".txt'";
  TextView cp=text(cmd,14,slate,12);cp.setTextIsSelectable(true);
@@ -327,7 +357,7 @@ public class Main extends Activity{
  entry=input("粘贴 SHA-256 指纹");entry.setSingleLine(false);entry.setTypeface(android.graphics.Typeface.MONOSPACE);entry.setMinLines(2);entry.setMaxLines(4);
  TextView result=text("",14,0xffa52f39,10);
  button("核对并绑定",v->{String h=entry.getText().toString().toLowerCase(Locale.ROOT).replaceAll("[\\s:]","");if(!h.matches("[0-9a-f]{64}")){result.setText("请只粘贴完整指纹，不含命令和提示符。");return;}if(!seen.equals(h)){result.setText("指纹与热点证书不一致，已拒绝绑定。");return;}
- pref.edit().putString("pin",h).putString("host",s).apply();home("已绑定，请连接红米热点。",true);});
+ bind67(s,h);});
  text("返回连接页",16,purple,20).setOnClickListener(v->home("",false));}
  String read(InputStream in,int limit)throws IOException{if(in==null)return "";try(InputStream f=in){return new String(bytes(f,limit),StandardCharsets.UTF_8);}}
  byte[] bytes(InputStream in,int limit)throws IOException{ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[16384];int n;while((n=in.read(b))!=-1){if(o.size()+n>limit)throw new IOException();o.write(b,0,n);}return o.toByteArray();}
