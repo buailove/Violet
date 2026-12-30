@@ -268,4 +268,7 @@ for path in mark.findall('path'):
 start=s.index('<svg',s.index('<span class="logo">'))
 s=s[:start]+glyph+'</svg>'+s[s.index('</svg>',start)+6:]
 s=s.replace('</style>','header .brand .logo{background:linear-gradient(163deg,#ffffff52,#ffffff12 43%,transparent 44%),radial-gradient(circle at 83% 100%,#55f8ff70,transparent 46%),linear-gradient(135deg,#9164ff -25%,#414de8 50%,#007eca 125%);box-shadow:inset 0 1px 1px #ffffff66}header .brand .logo svg{width:100%;height:100%}</style>',1)
+s=s.replace('</style>',Path('scene66.css').read_text()+'</style>',1)
+s=s.replace('function logout(){','function logout(){window.reset66?.();',1)
+s=s.replace('</script>',Path('scene66.js').read_text()+'</script>',1)
 Path("assets/panel.html").write_text(s)

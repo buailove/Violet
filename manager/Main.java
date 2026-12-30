@@ -89,7 +89,8 @@ public class Main extends Activity{
  }
  String gateway(Network n){if(n==null)return "";LinkProperties p=cm.getLinkProperties(n);if(p==null)return "";
  for(RouteInfo r:p.getRoutes())if(r.isDefaultRoute()&&r.getGateway() instanceof Inet4Address)return r.getGateway().getHostAddress();return "";}
- boolean local(String s){
+ boolean self66(String s){return "127.0.0.1".equals(s);}
+ boolean local(String s){if(self66(s))return true;
  try{return s.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")&&InetAddress.getByName(s).isSiteLocalAddress()&&s.equals(InetAddress.getByName(s).getHostAddress());}catch(Exception e){return false;}}
  public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);if(web==null&&entry==null&&go!=null&&go.isEnabled()&&dark!=((c.uiMode&48)==32))home(status.getText().toString(),false);}
  final Handler netHandler62=new Handler(Looper.getMainLooper());
@@ -180,10 +181,10 @@ public class Main extends Activity{
   }catch(Exception ex){prompt=null;if(!saving)signalLogin("manual43");tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
  }
  Drive drive;
- void closePanel(){gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
+ void closePanel(){if(web!=null)web.setKeepScreenOn(false);gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    6.5",23,-1,0);
+ TextView brand=text("Violet    6.6",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -210,6 +211,7 @@ public class Main extends Activity{
  text("热点地址  ·  HTTPS 8444",14,slate,8);
  ip=input("输入热点 IPv4 地址");String gw=gateway(wifi());
  ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);ip.setText(bound?saved:local(gw)?gw:"");
+ if(!bound)button("在红米本机连接",v->{ip.setText("127.0.0.1");connect();});
  go=button(bound?"验证并连接":"连接并配对",v->connect());
  if(bound){
   disclosure("手动连接热点",manual);
@@ -243,7 +245,7 @@ public class Main extends Activity{
  void smartConnect(boolean manual){
   if(!go.isEnabled())return;
   Network n=wifi();String saved=pref.getString("host",""),pin=pref.getString("pin","");
-  if(n!=null&&local(saved)&&saved.equals(gateway(n))&&pin.matches("[0-9a-f]{64}")){
+  if((self66(saved)||n!=null&&local(saved)&&saved.equals(gateway(n)))&&pin.matches("[0-9a-f]{64}")){
    host=saved;network=n;expected=pin;ip.setText(saved);checkServer(saved,n,pin,false,true);return;
   }
   if(remoteReady()){connectRemote();return;}
@@ -277,7 +279,7 @@ public class Main extends Activity{
  }
  void connect(){
  String s=ip.getText().toString().trim();Network n=wifi();
- if(n==null&&!(vpnOn()&&s.equals(pref.getString("host",""))&&pref.contains("pin"))){status.setText("请连接红米热点。使用移动数据时请点下方「远程连接」。");return;}
+ if(!self66(s)&&n==null&&!(vpnOn()&&s.equals(pref.getString("host",""))&&pref.contains("pin"))){status.setText("请连接红米热点。使用移动数据时请点下方「远程连接」。");return;}
  if(!local(s)){status.setText("请填写局域网 IPv4 地址，不要带端口。");return;}
  String bound=pref.getString("host","");if(!bound.isEmpty()&&!s.equals(bound)){status.setText("地址与绑定记录不同，请先核对 Wi-Fi 和热点地址。若网关确已改变，解除绑定后重新验证。");return;}
  host=s;network=n;expected=pref.getString("pin","");checkServer(s,n,expected,false);
@@ -289,9 +291,9 @@ public class Main extends Activity{
  pool.execute(()->{
  Pin pin=new Pin(s,known);String result=remote?"私网连接失败，请确认两端 Tailscale 在线、允许入站且红米地址未变。":"无法连接。检查红米热点地址、8444 服务和手机本地网络权限。";
  boolean transportFailure=false;
- boolean preferDefault=remote||(!known.isEmpty()&&vpnOn());
+ boolean preferDefault=self66(s)||remote||(!known.isEmpty()&&vpnOn());
  boolean selected=preferDefault;
- int attempts=!remote&&preferDefault&&n!=null?2:1;
+ int attempts=!self66(s)&&!remote&&preferDefault&&n!=null?2:1;
  for(int i=0;i<attempts;i++){
   selected=preferDefault&&i==0;
   transportFailure=false;
@@ -353,6 +355,7 @@ public class Main extends Activity{
  if(!id.matches("[0-9]{1,12}"))return;
  if(path.equals("/smart")){home("正在重新选择连接…",false);smartConnect(true);return;}
  if(path.equals("/back43")){home("",false);return;}
+ if(path.equals("/display66")){if(web!=null)web.setKeepScreenOn(o.optBoolean("awake",false));return;}
  if(path.equals("/exit")){Monitor.stop(Main.this);Tile.clear(Main.this);home("已退出本次管理",false);return;}
  if(path.equals("/timeout")){
  int minutes=o.optInt("minutes",0);
@@ -417,7 +420,7 @@ public class Main extends Activity{
  if(h.isEmpty()||g!=gen)return;
  Network n=previous;
  boolean remote=tail(s);
- boolean useDefault=remote||(systemRoute&&vpnOn());
+ boolean useDefault=self66(s)||remote||(systemRoute&&vpnOn());
  if(remote){
   if(!tail(vpnIP())){
    runOnUiThread(()->reply(g,id,503,"{\"err\":\"未检测到 Tailscale 私网，请开启 VPN 并允许 Violet 使用\"}"));return;
