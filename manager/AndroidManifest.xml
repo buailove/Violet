@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.violet.manager2" android:versionCode="53" android:versionName="6.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.violet.manager2" android:versionCode="54" android:versionName="7.0">
 <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 <uses-permission android:name="android.permission.INTERNET"/>
@@ -13,6 +13,10 @@
 <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>
+<activity android:name=".Desk70" android:exported="false" android:launchMode="singleTask" android:taskAffinity="cn.violet.manager2.desk" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:theme="@android:style/Theme.Material.NoActionBar"/>
+<activity-alias android:name=".RouterHome" android:targetActivity=".Desk70" android:enabled="false" android:exported="true" android:label="Violet 路由器桌面">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+</activity-alias>
 <service android:name=".Monitor" android:foregroundServiceType="connectedDevice" android:exported="false"/>
 <receiver android:name=".Tile" android:exported="false" android:label="Violet 热点">
 <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>

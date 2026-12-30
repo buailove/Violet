@@ -37,3 +37,4 @@
 #stats66>div{padding:7px 10px}#stats66 b{font-size:15px;margin:0}
 #clock66 button{padding:8px 12px}#qr66{width:min(35vh,200px)}
 }
+#deskStart70{width:100%;background:var(--soft);color:var(--blue);margin:5px 0}#deskStart70[hidden]{display:none!important}

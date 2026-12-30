@@ -113,6 +113,7 @@ public class Main extends Activity{
  }
  void forgetLogin(){forgetLogin(tail(host));}
  void forgetLogin(boolean remote){
+  if(!remote)Desk70.clear(pref);
   Monitor.Watch w=Monitor.current;if(w!=null&&remote==!w.peer.isEmpty())Monitor.stop(this);
   if(remote==tail(host))unlocked=null;
   String prefix=remote?"remote.":"";
@@ -184,7 +185,7 @@ public class Main extends Activity{
  void closePanel(){if(web!=null)web.setKeepScreenOn(false);gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    6.7",23,-1,0);
+ TextView brand=text("Violet    7.0",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -367,6 +368,7 @@ public class Main extends Activity{
  String page;
  try{page=read(getAssets().open("panel.html"),300000);}catch(Exception e){home("页面载入失败",false);return;}
  if(pref.contains(tail(host)?"remote.encrypted":"encrypted"))page=page.replace("<body>","<body class=waiting43>");
+ if(self66(host))page=page.replace("id=\"deskStart70\" hidden","id=\"deskStart70\"");
  if(tail(host))page=page.replace("红米证书已验证","远程连接 · 证书已验证").replace("记住登录","记住远程登录").replace("本地热点","Tailscale 私网").replace("data-via=\"local\"","data-via=\"remote\"");
  int g=++gen;
  web=new WebView(this);web.setBackgroundColor(canvas);attach(web);WebSettings w=web.getSettings();
@@ -386,7 +388,7 @@ public class Main extends Activity{
  if(path.equals("/smart")){home("正在重新选择连接…",false);smartConnect(true);return;}
  if(path.equals("/back43")){home("",false);return;}
  if(path.equals("/display66")){if(web!=null)web.setKeepScreenOn(o.optBoolean("awake",false));return;}
- if(path.equals("/exit")){Monitor.stop(Main.this);Tile.clear(Main.this);home("已退出本次管理",false);return;}
+ if(path.equals("/exit")){if(self66(host))Desk70.clear(pref);Monitor.stop(Main.this);Tile.clear(Main.this);home("已退出本次管理",false);return;}
  if(path.equals("/timeout")){
  int minutes=o.optInt("minutes",0);
  if(minutes==2||minutes==5||minutes==15)pref.edit().putInt("lockMinutes",minutes).apply();
@@ -394,6 +396,7 @@ public class Main extends Activity{
  if(path.equals("/quick")){sendTimeout();if(!pref.contains(tail(host)?"remote.encrypted":"encrypted"))signalLogin("forgot");else verifyLogin(g,null);return;}
  String auth="Bearer 🔒".equals(raw)?unlocked:raw;
  if(auth==null||!auth.matches("Bearer [ -~]{1,256}")){reply(g,id,401,"{}");return;}
+ if(path.equals("/desk70")){Desk70.setup(Main.this,auth);return;}
  if(path.equals("/pick76")){
   if(drive!=null){reply(g,id,409,"{}");return;}
   JSONObject spec=new JSONObject(o.optString("body","{}"));

@@ -11,7 +11,7 @@ const dialog=(id,html)=>{
 const sheet=dialog('scene66',`
 <div class="head66"><strong>智能场景</strong><button id="exit66" aria-label="关闭场景">×</button></div>
 <div id="list66"></div><p id="detail66"></p><div id="options66"></div>
-<small role="status" id="note66"></small>
+<button id="deskStart70" hidden>红米专属桌面 · 设置与试用</button><small role="status" id="note66"></small>
 <button id="apply66" class="primary">应用场景</button>`);
 const scenes=[
  ['居家','家庭网络',3,'启用已保存的家庭 Wi-Fi 回连和智能采样。允许默认卡数据备用，离开家后可能产生费用。'],
@@ -51,6 +51,7 @@ function choose(i){
  if(i===5)extra('调整套餐提醒',()=>{if($('plan4').dataset.view!=='0')open74(6,'plan4');$('plan51').click()});
 }
 $('pick66').onclick=()=>{if(working)return toast('正在更新设置');choose(selected);sheet.showModal()};
+$('deskStart70').onclick=()=>{sheet.close();send29('/desk70')};
 $('exit66').onclick=()=>sheet.close();
 async function op(path,body){
  const v=await native31(path,typeof body==='string'?body:JSON.stringify(body));
