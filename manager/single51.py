@@ -27,6 +27,7 @@ function status51(v){
  return m&&raw.includes('未插卡')?'仅识别到 SIM '+m[1]+' · 卡槽只读，完整订阅不可用':v.Message
 }
 $('plan51').onclick=()=>{
+ if($('plan4').dataset.view==='0')selectTab(0);
  if($('planForm').hidden)$('edit4').click();
  $('plan4').scrollIntoView({block:'center'})
 };

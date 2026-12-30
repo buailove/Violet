@@ -185,11 +185,48 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #quick72 button{flex:1;font-size:13px;padding:7px 4px;background:var(--soft,var(--bg));color:var(--blue);border-radius:13px}
 #hub70 #quick72[hidden]{display:none}
 #hub70 fieldset>details:not([open]){padding:2px 0}
+#home [hidden]{display:none!important}
+#home nav{display:flex;max-width:480px;padding:4px;border-radius:18px;gap:4px}
+#home nav button[data-tab]{flex:1;display:flex;flex-direction:row;gap:8px;min-height:43px;font-size:15px;border-radius:14px;align-items:center;justify-content:center}
+#home nav button.sel{background:var(--soft,var(--line));color:var(--blue)}
+#home #quick{display:grid;grid-template-columns:1.32fr 1fr .85fr 1fr;padding:12px 0;gap:0;margin:10px auto 0;border-radius:17px;background:var(--paper)}
+#home #quick>div{padding:0 2px;min-width:0;text-align:center;background:none;border:0;border-radius:0;box-shadow:none}
+#home #quick>div+div{border-left:1px solid var(--line)}
+#home #quick small{font-size:12px}
+#home #quick b{font-size:clamp(13px,3.65vw,18px);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+#tools74{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+#tools74 button,#more74>button,#daily74{background:var(--paper);border:1px solid var(--edge,var(--line));border-radius:16px}
+#tools74 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:clamp(12px,3.5vw,15px);padding:12px 0;color:inherit}
+#tools74 svg,#more74 svg{color:var(--blue);flex-shrink:0}
+#tools74 button:active,#more74>button:active{background:var(--line)}
+#more74>button{width:100%;display:flex;align-items:center;text-align:left;padding:14px;gap:14px;margin:9px 0;color:inherit;font-size:16px;font-weight:650}
+#more74>button small{display:block;margin-top:4px;font-size:12px;line-height:1.45;font-weight:400;color:var(--dim)}
+#more74>button i{margin-left:auto;margin-right:4px;width:8px;height:8px;flex:none;border-bottom:2px solid var(--dim);border-right:2px solid var(--dim);transform:rotate(45deg)}
+#more74>button[aria-expanded=true]{color:var(--blue);border-color:var(--blue)}
+#more74>button[aria-expanded=true] i{transform:rotate(225deg)}
+#more74 section,#more74 button[data-group74],#more74 #rules72{scroll-margin-top:9px}
+#more74 section{margin:10px 0}
+#home #routebox{padding:15px 17px 11px;margin-top:10px}
+#home #routebox strong{font-size:22px;margin:1px 0}
+#home #routebox .flex{margin-top:6px;padding-top:4px}
+#home #routebox>small:first-of-type{display:none}
+#home #chart{height:84px}
+#home #meterBox{padding:14px 16px;margin:10px 0}
+#home #meterBox details{margin:6px 0 0}
+#meterBox summary{color:var(--dim);font-size:13px;cursor:pointer}
+#daily74{padding:0 15px;margin:10px 0}
+#daily74 .row{border:0;padding:12px 0}
+#home .heading41{margin:10px 0}
+#home .heading41 h1{font-size:20px}
+#home #link28{margin:9px 0}
+#home .grid:empty{display:none}
+@media(min-width:740px){#home #chart{height:150px}#tools74 button{flex-direction:row;gap:12px}}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.3 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 7.3 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.4 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 7.4 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
-<div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav><button class="sel" data-tab="0">总览</button><button data-tab="4">网络</button><button data-tab="1">设备</button><button data-tab="2">服务</button><button data-tab="3">系统</button></nav>
+<div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav aria-label="主导航"><button class="sel" data-tab="0">首页</button><button data-tab="3">更多</button></nav>
+<div id="more74" hidden></div>
 <div data-view="0,4" class="wide"><div id="hub70" hidden>
 <div class="hero70"><small>VIOLET　/　控制中心</small><b id="mode70">网络与电源</b><span id="eta70"></span><div id="air72" hidden></div></div>
 <div id="quick72" hidden><button id="toAP72">热点</button><button id="toRules72">定时与提醒</button><button id="toLTE72">信号</button></div>
@@ -200,7 +237,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div class="hubgrid70"><button data-op70="apn70">红米 APN 设置</button><button data-op70="radio70">红米网络制式</button></div>
 <small>设置入口在红米屏幕打开。流量以系统移动网络记录估算，可能延迟。无权限时不显示用量。</small>
 <div class="hubgrid70"><label>卡 1 额度 · GiB<input id="q170" type="number" min="0" max="99999"></label><label>卡 2 额度 · GiB<input id="q270" type="number" min="0" max="99999"></label></div>
-<small>填 0 不设限，起算日沿用系统页。保存双卡策略需两张有效 SIM。</small>
+<small>填 0 不设限，起算日沿用「更多 → 系统与电源」。保存双卡策略需两张有效 SIM。</small>
 <label class="row">首选上网卡<select id="primary70"><option value="1">SIM 1</option><option value="2">SIM 2</option></select></label>
 <label class="row">允许自动切卡<input id="Auto70" type="checkbox"></label>
 <label class="row">主卡稳定后回切<input id="Return70" type="checkbox"></label>
@@ -210,8 +247,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <div id="power70"></div><label class="row">监测模式<select id="profile70"><option id="adaptive72" value="3" disabled>智能 · 随使用状态调整</option><option value="0">沿用夜间和空闲设置</option><option value="1">常驻 · 正常采样</option><option value="2">外出 · 降低采样频率</option></select></label>
 <label class="row">连续失败后修复网络<input id="Heal70" type="checkbox"></label>
 <label class="row">持续断网时允许整机重启<input id="Restart70" type="checkbox"></label>
-<small>需在系统页开启外网检测。连续 3 轮无响应时请求网络重验，家庭 Wi-Fi 可尝试重新关联。连续 8 轮无响应且满足供电、熄屏、无已知接入设备和通话空闲等条件才会尝试重启，每 24 小时最多一次。重启后可能需要手动解锁。</small>
-<label class="row">记录并提醒新出现的设备<input id="Notify70" type="checkbox"></label><small>红米保留最近 24 条事件，含 MAC 地址。后台通知需在系统页开启后台监测。</small>
+<small>需在「更多 → 系统与电源」开启外网检测。连续 3 轮无响应时请求网络重验，家庭 Wi-Fi 可尝试重新关联。连续 8 轮无响应且满足供电、熄屏、无已知接入设备和通话空闲等条件才会尝试重启，每 24 小时最多一次。重启后可能需要手动解锁。</small>
+<label class="row">记录并提醒新出现的设备<input id="Notify70" type="checkbox"></label><small>红米保留最近 24 条事件，含 MAC 地址。后台通知需在「更多 → 系统与电源」开启后台监测。</small>
 </details>
 <details><summary>USB 有线共享</summary><p id="usb70"></p>
 <div class="hubgrid70"><button data-op70="usbOn70">开启 USB 共享</button><button data-op70="usbOff70">关闭 USB 共享</button></div>
@@ -240,7 +277,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 </section><section class="wide" id="q60" data-view="4">
 <h2>网络质量 <small id="qualityAt60">等待采样</small></h2>
 <div class="metrics60"><div>往返延迟<b id="ping60">—</b></div><div>丢包率<b id="loss60">—</b></div><div>检测状态<b id="online60">关闭</b></div></div>
-<small id="qualityNote60">可在系统页启用外网检测。</small>
+<small id="qualityNote60">可在「更多 → 系统与电源」启用外网检测。</small>
 </section>
 <section class="wide" data-view="3" id="setup60">
 <h2>智能维护 <small id="state60">等待红米 6.0</small></h2>
@@ -343,8 +380,8 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section data-view="0" id="routebox">
 <svg viewBox="0 0 200 200" fill="none" stroke="#9deada" stroke-width="1.3"><circle cx="100" cy="100" r="24"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="8" fill="#94ffdf"/><circle cx="148" cy="100" r="4" fill="#94ffdf"/><circle cx="49" cy="49" r="4" fill="#94ffdf"/></svg>
 <small>当前上游</small><strong id="route31">正在采样</strong><small id="ports31">—</small><div id="signal42" hidden><span id="bars42" aria-hidden="true"><i style="height:5px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:18px"></i></span><span id="signalText"></span></div><div class="flex"><span id="slot">读取 SIM 状态…</span><button id="showNet">网络详情 ›</button></div></section>
-<div class="quick" id="quick"><div><small>今日热点流量</small><b id="daily">—</b></div><div><small>近期设备</small><b id="recent">—</b></div><div><small>电池温度</small><b id="degrees">—</b></div></div>
-<div id="hot" hidden></div>
+<div class="quick" id="quick"><div><small>今日热点</small><b id="daily">—</b></div><div><small>近期设备</small><b id="recent">—</b></div><div><small>电量</small><b id="level74">—</b></div><div><small>温度</small><b id="degrees">—</b></div></div>
+<div id="hot" hidden></div><div id="tools74" data-view="0"></div><div id="daily74" data-view="0"></div>
 <section id="plan4" data-view="0,4">
 <div class="flex"><div><small id="cycle4">本期移动流量</small><br><b id="balance4">等待读取</b></div><button id="edit4">设置套餐</button></div>
 <div class="quotaLine" id="track4" hidden><div id="planBar"></div></div>
@@ -352,7 +389,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <form id="planForm" hidden>
 <label>每月通用流量（GB）<input id="limit4" type="number" min="0.01" max="100000" step="0.01" required inputmode="decimal" placeholder="填写实际套餐额度"></label>
 <label>提醒阈值（%）<input id="threshold4" type="number" min="1" max="100" value="80" required inputmode="numeric"></label>
-<small>起算日在系统页设置，按北京时间统计，1 GB = 10 亿字节。含红米自身流量及所有移动数据卡，可能漏计。仅本机面板提醒，不自动断网。以运营商账单为准。</small>
+<small>起算日在「更多 → 系统与电源」设置，按北京时间统计，1 GB = 10 亿字节。含红米自身流量及所有移动数据卡，可能漏计。仅本机面板提醒，不自动断网。以运营商账单为准。</small>
 <div class="row"><button class="primary">保存套餐</button><button type="button" id="clear4">清除套餐</button></div></form>
 </section><div class="grid"><section data-view="0" id="meterBox"><h2>实时网速 <small>最近 60 秒</small></h2>
 <div class="nums"><div><small style="color:var(--blue)">↓ 下载</small><br><b id="down">—</b> <small>Mbps</small></div><div><small class="good">↑ 上传</small><br><b id="up">—</b> <small>Mbps</small></div></div>
@@ -370,7 +407,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <section class="wide" data-view="2" id="clashBox"><h2>Clash 分流 <span class="pill" id="clash"></span></h2>
 <div class="field"><input id="secret" type="password" placeholder="API 密钥（未设置则留空）" aria-label="Clash 密钥" autocomplete="off"><button id="getClash">读取配置</button></div>
 <div id="clashPanel" hidden><div class="row"><select id="mode" aria-label="运行模式"><option value="rule">规则</option><option value="global">全局</option><option value="direct">直连</option></select><button id="setMode">应用模式</button></div>
-<div class="field"><label>策略组<select id="group"></select></label><label>节点<select id="node"></select></label><button id="applyNode" class="primary">切换节点</button></div><div class="flex"><button id="test60">测速</button><button id="guard60">开启故障切换</button></div><small>通过 Clash 请求 www.gstatic.com，离开服务页即停止自动切换。</small><small id="delay60" role="status"></small></div><p id="clashMsg" role="status"></p></section>
+<div class="field"><label>策略组<select id="group"></select></label><label>节点<select id="node"></select></label><button id="applyNode" class="primary">切换节点</button></div><div class="flex"><button id="test60">测速</button><button id="guard60">开启故障切换</button></div><small>通过 Clash 请求 www.gstatic.com，离开代理与服务即停止自动切换。</small><small id="delay60" role="status"></small></div><p id="clashMsg" role="status"></p></section>
 <section class="wide" data-view="2" id="subscriptions">
 <h2>Clash 订阅 <button id="readSub">读取订阅</button></h2>
 <small>使用上方 API 密钥。只管理已有的 HTTP 代理集合。</small>
@@ -431,7 +468,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 7.3 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 7.4 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -596,7 +633,7 @@ function render48(v){
 }
 async function api48(action,fields={}){
  if(!key||busy48)return;
- if(Number(planData?.version||0)<4.8&&action!=='state')return txt('msg48','请先在系统页更新红米服务端至 4.8，等待采样后重试。');
+ if(Number(planData?.version||0)<4.8&&action!=='state')return txt('msg48','请先在「更多 → 版本更新」更新红米服务端至 4.8，等待采样后重试。');
  const id=stamp48;lock48(true);if(action!=='state'){hide48();txt('msg48','正在连接红米…')}
  try{
   const v=await native31('hotspot',JSON.stringify({action:action==='qr'?'share':action,...fields}));
@@ -644,21 +681,35 @@ $('edit48').onsubmit=e=>{
 $('keep48').onclick=()=>{if(confirm('已用新名称和密码测试成功，确认保留并删除旧设置备份？'))api48('keep')};
 $('restore48').onclick=()=>{if(confirm('恢复旧设置并重新启动热点？'))api48('restore')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hide48();$('pass48').type='password';txt('see48','显示')}});
-$('jump48').onclick=()=>{selectTab(1);window.scrollTo(0,0);api48('read')};
+$('jump48').onclick=()=>{open74(1,'ap48');api48('read')};
 let guard60=null,checking60=false;
-function selectTab(i){if(i!==2&&guard60){stop60();txt('delay60','已离开服务页，自动切换已停止。')}if(i!==tab){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');hide48();cancel48()}if(i!==2)clearAG();
-tab=i;txt('title',['网络概览','热点设备','网络服务','系统设置','网络详情'][i]);$('quick').hidden=i!==0;
-for(const el of document.querySelectorAll('[data-view]'))el.hidden=!el.dataset.view.split(',').includes(String(i));
-for(const el of document.querySelectorAll('[data-tab]'))el.classList.toggle('sel',+el.dataset.tab===i);
-if(i===0)requestAnimationFrame(graph)}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{selectTab(+b.dataset.tab);window.scrollTo(0,0)});
-selectTab(0);
+function selectTab(i){if(i!==2&&guard60){stop60();txt('delay60','已离开代理与服务，自动切换已停止。')}if(i!==tab){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');hide48();cancel48()}if(i!==2)clearAG();
+tab=i;txt('title',i===0?'首页':'更多');$('quick').hidden=i!==0;
+ $('more74').hidden=i===0;
+ for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==String(i);
+ for(const btn of document.querySelectorAll('[data-tab]')){
+ const on=(btn.dataset.tab==='0')===(i===0);btn.classList.toggle('sel',on);
+ if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')
+ }
+ for(const btn of document.querySelectorAll('[data-group74]'))btn.setAttribute('aria-expanded',String(+btn.dataset.group74===i));
+ if(i===0)requestAnimationFrame(graph)
+}
+function open74(i,target){
+ selectTab(i);
+ requestAnimationFrame(()=>{
+ if(tab!==i)return;
+ if(target)$(target).scrollIntoView({block:'start'});
+ else if(i!==0&&i!==5)$('group74_'+i).scrollIntoView({block:'start'});
+ else {window.scrollTo(0,0);document.body.scrollTop=0}
+ })
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>open74(b.dataset.tab==='0'?0:5));
 function ring(id,n,color){let b=$(id);b.style.setProperty('--tone','var(--'+color+')');b.style.setProperty('--angle',Math.max(0,Math.min(n,100))*3.6+'deg');b.textContent=n<0?'—':Math.round(n)+'%'}
 function overview(s){
 const opt=s.opts||{Devices:{},Alert:40};const all=[...s.clients];let bytes=(s.today?.Down||0)+(s.today?.Up||0);
 txt('daily',s.today?volume(bytes):'—');txt('sum61',s.today?bytes61(bytes):'—');
 txt('recent',s.clients.length+' 台');txt('degrees',s.temp?(s.temp/10).toFixed(1)+'°C':'—');
-ring('cpuRing',s.cpu,'blue');ring('memRing',s.total?s.used*100/s.total:-1,'mint');ring('batRing',s.level===''?-1:+s.level,'blue');
+ring('cpuRing',s.cpu,'blue');ring('memRing',s.total?s.used*100/s.total:-1,'mint');ring('batRing',s.level===''?-1:+s.level,'blue');txt('level74',$('batRing').textContent);
 $('hot').hidden=!(s.temp&&s.temp/10>=opt.Alert);txt('hot','电池温度已达到 '+(s.temp/10).toFixed(1)+'°C，请检查散热。');
 txt('fw',s.fw||'');txt('repairStatus',s.repairStatus||'');
 if(!changed){$('repair').checked=!!opt.Repair;$('clock').value=opt.Clock||'';$('alertLimit').value=opt.Alert}
@@ -725,7 +776,7 @@ if(pts.length){points=pts;txt('down',pts.at(-1).d.toFixed(2));txt('up',pts.at(-1
 const themes=['auto','light','dark','oled'];
 function setTheme31(m){if(!themes.includes(m))m='auto';document.documentElement.dataset.mode=m;localStorage.theme31=m;txt('theme',['跟随系统','浅色','深色','纯黑'][themes.indexOf(m)]);if(last&&tab===0)graph()}
 setTheme31(localStorage.theme31);$('theme').onclick=()=>setTheme31(themes[(themes.indexOf(localStorage.theme31)+1)%4]);
-$('old31').href='https://'+location.hostname+':8443/';$('showNet').onclick=()=>selectTab(4);
+$('old31').href='https://'+location.hostname+':8443/';$('showNet').onclick=()=>open74(4);
 let fetched31=0,day31='',session31=0;
 let subItems=[],subRev='',subBusy=false;
 let hide44;
@@ -744,12 +795,12 @@ function pickSub(){conceal44();
  txt('intervalHint',v.IntervalLocked?'更新间隔由原配置管理。可以查看和更换地址，保存时保留间隔。':'间隔范围 5 分钟至 7 天。');
  $('subEdit').hidden=$('saveSub').hidden=false;lockEdit44();
  const date=Date.parse(v.Updated);
- txt('subDetails',[v.Host,v.Count+' 个节点',date>0?'上次更新 '+new Date(date).toLocaleString('zh-CN'):'',v.Editable?'':'仅可刷新。'+(v.Reason||'请先在系统页升级红米服务端至 4.4。')].filter(Boolean).join(' · '));
+ txt('subDetails',[v.Host,v.Count+' 个节点',date>0?'上次更新 '+new Date(date).toLocaleString('zh-CN'):'',v.Editable?'':'仅可刷新。'+(v.Reason||'请先在「更多 → 版本更新」升级红米服务端至 4.4。')].filter(Boolean).join(' · '));
  txt('subMsg','')
 }
 async function runSub(action){
  if(!key||subBusy)return;
- if(planData&&Number(planData.version||0)<4.3)return txt('subMsg','请先在系统页将红米服务端升级到 4.3。');
+ if(planData&&Number(planData.version||0)<4.3)return txt('subMsg','请先在「更多 → 版本更新」将红米服务端升级到 4.3。');
  const stamp=generation,secret=$('secret').value.trim(),item=subItems[$('subName').selectedIndex],name=item?.Name;
  if(action!=='list'&&!item)return;
  const body={action,secret,name};
@@ -848,7 +899,7 @@ function agRender(type,d){
 }
 async function agRun(action,extra={}){
  if(!key||$('agSet').disabled)return;
- if(Number(planData?.version||0)<4.6)return txt('agMsg','请先在系统页升级红米服务端到 4.6，再重新连接。');
+ if(Number(planData?.version||0)<4.6)return txt('agMsg','请先在「更多 → 版本更新」升级红米服务端到 4.6，再重新连接。');
  const epoch=++agEpoch;
  const load=async(act,params={})=>{const v=await native31('adguard',JSON.stringify({...params,action:act,user:$('user').value.trim(),pass:$('pass').value}));if(epoch!==agEpoch)throw Error('已取消');if(v.error)throw Error(v.error);return v};
  const read=['stats','dns','filters','logs'].includes(action);
@@ -1038,7 +1089,7 @@ function view49(x){
 }
 async function smart49(action){
  if(!key||busy49)return;
- if(!(Number(planData?.version)>=4.9))return txt('msg49','请先在系统页升级红米服务端至 4.9，等待网络数据刷新。');
+ if(!(Number(planData?.version)>=4.9))return txt('msg49','请先在「更多 → 版本更新」升级红米服务端至 4.9，等待网络数据刷新。');
  const profile=profiles49[$('net49').selectedIndex];
  if(action==='enable'&&(!profile||!confirm('优先连接「'+profile.name+'」并开启红米默认卡移动数据？离开 Wi-Fi 后可能产生流量费用。')))return;
  if(action==='disable'&&!confirm('关闭 Violet 自动重连并移除家庭选择？红米系统网络开关和已存密码保持不变。'))return;
@@ -1112,7 +1163,7 @@ function rank61(s){
    const btn=document.createElement('button');btn.textContent='备注';btn.onclick=()=>edit61(client||{mac,ip:'离线'},last?.opts?.Devices?.[mac]||{});row.append(btn)
   }
  }
- txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在系统页检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新，独立计数仅覆盖经过规则的 IPv4 流量。');
+ txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在「更多 → 系统与电源」检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新，独立计数仅覆盖经过规则的 IPv4 流量。');
 }
 let epoch62=0;
 function reset62(){
@@ -1137,7 +1188,7 @@ $('probe62').onclick=async()=>{
    const tip=document.createElement('small');
    const raw=Object.entries(d).filter(([k])=>/^(battery|bms)\/(current|power)_/.test(k));
    const weak=raw.length&&raw.every(([,v])=>/零值|未采用|无此接口/.test(v));
-   tip.textContent=(weak&&String(d['电荷计']).includes('可读取')?'本次无有效电流或功率读数。请查看 5/15 分钟平均值，电荷不变时无法估算。':'')+'功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。连接跟踪仅覆盖可读取的活跃 IPv4 连接。独立计数的规则状态和实际增量请在设备页分别查看，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
+   tip.textContent=(weak&&String(d['电荷计']).includes('可读取')?'本次无有效电流或功率读数。请查看 5/15 分钟平均值，电荷不变时无法估算。':'')+'功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。连接跟踪仅覆盖可读取的活跃 IPv4 连接。独立计数的规则状态和实际增量请在热点与设备分别查看，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
    box.append(tip)
   }
   box.hidden=false;
@@ -1423,7 +1474,7 @@ function render60(s){
  txt('battery60',({Charging:'充电中',Discharging:'放电中',Full:'已充满','Not charging':'未充电'})[e.Status]||'未知');
  txt('qualityAt60',q.At||'未采样');txt('ping60',q.At&&q.Ping>=0?q.Ping+' ms':'—');txt('loss60',q.At&&q.Loss>=0?q.Loss+'%':'—');
  txt('online60',!c.Probe?'关闭':e.Hot?'已暂停':!q.At?'等待中':q.Online?'通过':'待确认');
- txt('qualityNote60',!c.Probe?'可在系统页启用外网检测。':e.Hot?'高温暂停，保留上次采样。':q.Note||'等待红米下一轮采样');
+ txt('qualityNote60',!c.Probe?'可在「更多 → 系统与电源」启用外网检测。':e.Hot?'高温暂停，保留上次采样。':q.Note||'等待红米下一轮采样');
  const d=t.Devices, totals=d.Interface?.Ready?d.Interface:d;
  $('totals60').replaceChildren();
  const breakdown=[['WiFi','Wi-Fi 中继'],['EstimatedWiFi','Wi-Fi 中继 · 推断'],['Cell','移动网络'],['EstimatedCell','移动网络 · 推断'],['Unknown','未分类']];
@@ -1447,13 +1498,66 @@ $('form60').onsubmit=async ev=>{
  try{txt('saved60',await save60(get60())?'已保存，下一轮采样生效。':'已取消')}catch(e){txt('saved60',e.message)}
 };
 const speed60=$('meterBox'),device60=$('cpuRing').closest('section'),grid60=speed60.parentElement;
+const icons74=[
+'M4 9Q12 1 20 9M7 13Q12 8 17 13M10 17Q12 15 14 17M12 20h.01',
+'M3 5h13v10H3zM6 19h6M9 15v4M16 10h5v10h-5z',
+'M4 8h15l-4-4M20 16H5l4 4',
+'M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 6H9M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 18h12',
+'M4 19v-2M9 19v-6M14 19V9M19 19V5',
+'M13 2L5 14h6l-1 8 9-12h-7z',
+'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'];
+function icon74(n){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons74[n]+'"/></svg>'}
+const groups74=[
+ [6,3,'控制中心','SIM 卡、套餐、断网恢复与 USB'],
+ [1,1,'热点与设备','名称与密码、定时、设备管理'],
+ [4,4,'网络与信号','智能切换、网络质量与流量记录'],
+ [2,2,'代理与服务','Clash 节点、订阅与广告过滤'],
+ [3,5,'系统与电源','充电保护、监测、远程与备份'],
+ [7,6,'版本更新',$('client29')?'服务端和客户端升级':'服务端升级']];
+const panels74={};
+for(const [i,n,name,desc] of groups74){
+ const row=document.createElement('button'),panel=document.createElement('div');
+ row.dataset.group74=i;row.id='group74_'+i;panel.id='panel74_'+i;panel.dataset.view=i;
+ row.setAttribute('aria-controls',panel.id);
+ row.innerHTML=icon74(n)+'<span>'+name+'<small>'+desc+'</small></span><i aria-hidden="true"></i>';
+ row.onclick=()=>open74(tab===i?5:i);
+ $('more74').append(row,panel);panels74[i]=panel
+}
+const mainAP74=$('auto').closest('section');
+$('daily74').append($('auto').closest('.row'));
+for(const el of Array.from(document.querySelectorAll('#home [data-view]'))){
+ if(el.parentElement===$('more74')||[speed60,$('routebox'),$('tools74'),$('daily74')].includes(el))continue;
+ const i=el.contains($('current41'))||($('client29')&&el.contains($('client29')))?7:
+ el.contains($('hub70'))||el===$('plan4')?6:el===device60?3:Number(el.dataset.view.split(',').pop());
+ const dest=el===$('ap48')||el===mainAP74?1:i;
+ if(!panels74[dest])continue;
+ el.removeAttribute('data-view');el.hidden=false;panels74[dest].append(el)
+}
+panels74[1].prepend($('ap48'),mainAP74);
+panels74[4].prepend($('smart49'));
+panels74[3].prepend(device60);
+panels74[7].prepend($('current41').closest('section'));
+for(const [n,name,i,id] of [[0,'热点设置',1,'ap48'],[1,'接入设备',1,'clients74'],[2,'智能切换',4,'smart49'],[3,'代理节点',2,'clashBox']]){
+ const btn=document.createElement('button');btn.innerHTML=icon74(n)+name;btn.onclick=()=>open74(i,id);
+ $('tools74').append(btn)
+}
+mainAP74.id='clients74';
+$('daily74').before(speed60);
+const stats74=document.createElement('details');
+stats74.innerHTML='<summary>网速统计</summary>';
+while($('chart').nextElementSibling)stats74.append($('chart').nextElementSibling);
+stats74.append(document.querySelector("#home footer"));speed60.append(stats74);
 function order60(v){
- const route=$('routebox');grid60.prepend(speed60,device60);$('hot').after($('plan4'));
+ const route=$('routebox');
+ $('daily74').before(speed60);
+ for(const [el,name,group] of [[device60,'device',3],[$('plan4'),'plan',6]]){
+ if(v===name){el.dataset.view='0';el.hidden=tab!==0;route.before(el)}
+ else{el.removeAttribute('data-view');el.hidden=false;if(group===3)panels74[group].prepend(el);else panels74[group].append(el)}
+ }
  if(v==='speed')route.before(speed60);
- if(v==='device')route.before(device60);
- if(v==='plan')route.before($('plan4'));
  $('order60').value=v;localStorage.order60=v;
 }
+selectTab(0);
 $('order60').onchange=()=>order60($('order60').value);
 $('backup60').onclick=()=>{
  if(!planData?.extra60)return txt('log60','等待红米 6.0 采样');
@@ -1488,7 +1592,7 @@ $('guard60').onclick=()=>{
  if(guard60){stop60();txt('delay60','已停止自动测速');return}
  const group=$('group').value,backup=$('node').value;
  if(!backup||!groups[group]?.Now||groups[group].Now===backup)return txt('delay60','先在节点列表选一个与当前不同的备用节点，无需点切换。');
- if(!confirm('在此服务页面每分钟测速一次。当前节点连续两次无响应且备用可用时，将 '+group+' 切到 '+backup+'。测速会产生流量，切换可能中断连接。'))return;
+ if(!confirm('展开「代理与服务」时每分钟测速一次。当前节点连续两次无响应且备用可用时，将 '+group+' 切到 '+backup+'。测速会产生流量，切换可能中断连接。'))return;
  guard60={group,backup,original:groups[group].Now,fails:0};txt('guard60','停止故障切换');watch60()
 };
 async function watch60(){
