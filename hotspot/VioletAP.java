@@ -258,7 +258,10 @@ public final class VioletAP {
   }
   if(action.equals("homeJoin"))return homeJoin(q);
   if(action.equals("restore")){
-   Object old=unpack(q.getString("backup"));write(old);restart();return info(current());
+   Object old=unpack(q.getString("backup"));write(old);restart();
+   Object restored=current();
+   if(!same(old,restored))throw new IllegalStateException();
+   return info(restored);
   }
   Object a=current();
   JSONObject result=info(a);

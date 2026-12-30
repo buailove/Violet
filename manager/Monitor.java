@@ -14,6 +14,8 @@ public class Monitor extends Service {
   final String ip,pin,auth,peer;
   final boolean system;
   String lastDevice;
+  int failures;
+  boolean hot;
   Watch(Main m,String a){
    ip=m.host; pin=m.expected; auth=a;
    peer=m.tail(ip)?m.pref.getString("remotePeer",""):"";
@@ -27,8 +29,6 @@ public class Monitor extends Service {
  final ScheduledExecutorService work=Executors.newSingleThreadScheduledExecutor();
  NotificationManager nm;
  SharedPreferences prefs;
- int failures;
- boolean hot;
  public IBinder onBind(Intent i){return null;}
  Notification.Builder note(String channel,String title,String message){
   return new Notification.Builder(this,channel).setSmallIcon(R.drawable.notify)
@@ -101,11 +101,11 @@ public class Monitor extends Service {
    JSONObject a=fetch(w,"api");
    if(current!=w||!a.has("ts"))throw new IOException();
    Tile.sample(this,a);
-   if(failures>=2)alert(30,"红米连接已恢复","已重新收到热点数据");
-   failures=0;
+   if(w.failures>=2)alert(30,"红米连接已恢复","已重新收到热点数据");
+   w.failures=0;
    int t=a.optInt("temp"),limit=a.optJSONObject("opts")==null?40:a.optJSONObject("opts").optInt("Alert",40);
-   if(t>0&&t>=limit*10&&!hot){hot=true;alert(31,"红米电池温度提醒",t/10.0+"°C · 已达到设置的 "+limit+"°C");}
-   if(t>0&&t<=(limit-2)*10)hot=false;
+   if(t>0&&t>=limit*10&&!w.hot){w.hot=true;alert(31,"红米电池温度提醒",t/10.0+"°C · 已达到设置的 "+limit+"°C");}
+   if(t>0&&t<=(limit-2)*10)w.hot=false;
    double gb=prefs.getFloat("planGB",0);gb=Math.round(gb*100)/100.0;
 
    JSONObject s;
@@ -115,7 +115,7 @@ public class Monitor extends Service {
    JSONObject extra=s.optJSONObject("extra60");
    String event=extra==null?"":extra.optString("Event70","");
    if(w.lastDevice!=null&&event.contains("新出现设备")&&!event.equals(w.lastDevice))alert(34,"热点发现未标记为可信的设备","可能是重新连接或随机地址变化。打开控制中心核对运行记录。");
-   w.lastDevice=event;
+   if(extra!=null&&extra.has("Event70"))w.lastDevice=event;
    if(gb<=0)return;
    JSONObject traffic=extra==null?null:extra.optJSONObject("Traffic");
    JSONObject m=traffic==null?s.getJSONObject("month"):traffic.getJSONObject("Total");
@@ -131,7 +131,7 @@ public class Monitor extends Service {
   }catch(SecurityException|SSLHandshakeException e){
    if(current==w){stop(this);alert(33,"监测已停止","请重新核对证书和登录授权");}
   }catch(Exception e){
-   if(current==w&&++failures==2)alert(30,"暂时无法连接红米",w.peer.isEmpty()?"请检查热点连接":"请检查两端 Tailscale 和网络");
+   if(current==w&&++w.failures==2)alert(30,"暂时无法连接红米",w.peer.isEmpty()?"请检查热点连接":"请检查两端 Tailscale 和网络");
   }
  }
 }

@@ -270,6 +270,10 @@ func (t *apTrial) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		send(map[string]any{"ssid": a.SSID, "security": a.Security, "hidden": a.Hidden, "password": a.Password})
 	case "save":
+		if summary72().Wake != 0 {
+			fail("定时暂停期间不能修改热点，请等待恢复")
+			return
+		}
 		if !q.valid() {
 			fail("请检查热点名称、密码、频段和加密方式")
 			return
@@ -296,6 +300,9 @@ func (t *apTrial) handle(w http.ResponseWriter, r *http.Request) {
 		t.guest = q.Guest
 		t.phase = "applying"
 		t.note = "即将重新启动热点，请连接新网络后确认保留"
+		if t.guest > 0 {
+			t.note = "正在切换到限时访客热点，结束后会尝试恢复原热点"
+		}
 		send(t.state())
 		go t.apply(a.Backup, a.Target)
 	default:

@@ -73,7 +73,7 @@ func persist70(v record70) bool {
 }
 func event70(msg string) {
 	v := hub70.record70
-	v.Events = append([]string{time.Now().In(time.FixedZone("CN", 28800)).Format("01-02 15:04") + " · " + msg}, v.Events...)
+	v.Events = append([]string{time.Now().In(time.FixedZone("CN", 28800)).Format("01-02 15:04:05") + " · " + msg}, v.Events...)
 	if len(v.Events) > 24 {
 		v.Events = v.Events[:24]
 	}
@@ -327,15 +327,19 @@ func channel70(b, c, limit int) bool {
 	}
 	return b == 2 && (c >= 36 && c <= 48 && c%4 == 0 || c >= 149 && c <= 165 && (c-149)%4 == 0)
 }
-func latest70() string {
+func latest70() (string, bool) {
 	if !hub70.TryLock() {
-		return ""
+		return "", false
 	}
 	defer hub70.Unlock()
-	if hub70.Plan.Notify && len(hub70.Events) > 0 {
-		return hub70.Events[0]
+	if hub70.Plan.Notify {
+		for _, event := range hub70.Events {
+			if strings.Contains(event, " · 新出现设备 · ") {
+				return event, true
+			}
+		}
 	}
-	return ""
+	return "", true
 }
 func cellular70(up string) bool { return physical52.MatchString(up) && !strings.Contains(up, "wlan") }
 func mode70() int {

@@ -404,9 +404,9 @@ func main() {
 	load60()
 	owner.load()
 	load70()
+	trial.start()
 	load72()
 	go watchExit64()
-	trial.start()
 	go watchPrivate()
 	var ledger Ledger
 	if raw := read("usage.json"); raw != "" && json.Unmarshal([]byte(raw), &ledger) != nil {
@@ -501,7 +501,9 @@ func main() {
 		typ, op = simLabels(typ), simLabels(op)
 		extra := sample60(now, temp, available && len(peers) == 0)
 		extra["ETA70"] = eta70(extra)
-		extra["Event70"] = latest70()
+		if event, ok := latest70(); ok {
+			extra["Event70"] = event
+		}
 		extra["Radio72"] = radio72(sig, op)
 		extra["Schedule72"] = summary72()
 		go tick70(now, route.Up, extra["Quality"].(quality60), extra["Hot"] == true, peers, available, sig, ap)
