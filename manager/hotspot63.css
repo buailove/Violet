@@ -1,0 +1,51 @@
+#ap48{border:0;padding:0;background:var(--paper);border-radius:21px;overflow:hidden}
+#ap48 .apHead{background:linear-gradient(115deg,#132c50,#104569 61%,#126f70);border-radius:20px;padding:17px 18px;color:#fff}
+#ap48 .apHead svg{color:#92eedf;width:45px;opacity:.86}
+#ap48 .apHead small{letter-spacing:.09em;color:#a2eadd;font-size:12px}
+#ap48 .apHead h2{color:white;font-size:23px;margin:5px 0;line-height:1.28}
+#ap48 .apHead span{color:#d3e8f3;font-size:13px}
+#ap48>.apActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 12px;gap:7px}
+#ap48>.apActions button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;background:var(--bg);color:var(--ink);border:0;border-radius:15px;min-height:68px;padding:9px 2px;line-height:1.35}
+#ap48>.apActions svg{width:21px;height:21px;color:var(--blue)}
+#ap48 #qr48 svg{color:var(--mint)}
+#ap48>.apActions button:active{background:var(--soft)}
+#ap48 #edit48{padding:14px 15px 16px;border-top:1px solid var(--line)}
+#ap48 #edit48 label{color:var(--ink);font-size:14px;font-weight:550}
+#edit48 label small{font-weight:400;color:var(--dim);font-size:12px}
+#ap48 #edit48 input:not([type=checkbox]),#ap48 #edit48 select{margin-top:6px;border-radius:13px;min-height:46px;background:var(--bg);border:1px solid var(--line);padding:11px;font-size:15px}
+#ap48 #edit48 .line48{position:relative;display:block}
+#ap48 #edit48 #pass48{padding-right:60px}
+#ap48 #edit48 #see48{position:absolute;right:3px;top:3px;bottom:3px;background:transparent;color:var(--blue);font-size:14px;border:0;padding:0 11px}
+#ap48 #edit48 .options48{align-items:flex-start;gap:10px;margin-bottom:14px}
+#ap48 #edit48 details{border-top:1px solid var(--line);padding:0;margin:0}
+#ap48 #edit48 summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:51px;font-size:14px;font-weight:600}
+#ap48 summary::-webkit-details-marker{display:none}
+#ap48 summary:after{content:'';width:7px;height:7px;border-right:1.8px solid var(--dim);border-bottom:1.8px solid var(--dim);transform:rotate(45deg);margin:0 5px 3px 4px}
+#ap48 details[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#ap48 #edit48 summary small{float:none;margin-left:auto;font-size:12px;color:var(--dim);font-weight:400}
+#ap48 #edit48 details>small{display:block;float:none;line-height:1.65;margin:4px 0 12px;font-size:12px}
+#ap48 #edit48 details>label{display:block;margin-bottom:10px}
+#ap48 #edit48 .row{border-top:1px solid var(--line);margin:0;padding:12px 0}
+#ap48 #edit48 p{background:var(--bg);padding:11px 13px;font-size:12px;line-height:1.65;color:var(--dim);border-radius:13px;margin:0 0 12px}
+#ap48 #edit48 .apActions button,#guard63 button{min-height:46px;border-radius:14px;font-size:15px;font-weight:600;border:none}
+#ap48 #save48,#guard63 button.primary{background:#245cca;color:white}
+#ap48 #cancel48,#guard63 #no63{background:var(--soft);color:var(--blue)}
+#guard63{color:var(--ink);background:var(--paper);padding:21px;border:1px solid var(--line);border-radius:24px;margin:auto;width:min(392px,calc(100vw - 32px));max-height:88dvh;overflow:auto;box-sizing:border-box;box-shadow:0 24px 65px #05183125}
+#guard63::backdrop{background:rgba(7,20,40,.48);backdrop-filter:blur(3px)}
+#guard63 .intro63{display:flex;align-items:center;gap:13px}
+#guard63 .mark63{width:46px;height:46px;border-radius:15px;color:var(--blue);background:var(--soft);flex:none;display:grid;place-items:center}
+#guard63 .mark63 svg{width:24px;height:24px}
+#guard63 h2{margin:0 0 4px;line-height:1.35;font-size:19px;color:var(--ink);display:block}
+#guard63 #network63{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--dim)}
+#guard63 p{font-size:14px;line-height:1.65;margin:18px 0;color:var(--dim)}
+#guard63 .buttons63{display:grid;grid-template-columns:1fr 1.45fr;gap:10px}
+#guard63 [hidden]{display:none!important}
+#guard63 #share48{padding:0;margin:18px 0 0}
+#guard63 #secret48{padding:15px 10px;margin:0 0 12px;font:600 21px/1.4 monospace;color:var(--ink);border-radius:14px;background:var(--bg);white-space:break-spaces;overflow-wrap:anywhere}
+#guard63 #code48{background:white;width:min(240px,100%);height:auto;margin:0 auto 10px}
+#guard63 #hide48{width:100%;margin-top:13px}
+#guard63 .track63{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+#guard63 #remaining63{height:100%;background:var(--mint);transform-origin:left}
+#guard63 #count63{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#guard63[open]{animation:enter62 .17s ease-out}#remaining63{transition:transform .24s linear}}
+@media(max-width:355px){#ap48 #edit48 summary small{font-size:11px}#ap48 #edit48{padding-inline:11px}#guard63{padding:16px}}

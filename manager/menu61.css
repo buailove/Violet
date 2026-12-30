@@ -1,0 +1,16 @@
+#more74 .section61{margin:16px 4px 7px;font-size:12px;color:var(--dim);letter-spacing:.09em;font-weight:600}
+#more74>button{border:1px solid transparent;box-shadow:0 2px 6px #152c5005;gap:12px;margin:5px 0;padding:10px 13px 10px 11px;font-size:15px;line-height:1.35;min-height:62px;border-radius:16px}
+#more74>button>svg{width:37px;height:37px;padding:8px;border-radius:12px;background:var(--soft);color:var(--blue);box-sizing:border-box}
+#more74>button>span{min-width:0}
+#more74>button small{margin-top:2px;font-size:12px;line-height:1.4}
+#more74>button i{width:7px;height:7px;opacity:.7;transform:rotate(-45deg);transition:transform .18s ease}
+#more74>button[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
+#more74>button[aria-expanded=true] i{transform:rotate(45deg)}
+#more74>button[aria-expanded=true] svg{background:var(--blue);color:var(--paper)}
+#more74>#screen59 svg,#more74>#group74_8[aria-expanded=false] svg{background:#16ac911a;color:var(--mint)}
+#more74>#screen59 i{border:0;transform:none;width:auto;height:auto;font-size:18px;opacity:1;color:var(--mint);font-style:normal}
+#more74>#screen59 i:after{content:"↗"}
+#more74>button:active{background:var(--soft)}
+#more74>button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#more74 details>summary{min-height:42px;line-height:1.5;box-sizing:border-box}
+@media(max-width:360px){#more74>button{gap:9px;padding-inline:9px}#more74>button small{font-size:11.5px}}

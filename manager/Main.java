@@ -92,7 +92,15 @@ public class Main extends Activity{
  boolean local(String s){
  try{return s.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")&&InetAddress.getByName(s).isSiteLocalAddress()&&s.equals(InetAddress.getByName(s).getHostAddress());}catch(Exception e){return false;}}
  public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);if(web==null&&entry==null&&go!=null&&go.isEnabled()&&dark!=((c.uiMode&48)==32))home(status.getText().toString(),false);}
- public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);home("",true);}
+ final Handler netHandler62=new Handler(Looper.getMainLooper());
+ final Runnable changed62=()->{if(web!=null&&away==0)signalLogin("network62");};
+ final ConnectivityManager.NetworkCallback changes62=new ConnectivityManager.NetworkCallback(){
+  void notifyChange(){netHandler62.removeCallbacks(changed62);netHandler62.postDelayed(changed62,950);}
+  public void onAvailable(Network n){notifyChange();}
+  public void onLost(Network n){notifyChange();}
+  public void onLinkPropertiesChanged(Network n,LinkProperties p){notifyChange();}
+ };
+ public void onCreate(Bundle b){super.onCreate(b);cm=getSystemService(ConnectivityManager.class);pref=getSharedPreferences("violet",0);try{cm.registerDefaultNetworkCallback(changes62);}catch(RuntimeException ignored){}home("",true);}
  void attach(View v){FrameLayout root=new FrameLayout(this);root.setBackgroundColor(canvas);
  root.setOnApplyWindowInsetsListener((q,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());q.setPadding(a.left,a.top,a.right,a.bottom);return WindowInsets.CONSUMED;});root.addView(v,new FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setSystemUiVisibility(dark?0:8208);root.requestApplyInsets();}
  static final String ALIAS="cn.violet.manager2.login.1";
@@ -175,12 +183,12 @@ public class Main extends Activity{
  void closePanel(){gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    5.9",23,-1,0);
+ TextView brand=text("Violet    6.3",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
  float r=d(21);head.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});brand.setBackground(head);
- TextView sub=text("Redmi Note 7 Pro    ·    "+(pref.contains("pin")?"已绑定":"等待首次配对"),14,0xffcaf2ea,22);
+ TextView sub=text("Redmi Note 7 Pro    ·    "+(pref.contains("pin")?(pref.contains("remotePin")?"热点已绑定 · 私网已保存":"热点已绑定 · 私网未授权"):"等待首次配对"),14,0xffcaf2ea,22);
  sub.setPadding(d(20),0,d(20),d(21));
  GradientDrawable bottom=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
  bottom.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});sub.setBackground(bottom);
@@ -190,7 +198,13 @@ public class Main extends Activity{
  if(bound){
   button("智能连接",v->smartConnect(true));
   text("优先连接红米热点，未匹配时尝试已授权的 Tailscale 私网。",14,slate,18);
-  if(pref.contains("remotePin"))choice("通过 Tailscale 连接",v->connectRemote());
+  choice(pref.contains("remotePin")?"通过 Tailscale 连接":"设置 Tailscale 远程管理",v->{
+   if(pref.contains("remotePin")){connectRemote();return;}
+   String mine=vpnIP();
+   new AlertDialog.Builder(this).setTitle("本机没有保存私网授权")
+   .setMessage((tail(mine)?"本机 VPN 地址  "+mine:"未检测到可用的 Tailscale IPv4，请先开启 Tailscale。")+"\n\n两台手机开启同一 Tailscale 私网。主力手机连接红米热点，登录后到「更多 → 系统与电源 → 远程管理」点「检测私网」。若红米已授权本机，检测后会保存私网证书。否则请核对本机地址，再开启或更新授权。\n\n不在热点范围内时，请使用之前已授权的设备。")
+   .setNegativeButton("关闭",null).setPositiveButton("连接热点", (d,k)->connect()).show();
+  });
  }
  int security=0,manual=screen.getChildCount();
  text("热点地址  ·  HTTPS 8444",14,slate,8);
@@ -213,6 +227,7 @@ public class Main extends Activity{
  if(bound)disclosure("登录与安全",security);
  else text("首次连接请先加入红米热点，再核对设备证书指纹。",14,slate,10);
  choice("远程控制红米  ·  RustDesk",v->Remote59.show(this));
+ Local79.add(this);
  Migration.add(this);
  if(auto&&bound&&pref.getBoolean("start43",true)){
   startup();smartConnect(true);if(go.isEnabled())showOptions();
@@ -232,7 +247,7 @@ public class Main extends Activity{
    host=saved;network=n;expected=pin;ip.setText(saved);checkServer(saved,n,pin,false,true);return;
   }
   if(remoteReady()){connectRemote();return;}
-  if(manual)status.setText(pref.contains("remotePin")?"未匹配红米热点。请开启已授权的 Tailscale，或手动连接热点。":"请先连接已绑定的红米热点，在系统页授权远程连接。");
+  if(manual)status.setText(pref.contains("remotePin")?"未匹配红米热点。请开启已授权的 Tailscale，或手动连接热点。":"本机未保存私网授权。请点下方「设置 Tailscale 远程管理」。");
  }
  String group(String h){return h.replaceAll("(.{8})(?!$)","$1 ").trim();}
  boolean tail(String s){
@@ -351,7 +366,12 @@ public class Main extends Activity{
   JSONObject spec=new JSONObject(o.optString("body","{}"));
   drive=new Drive(Main.this,id,auth,spec);drive.pick(spec.optString("name","Violet"));return;
  }
- if(path.equals("/screen59")){Remote59.show(Main.this);return;}
+ if(path.equals("/quick62")){
+  String saved=Remote59.normalize(pref.getString(Remote59.KEY,""));
+  if(saved.isEmpty())Remote59.show(Main.this,o.optString("mode","auto"));else Remote59.open(Main.this,saved);
+  return;
+ }
+ if(path.equals("/screen59")){Remote59.show(Main.this,o.optString("mode","auto"));return;}
  if(path.equals("/client29")){Upgrade.check(Main.this);return;}
  if(path.equals("/watch29")){watch(o.optString("cmd"),auth);return;}
  if(path.equals("/plan29")){
@@ -399,6 +419,9 @@ public class Main extends Activity{
  boolean remote=tail(s);
  boolean useDefault=remote||(systemRoute&&vpnOn());
  if(remote){
+  if(!tail(vpnIP())){
+   runOnUiThread(()->reply(g,id,503,"{\"err\":\"未检测到 Tailscale 私网，请开启 VPN 并允许 Violet 使用\"}"));return;
+  }
   if(!s.equals(pref.getString("remoteHost",""))||!h.equals(pref.getString("remotePin",""))||!remoteReady()){
    runOnUiThread(()->reply(g,id,503,"{\"err\":\"Tailscale 已断开或私网地址不匹配，请恢复已授权的 VPN 连接\"}"));return;
   }
@@ -414,7 +437,7 @@ public class Main extends Activity{
  }
  URL target=new URL("https://"+s+":8444"+path);
  c=(HttpsURLConnection)(useDefault?target.openConnection(java.net.Proxy.NO_PROXY):n.openConnection(target,java.net.Proxy.NO_PROXY));
- c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/homewifi")||path.equals("/hotspot")||path.equals("/ota")?60000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
+ c.setSSLSocketFactory(new Pin(s,h).factory());c.setInstanceFollowRedirects(false);c.setConnectTimeout(remote?10000:7000);c.setReadTimeout(staging||path.equals("/adguard")||path.equals("/subscriptions")||path.equals("/homewifi")||path.equals("/hotspot")||path.equals("/ota")?60000:remote?19000:15000);c.setRequestMethod("POST");c.setUseCaches(false);
  c.setRequestProperty("Authorization",auth);c.setRequestProperty("Content-Type",staging?"application/octet-stream":"application/json");
  c.setFixedLengthStreamingMode(data.length);c.setDoOutput(true);
  try(OutputStream out=c.getOutputStream()){out.write(data);}
@@ -434,7 +457,9 @@ public class Main extends Activity{
     JSONObject v=new JSONObject(payload);
     String addr=v.optString("host"),fp=v.optString("pin"),peer=v.optString("peer"),mine=vpnIP();
     if(!v.has("error")&&!v.optBoolean("remote",true)){
-     if(v.optBoolean("ready")&&tail(addr)&&tail(peer)&&fp.matches("[0-9a-f]{64}")){
+     boolean matched=v.optBoolean("ready")&&tail(addr)&&tail(peer)&&peer.equals(mine)&&fp.matches("[0-9a-f]{64}");
+     v.put("matched79",matched);
+     if(matched){
       if(!addr.equals(pref.getString("remoteHost",""))||!peer.equals(pref.getString("remotePeer",""))||!fp.equals(pref.getString("remotePin","")))forgetLogin(true);
       pref.edit().putString("remoteHost",addr).putString("remotePin",fp).putString("remotePeer",peer).apply();
      }else if(!v.optBoolean("enabled",true)){
@@ -449,6 +474,9 @@ public class Main extends Activity{
   if(remember&&code==200)verifyLogin(g,auth);
  });
  }catch(SSLException e){runOnUiThread(()->{if(gen==g)home("证书验证失败，连接已关闭。请在红米上核对指纹。",false);});}
+ catch(SocketTimeoutException e){runOnUiThread(()->reply(g,id,504,"{\"err\":\"连接或读取超时，请检查网络延迟和红米在线状态\"}"));}
+ catch(ConnectException e){runOnUiThread(()->reply(g,id,503,"{\"err\":\"管理端口 8444 连接失败，请检查红米服务和当前网络\"}"));}
+ catch(NoRouteToHostException e){runOnUiThread(()->reply(g,id,503,"{\"err\":\"没有到红米的可用路由，请检查热点或 Tailscale\"}"));}
  catch(Exception e){runOnUiThread(()->reply(g,id,503,tail(s)?"{\"err\":\"红米私网暂时不可达，请检查两端 Tailscale 与红米网络\"}":"{\"err\":\"热点连接中断，请检查 Wi-Fi 或使用智能连接\"}"));}
  finally{if(c!=null)c.disconnect();}
  });}
@@ -485,13 +513,14 @@ public class Main extends Activity{
  if(res==RESULT_OK&&u!=null&&"content".equals(u.getScheme()))post(gen,id,"/stage",a,"",u,false);else reply(gen,id,499,"{}");}}
  public void onBackPressed(){if(launching&&web==null){home("已取消自动连接",false);return;}if(web!=null){
    WebView active=web;
-   active.evaluateJavascript("(()=>{const d=document.getElementById('picker75');if(!d||!d.open)return false;d.close();return true})()",result->{
+   active.evaluateJavascript("(()=>{if(window.back62)return window.back62();return false})()",result->{
     if(active==web&&!"true".equals(result)){entry=null;home("",false);}
    });
    return;
   }
   if(entry!=null&&entry.getParent()!=null){entry=null;home("",false);}else super.onBackPressed();}
+ protected void onPause(){if(web!=null)web.evaluateJavascript("window.conceal63?.()",null);super.onPause();}
  protected void onStop(){if(web!=null){away=SystemClock.elapsedRealtime();web.onPause();}super.onStop();}
  protected void onStart(){super.onStart();if(web!=null){if(away>0&&SystemClock.elapsedRealtime()-away>=60000L*timeoutMinutes()){home("已超时退出",true);}else {away=0;web.onResume();}}}
- protected void onDestroy(){closePanel();pool.shutdownNow();super.onDestroy();}
+ protected void onDestroy(){try{cm.unregisterNetworkCallback(changes62);}catch(RuntimeException ignored){}netHandler62.removeCallbacks(changed62);closePanel();pool.shutdownNow();super.onDestroy();}
 }

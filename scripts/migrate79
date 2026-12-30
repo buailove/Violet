@@ -1,0 +1,56 @@
+#!/system/bin/sh
+# Local migration only. SETUP_DIGEST is set by the release builder.
+set -eu
+umask 077
+fail(){ echo "$1"; exit 1; }
+digest(){ sha256sum "$1" | cut -d ' ' -f 1; }
+[ "$(id -u)" = 0 ] || fail ROOT_REQUIRED
+[ "$(getprop ro.product.device)" = violet ] && [ "$(getprop ro.build.version.release)" = 17 ] || fail WRONG_DEVICE
+D=/data/adb/violet3
+cd "$D" || fail NO_SERVICE
+grep -qx violet3-preview-1 owner && [ -s pid ] && [ -f start ] && [ -f stop ] || fail NO_SERVICE
+cmp -s /data/adb/service.d/violet31.sh boot31 || fail BOOT_CHANGED
+[ ! -e hotspot.pending ] && [ ! -e .next ] && [ ! -e .old.tmp ] || fail BUSY
+mkdir .migration75 || fail BUSY
+trap 'rm -f .migration75/new .migration75/copy; rmdir .migration75' EXIT
+want=SETUP_DIGEST
+old=$(digest monitor)
+known(){
+ case "$1" in
+  OLD_DIGESTS) return 0 ;;
+  *) return 1 ;;
+ esac
+}
+if [ "${1:-}" = restore ];then
+ [ "$old" = "$want" ] && [ -s backup-before79 ] || fail NO_BACKUP
+ hash=$(digest backup-before79)
+ known "$hash" || fail NO_BACKUP
+ case "$hash" in
+  VERSION_CASES
+ esac
+ cp backup-before79 .migration75/new
+else
+ [ "$old" != "$want" ] || fail CURRENT
+ known "$old" || fail VERSION
+ hash=$want
+ version=7.9
+ sed '1,/^PAYLOAD$/d' "$0" | base64 -d | gzip -dc >.migration75/new
+ if [ ! -e backup-before79 ];then
+  cp monitor .migration75/copy
+  [ "$(digest .migration75/copy)" = "$old" ] || fail NO_BACKUP
+  mv .migration75/copy backup-before79
+ fi
+ [ "$(digest backup-before79)" = "$old" ] || fail NO_BACKUP
+fi
+[ "$(digest .migration75/new)" = "$hash" ] || fail PAYLOAD_ERROR
+chmod 700 .migration75/new
+.migration75/new check | grep -qx V60_OK || fail CPU_ERROR
+.migration75/new verify | grep -qx V21_API_OK || fail CHECK_SERVICE
+[ ! -e hotspot.pending ] && [ ! -e .next ] && [ "$(digest monitor)" = "$old" ] || fail BUSY
+mv .migration75/new .next
+echo '正在迁移' > upgrade.status
+./monitor activate "$hash" "$version"
+[ "$(digest monitor)" = "$hash" ] && grep -qx '升级成功' upgrade.status || fail CHECK_RESULT
+echo MIGRATED
+exit 0
+PAYLOAD

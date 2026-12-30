@@ -128,7 +128,7 @@ s=s.replace('points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000)'
 s=s.replace("if(failures)fetched31=0;", "if(failures){fetched31=0;last=null;points=[]}")
 s=s.replace("$('lost').hidden=false;\n  txt('offlineTitle'", "$('lost').hidden=false;graph();\n  txt('offlineTitle'")
 assert 'dt:s.ts-last.ts' in s and 'visible13' in s
-s=s.replace("Violet 7.8","Violet 2.0")
+s=s.replace("Violet 7.9","Violet 2.0")
 s=s.replace('Violet 2.0','Violet 2.8').replace('客户端 2.0','客户端 2.8')
 s=s.replace('<button id="upload31">','<button id="builtin40" class="primary">暂存内置 4.1 升级包</button><br><button id="upload31">')
 a=s.index("$('upload31').onclick=")
@@ -240,9 +240,22 @@ s=s.replace(anchor,"""
 {
  const remote=document.createElement('button');
  remote.type='button';remote.id='screen59';
- remote.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4M9 10h6m-3-3 3 3-3 3"/></svg><span>远程控制红米<small>使用 RustDesk 查看屏幕和操作手机</small></span><i aria-hidden="true"></i>';
- remote.onclick=()=>send29('/screen59');
- $('more74').insertBefore(remote,$('group74_6'));
+ remote.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4M9 10h6m-3-3 3 3-3 3"/></svg><span>远程控制红米<small>RustDesk · 远程桌面</small></span><i aria-hidden="true"></i>';
+ remote.onclick=()=>send29('/screen59',{mode:document.documentElement.dataset.mode||'auto'});
+ const menu=$('more74');
+ menu.prepend(remote);
+ for(const [node,caption] of [[remote,'常用工具'],[$('group74_1'),'网络管理'],[$('group74_3'),'系统维护']]){
+  const label=document.createElement('div');label.className='section61';label.textContent=caption;menu.insertBefore(label,node);
+ }
 }
 """+anchor)
+s=s.replace("v.ready?(v.app?","v.ready&&v.app&&!v.matched79?(v.clientIP?'红米授权地址与本机不匹配。确认本机 Tailscale 地址为 '+v.clientIP+' 后，填入并更新授权。':'请在主力手机开启 Tailscale 后重新检测。'):v.ready?(v.app?")
+s=s.replace('已绑定。退出到连接页，切换到移动数据，点「远程连接」。','已保存本机私网授权。退出到连接页，切换到移动数据，点「通过 Tailscale 连接」。')
+s=s.replace('</style>',Path('menu61.css').read_text()+'</style>',1)
+for a,b in [('文件传输、照片备份与存储空间','文件传输与照片备份'),('SIM 卡、套餐、断网恢复与 USB','唤醒、热点恢复与 SIM 卡'),('名称与密码、定时、设备管理','热点设置与接入设备'),('智能切换、网络质量与流量记录','网络切换、测速与流量'),('Clash 节点、订阅与广告过滤','节点、订阅与广告过滤'),('充电保护、监测、远程与备份','Tailscale 授权、充电与备份')]:
+ s=s.replace(a,b)
+from layout62 import layout
+s=layout(s)
+from layout63 import layout63
+s=layout63(s)
 Path("assets/panel.html").write_text(s)

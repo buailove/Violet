@@ -161,18 +161,21 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { json.NewEncoder(w).Encode(v) }
 	fail := func(s string) { reply(map[string]string{"error": s}) }
 	var q struct {
-		Rules                policy72
-		Action, Secret, Node string
-		Plan                 plan70
-		Slot, ID             int
-		Enable               *bool
-		Config               settings60
+		Rules                        policy72
+		Action, Secret, Node, Ticket string
+		Plan                         plan70
+		Slot, ID                     int
+		Enable                       *bool
+		Config                       settings60
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&q) != nil {
 		fail("参数无效")
 		return
 	}
 	switch q.Action {
+	case "wake79", "prepareAP79", "prepareReboot79", "recover79", "reboot79", "cancel79", "check79":
+		reply(control79(q.Action, r.RemoteAddr, q.Ticket))
+		return
 	case "rules72", "read72":
 		reply(handle72(q.Action, q.Rules))
 		return

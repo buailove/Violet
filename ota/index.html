@@ -258,13 +258,19 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 #files76 button{font-size:13px;padding:8px}
 #status76{font-size:14px;color:var(--dim)}
 </style></head><body>
-<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.8 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
-<section id="login"><h2>Violet 7.8 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="27" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 11 Q16 1 28 11 M8 16 Q16 9 24 16 M12 21 Q16 17 20 21"/><circle cx="16" cy="25" r="1.1"/></svg></span>Violet 7.9 <small>Redmi Note 7 Pro</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>Violet 7.9 · 网络管理</h2><p>请先核对证书指纹。使用 Violet 2.1 管理员密码登录，3.0 查看码仅用于旧版。</p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="current-password" aria-label="管理员密码"><button class="primary">登录</button></form><p id="error" class="warn"></p></section>
 <main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
 <div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav aria-label="主导航"><button class="sel" data-tab="0">首页</button><button data-tab="3">更多</button></nav>
 <div id="more74" hidden></div>
 <div data-view="0,4" class="wide"><div id="hub70" hidden>
 <div class="hero70"><small>VIOLET　/　控制中心</small><b id="mode70">网络与电源</b><span id="eta70"></span><div id="air72" hidden></div></div>
+<div id="tools79" hidden style="margin:14px 0">
+<b>红米维护</b>
+<div class="hubgrid70" style="margin:10px 0"><button id="wake79" class="primary">唤醒屏幕</button><button id="recover79">恢复热点</button>
+<button id="check79">查询执行结果</button><button id="reboot79" style="color:#d45046">重启红米</button></div>
+<button id="cancel79" hidden style="width:100%">取消待执行的重启</button>
+<small role="status" id="msg79">唤醒仅点亮屏幕，无法恢复已停止的屏幕共享。</small></div>
 <div id="quick72" hidden><button id="toAP72">热点</button><button id="toRules72">定时与提醒</button><button id="toLTE72">信号</button></div>
 <div class="hubgrid70"><button id="refresh70" class="primary">读取状态</button><button id="surveyBtn70">分析 Wi-Fi 信道</button></div>
 <small id="survey70"></small><div role="status" id="feedback70">读取后可设置双卡、共享及自动恢复。</div>
@@ -522,7 +528,7 @@ nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
 <p>暂存后需要一次 ADB 确认。</p>
 <input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
 </div><a id="old31">打开原版管理页 ↗</a></section>
-</div><footer>Violet 7.8 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+</div><footer>Violet 7.9 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
@@ -1431,7 +1437,34 @@ setInterval(async()=>{
 },10000);
 let request70=0,notice70=null;
 let epoch72=0;
-function clear70(){epoch72++;$('form72').hidden=true;$('trusted72').value='';$('near72').replaceChildren();txt('rulesMsg72','');$('readRules72').disabled=$('form72').disabled=false;notice70=null;request70++;$('hub70').hidden=$('controls70').hidden=true;$('refresh70').disabled=$('surveyBtn70').disabled=$('controls70').disabled=false;for(const k of ['cards70','survey70','feedback70','signal70','history70','usb70','power70'])txt(k,'')}
+let epoch79=0;
+const ids79=['wake79','recover79','check79','reboot79','cancel79'];
+async function act79(action){
+ if(!key||$('tools79').hidden||$('check79').disabled)return;
+ const id=++epoch79;
+ const reboot=action==='reboot79',ap=action==='recover79';
+ const call=(op,ticket='')=>native31('enhance',JSON.stringify({action:op,ticket}));
+ ids79.forEach(x=>$(x).disabled=true);
+ try{
+ let token='';
+ if(reboot||ap){
+ const prep=await call(reboot?'prepareReboot79':'prepareAP79');
+ if(id!==epoch79)return;
+ if(!prep.ticket)throw Error(prep.error||'请升级红米服务端');
+ token=prep.ticket;
+ if(!confirm(reboot?'确认重启红米整机？通话和所有连接都会中断。重启后可能需要在红米上解锁、恢复 Tailscale 或重新授权录屏。无人能接触红米时请谨慎操作。':'确认按红米当前设置重新开启热点？所有热点用户会短暂断线，可能需要手动重新连接。不会重置名称和密码。'))return;
+ }
+ txt('msg79','正在提交…');
+ const v=await call(action,token);if(id!==epoch79)return;
+ if(v.error)throw Error(v.error);
+ $('cancel79').hidden=!(v.pending==='yes'||reboot);
+ txt('msg79',v.message||'未确认，请查询执行结果');
+ if(action==='wake79'||reboot||ap)setTimeout(()=>{if(id===epoch79)act79('check79')},reboot?13000:ap?25000:2400)
+ }catch(e){if(id===epoch79)txt('msg79',e.message+' · 结果不明时先查询，勿重复提交')}
+ finally{if(id===epoch79)ids79.forEach(x=>$(x).disabled=false)}
+}
+ids79.forEach(x=>$(x).onclick=()=>act79(x));
+function clear70(){epoch79++;$('tools79').hidden=$('cancel79').hidden=true;ids79.forEach(x=>$(x).disabled=false);txt('msg79','唤醒不会解锁或授权录屏。');epoch72++;$('form72').hidden=true;$('trusted72').value='';$('near72').replaceChildren();txt('rulesMsg72','');$('readRules72').disabled=$('form72').disabled=false;notice70=null;request70++;$('hub70').hidden=$('controls70').hidden=true;$('refresh70').disabled=$('surveyBtn70').disabled=$('controls70').disabled=false;for(const k of ['cards70','survey70','feedback70','signal70','history70','usb70','power70'])txt(k,'')}
 const flags70=['Auto','Return','Heal','Restart','Notify','USB'];
 function view70(v){
  const c=v.Plan;
@@ -1522,7 +1555,7 @@ function render60(s){
  txt('pending72',(p?.Rules?.Enabled?'每日定时已启用':'未启用每日定时')+(p?.Note?' · '+p.Note:''))
  }
 
- $('hub70').hidden=!(Number(s.version)>=7);
+ $('hub70').hidden=!(Number(s.version)>=7);$('tools79').hidden=!(Number(s.version)>=7.9);
  const notice=s.extra60?.Event70;
  if(typeof notice==='string'&&notice!==notice70){if(notice70!==null&&notice.includes('新出现设备'))toast(notice);notice70=notice}
  if(!$('hub70').hidden){txt('mode70',s.extra60?.Hot?'高温保护中':s.extra60?.Quiet?'省电监测':'常规监测');txt('eta70',s.extra60?.ETA70||'等待电池数据')}
