@@ -94,6 +94,14 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 	hot := cfg.Guard && temp > 0 && temp >= cfg.Hot*10
 	mode := mode70()
 	quiet := mode == 2 || mode == 0 && (cfg.Idle && idle || cfg.Night && (now.Hour() >= 23 || now.Hour() < 7)) || hot
+	seconds := 30
+	if quiet {
+		seconds = 60
+	}
+	if mode == 3 {
+		seconds = interval72(idle, hot, read("/sys/class/power_supply/battery/capacity"), read("/sys/class/power_supply/battery/status"))
+		quiet = seconds >= 60
+	}
 	if cfg.Hour == now.Hour() && !hot && e.scanned != now.Format("2006-01-02") {
 		e.scanned = now.Format("2006-01-02")
 		go func() {
@@ -130,7 +138,7 @@ func sample60(now time.Time, temp int, idle bool) map[string]any {
 			e.quality = q
 		}()
 	}
-	result := map[string]any{"Config": cfg, "Quality": e.quality, "Quiet": quiet, "Hot": hot}
+	result := map[string]any{"Seconds72": seconds, "Config": cfg, "Quality": e.quality, "Quiet": quiet, "Hot": hot}
 	p64 := point64{at: now}
 	power61(result, read)
 	if result["Watts"] == nil {
@@ -153,6 +161,7 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { json.NewEncoder(w).Encode(v) }
 	fail := func(s string) { reply(map[string]string{"error": s}) }
 	var q struct {
+		Rules                policy72
 		Action, Secret, Node string
 		Plan                 plan70
 		Slot, ID             int
@@ -164,6 +173,9 @@ func enhanced(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "rules72", "read72":
+		reply(handle72(q.Action, q.Rules))
+		return
 	case "status70", "plan70", "swap70", "usbOn70", "usbOff70", "scan70", "apn70", "radio70", "settings70":
 		reply(control70(q.Action, q.Plan, q.Slot, q.ID))
 		return

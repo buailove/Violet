@@ -27,7 +27,7 @@ type plan70 struct {
 }
 
 func (p plan70) valid() bool {
-	if p.Primary < 1 || p.Primary > 2 || p.Mode < 0 || p.Mode > 2 || p.Restart && !p.Heal {
+	if p.Primary < 1 || p.Primary > 2 || p.Mode < 0 || p.Mode > 3 || p.Restart && !p.Heal {
 		return false
 	}
 	for _, v := range p.Quota {
@@ -354,10 +354,16 @@ func eta70(extra map[string]any) string {
 	w, _ := m["Watts"].(float64)
 	q, _ := strconv.ParseFloat(read("/sys/class/power_supply/battery/charge_counter"), 64)
 	v, _ := strconv.ParseFloat(read("/sys/class/power_supply/battery/voltage_now"), 64)
-	if w < 0.05 || q <= 0 || q > 10000000 || v < 2500000 || v > 5000000 {
-		return "等待有效电荷与 15 分钟功率"
+	window := 15
+	if w < 0.05 {
+		m, _ = extra["Five"].(map[string]any)
+		w, _ = m["Watts"].(float64)
+		window = 5
 	}
-	return fmt.Sprintf("按近 15 分钟估计约 %.1f 小时", q*v/1e12/w)
+	if w < 0.05 || q <= 0 || q > 10000000 || v < 2500000 || v > 5000000 {
+		return "等待有效电荷和至少 5 分钟功率"
+	}
+	return fmt.Sprintf("近 %d 分钟估算 · 剩余约 %.1f 小时", window, q*v/1e12/w)
 }
 func rebootOK70(p plan70, fail int, now, last, prev int64, charging, idle bool) bool {
 	return p.Heal && p.Restart && fail >= 8 && charging && idle && now-prev >= 86400 && now-last >= 180
@@ -374,6 +380,12 @@ func tick70(now time.Time, route string, q quality60, hot bool, peers []Station,
 		if n, yes := sig["pci"]; yes {
 			s += fmt.Sprintf(" · PCI %d", n)
 		}
+		if band, yes := sig["band"]; yes {
+			s += fmt.Sprintf(" · B%d", band)
+		}
+		if rs, yes := sig["rsrq"]; yes {
+			s += fmt.Sprintf(" · RSRQ %d dB", rs)
+		}
 		h.signal = append([]string{s}, h.signal...)
 		if len(h.signal) > 15 {
 			h.signal = h.signal[:15]
@@ -384,7 +396,7 @@ func tick70(now time.Time, route string, q quality60, hot bool, peers []Station,
 		for _, x := range peers {
 			if x.MAC != "" {
 				next[x.MAC] = true
-				if h.seen != nil && !h.seen[x.MAC] {
+				if h.seen != nil && !h.seen[x.MAC] && !trusted72(x.MAC) {
 					event70("新出现设备 · " + x.MAC)
 				}
 			}

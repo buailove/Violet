@@ -20,18 +20,21 @@ import (
 var apDex []byte
 
 type apConfig struct {
-	Width    int    `json:"width"`
-	Channel  int    `json:"channel"`
-	Limit    int    `json:"limit"`
-	SSID     string `json:"ssid"`
-	Security int    `json:"security"`
-	Band     int    `json:"band"`
-	Hidden   bool   `json:"hidden"`
-	Running  bool   `json:"running"`
-	Five     *bool  `json:"five,omitempty"`
-	Sae      *bool  `json:"sae,omitempty"`
+	Isolation *bool  `json:"isolation,omitempty"`
+	Width     int    `json:"width"`
+	Channel   int    `json:"channel"`
+	Limit     int    `json:"limit"`
+	SSID      string `json:"ssid"`
+	Security  int    `json:"security"`
+	Band      int    `json:"band"`
+	Hidden    bool   `json:"hidden"`
+	Running   bool   `json:"running"`
+	Five      *bool  `json:"five,omitempty"`
+	Sae       *bool  `json:"sae,omitempty"`
 }
 type apInput struct {
+	Guest    int    `json:"guest,omitempty"`
+	Isolate  int    `json:"isolate,omitempty"`
 	Width    int    `json:"width"`
 	Channel  int    `json:"channel"`
 	Limit    int    `json:"limit"`
@@ -85,6 +88,12 @@ func bridgeAP(request any) (res apResult) {
 	return out
 }
 func (a apInput) valid() bool {
+	if a.Isolate < 0 || a.Isolate > 2 {
+		return false
+	}
+	if a.Guest != 0 && (a.Guest != 15 && a.Guest != 30 && a.Guest != 60 || len(a.Password) < 12 || a.Hidden) {
+		return false
+	}
 	if a.Width != 0 && a.Width != 1 && a.Width != 20 && a.Width != 40 && a.Width != 80 {
 		return false
 	}
@@ -114,6 +123,7 @@ type apTrial struct {
 	sync.Mutex
 	file, phase, note string
 	deadline          time.Time
+	guest             int
 	run               func(any) apResult
 }
 
@@ -121,7 +131,7 @@ var trial = apTrial{file: "hotspot.pending", run: bridgeAP}
 
 func (t *apTrial) state() map[string]any {
 	n := int(time.Until(t.deadline).Seconds())
-	if n < 0 || t.phase != "trial" {
+	if n < 0 || t.phase != "trial" && t.phase != "guest" {
 		n = 0
 	}
 	return map[string]any{"phase": t.phase, "note": t.note, "seconds": n}
@@ -161,7 +171,7 @@ func (t *apTrial) restore() {
 func (t *apTrial) expire(now time.Time) {
 	t.Lock()
 	defer t.Unlock()
-	if t.phase == "trial" && !now.Before(t.deadline) {
+	if (t.phase == "trial" || t.phase == "guest") && !now.Before(t.deadline) {
 		t.restore()
 	}
 }
@@ -192,6 +202,12 @@ func (t *apTrial) apply(old, next string) {
 		t.restore()
 		return
 	}
+	if t.guest > 0 {
+		t.phase = "guest"
+		t.deadline = time.Now().Add(time.Duration(t.guest) * time.Minute)
+		t.note = "限时访客热点 · 可提前结束，到期尝试恢复原热点"
+		return
+	}
 	t.phase = "trial"
 	t.deadline = time.Now().Add(180 * time.Second)
 	t.note = "请验证新热点能正常上网，再确认保留"
@@ -216,7 +232,7 @@ func (t *apTrial) handle(w http.ResponseWriter, r *http.Request) {
 		send(t.state())
 		return
 	}
-	if q.Action == "restore" && (t.phase == "trial" || t.phase == "failed") {
+	if q.Action == "restore" && (t.phase == "trial" || t.phase == "guest" || t.phase == "failed") {
 		t.phase = "restoring"
 		send(t.state())
 		go func() { time.Sleep(time.Second); t.Lock(); defer t.Unlock(); t.restore() }()
@@ -277,6 +293,7 @@ func (t *apTrial) handle(w http.ResponseWriter, r *http.Request) {
 			fail("无法备份，未修改热点")
 			return
 		}
+		t.guest = q.Guest
 		t.phase = "applying"
 		t.note = "即将重新启动热点，请连接新网络后确认保留"
 		send(t.state())

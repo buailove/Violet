@@ -404,6 +404,7 @@ func main() {
 	load60()
 	owner.load()
 	load70()
+	load72()
 	go watchExit64()
 	trial.start()
 	go watchPrivate()
@@ -501,6 +502,8 @@ func main() {
 		extra := sample60(now, temp, available && len(peers) == 0)
 		extra["ETA70"] = eta70(extra)
 		extra["Event70"] = latest70()
+		extra["Radio72"] = radio72(sig, op)
+		extra["Schedule72"] = summary72()
 		go tick70(now, route.Up, extra["Quality"].(quality60), extra["Hot"] == true, peers, available, sig, ap)
 		extra["Counting"] = owner.info()
 		extra["Outlet"] = routeWindow64.summary(ap, time.Now())
@@ -521,11 +524,7 @@ func main() {
 		if t == "" || !valid || (a != "" && srv == nil) || local == nil {
 			time.Sleep(10 * time.Second)
 		} else {
-			if extra["Quiet"] == true {
-				time.Sleep(60 * time.Second)
-			} else {
-				time.Sleep(30 * time.Second)
-			}
+			time.Sleep(time.Duration(extra["Seconds72"].(int)) * time.Second)
 		}
 	}
 }

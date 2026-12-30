@@ -28,10 +28,18 @@ public final class VioletAP {
   return text.toString();
  }
  static String password(Object a)throws Exception{return (String)get(a,"getPassphrase");}
+ static Boolean isolation72(Object a){
+  try{
+   builder.getMethod("setClientIsolationEnabled",boolean.class);
+   return (Boolean)get(a,"isClientIsolationEnabled");
+  }catch(Exception unavailable){return null;}
+ }
  static JSONObject info(Object a)throws Exception{
   int[] b=bands(a);
   JSONObject o=new JSONObject().put("ssid",name(a)).put("security",mode(a))
    .put("hidden",get(a,"isHiddenSsid")).put("band",b.length==1?b[0]:0).put("running",enabled());
+  Boolean isolation=isolation72(a);
+  if(isolation!=null)o.put("isolation",isolation);
   try{o.put("five",get(wifi,"is5GHzBandSupported"));}catch(Exception ignored){}
   try{o.put("sae",get(wifi,"isWpa3SaeSupported"));}catch(Exception ignored){}
   try{o.put("width",width70(a)).put("channel",get(a,"getChannel")).put("limit",get(a,"getMaxNumberOfClients"));}catch(Exception ignored){}
@@ -58,7 +66,7 @@ public final class VioletAP {
   }catch(Exception e){return -1;}
  }
  static boolean same(Object a,Object b)throws Exception{
-  return width70(a)==width70(b)&&name(a).equals(name(b))&&mode(a)==mode(b)&&java.util.Objects.equals(password(a),password(b))
+  return java.util.Objects.equals(isolation72(a),isolation72(b))&&width70(a)==width70(b)&&name(a).equals(name(b))&&mode(a)==mode(b)&&java.util.Objects.equals(password(a),password(b))
    &&get(a,"getChannel").equals(get(b,"getChannel"))&&get(a,"getMaxNumberOfClients").equals(get(b,"getMaxNumberOfClients"))&&Arrays.equals(bands(a),bands(b))&&get(a,"isHiddenSsid").equals(get(b,"isHiddenSsid"));
  }
  static void write(Object a)throws Exception{
@@ -232,6 +240,16 @@ public final class VioletAP {
 
   if(action.equals("usb70"))return usb70(q.getBoolean("on"));
   if(action.equals("scan70"))return scan70();
+  if(action.equals("wake72")){
+   if(state()==11)restart();
+   return new JSONObject().put("running",enabled());
+  }
+  if(action.equals("sleep72")){
+   if(!enabled())return new JSONObject().put("error","热点已关闭");
+   invoke(tether,"stopTethering",int.class,0);
+   for(int i=0;i<40;i++){Thread.sleep(200);if(state()==11)return new JSONObject().put("join","stopped");}
+   return new JSONObject().put("error","未确认关闭");
+  }
   if(action.equals("weakLeave")){
    WifiManager w=(WifiManager)wifi;
    WifiInfo n=w.getConnectionInfo();
@@ -263,6 +281,12 @@ public final class VioletAP {
   invoke(b,"setSsid",String.class,q.getString("ssid"));
   invoke(b,"setHiddenSsid",boolean.class,q.getBoolean("hidden"));
   int sec=q.getInt("security"),band=q.getInt("band");
+  int iso=q.optInt("isolate",0);
+  if(q.optInt("guest",0)>0&&(q.getString("ssid").equals(name(a))||q.getString("password").equals(password(a))))return new JSONObject().put("error","访客热点需使用不同的名称和密码");
+  if(iso!=0){
+   if(isolation72(a)==null)return new JSONObject().put("error","本系统未提供客户端隔离接口");
+   invoke(b,"setClientIsolationEnabled",boolean.class,iso==1);
+  }
   int width=q.optInt("width",0);
   if(width!=0){
    Class<?> t=Class.forName("android.net.wifi.SoftApInfo");
@@ -278,6 +302,7 @@ public final class VioletAP {
   if(pass==null||pass.length()<8||pass.length()>63||pass.matches("[*]+"))return new JSONObject().put("error","请重新输入 8–63 位密码");
   b.getClass().getMethod("setPassphrase",String.class,int.class).invoke(b,pass,sec);
   Object next=get(b,"build");
+  if(iso!=0&&!Boolean.valueOf(iso==1).equals(isolation72(next)))return new JSONObject().put("error","系统未接受隔离设置");
   if(same(a,next))return new JSONObject().put("error","设置没有变化");
   if(!(Boolean)invoke(wifi,"validateSoftApConfiguration",ap,next))return new JSONObject().put("error","系统不支持此组合，请保留原频段或更换加密方式");
   tm.getMethod("stopTethering",int.class);

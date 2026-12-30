@@ -13,6 +13,7 @@ public class Monitor extends Service {
  static final class Watch {
   final String ip,pin,auth,peer;
   final boolean system;
+  String lastDevice;
   Watch(Main m,String a){
    ip=m.host; pin=m.expected; auth=a;
    peer=m.tail(ip)?m.pref.getString("remotePeer",""):"";
@@ -106,12 +107,16 @@ public class Monitor extends Service {
    if(t>0&&t>=limit*10&&!hot){hot=true;alert(31,"红米电池温度提醒",t/10.0+"°C · 已达到设置的 "+limit+"°C");}
    if(t>0&&t<=(limit-2)*10)hot=false;
    double gb=prefs.getFloat("planGB",0);gb=Math.round(gb*100)/100.0;
-   if(gb<=0)return;
+
    JSONObject s;
    try{s=fetch(w,"status");}catch(IOException e){if(e instanceof SSLHandshakeException)throw e;return;}
    String date=s.optString("date");
    if(current!=w||!s.optBoolean("valid")||date.length()!=10)return;
    JSONObject extra=s.optJSONObject("extra60");
+   String event=extra==null?"":extra.optString("Event70","");
+   if(w.lastDevice!=null&&event.contains("新出现设备")&&!event.equals(w.lastDevice))alert(34,"热点发现未标记为可信的设备","可能是重新连接或随机地址变化。打开控制中心核对运行记录。");
+   w.lastDevice=event;
+   if(gb<=0)return;
    JSONObject traffic=extra==null?null:extra.optJSONObject("Traffic");
    JSONObject m=traffic==null?s.getJSONObject("month"):traffic.getJSONObject("Total");
    double used=(m.getDouble("Rx")+m.getDouble("Tx"))/1e9;
