@@ -119,7 +119,7 @@ public class Main extends Activity{
   String prefix=remote?"remote.":"";
   String alias=remote?ALIAS+".remote":ALIAS;
   pref.edit().remove(prefix+"encrypted").remove(prefix+"iv").apply();
-  try{store().deleteEntry(alias);}catch(Exception ignored){}
+  try{store().deleteEntry(alias+".auto72");store().deleteEntry(alias);}catch(Exception ignored){}
  }
  int timeoutMinutes(){return pref.getInt("lockMinutes",2);}
  void sendTimeout(){
@@ -135,57 +135,37 @@ public class Main extends Activity{
   boolean saving=save!=null;
   if(g!=gen||prompt!=null||expected.isEmpty()||(!saving&&!pref.contains(prefix+"encrypted")))return;
   if(!saving)signalLogin("available");
-  final CancellationSignal token=new CancellationSignal();
   try{
+   if(getSystemService(android.app.KeyguardManager.class).isDeviceLocked()){
+    signalLogin("manual43");return;
+   }
    java.security.KeyStore ks=store();
-   javax.crypto.SecretKey k;
+   String next=alias+".auto72";
+   Cipher op=Cipher.getInstance("AES/GCM/NoPadding");
    if(saving){
     javax.crypto.KeyGenerator kg=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
-    kg.init(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
-     .setKeySize(256).setBlockModes("GCM").setEncryptionPaddings("NoPadding")
-     .setUserAuthenticationRequired(true).setUserAuthenticationParameters(0,KeyProperties.AUTH_BIOMETRIC_STRONG|KeyProperties.AUTH_DEVICE_CREDENTIAL).build());
-    forgetLogin();k=kg.generateKey();
-   }else k=(javax.crypto.SecretKey)ks.getKey(alias,null);
-   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");
-   if(saving)c.init(Cipher.ENCRYPT_MODE,k);
-   else c.init(Cipher.DECRYPT_MODE,k,new javax.crypto.spec.GCMParameterSpec(128,Base64.getDecoder().decode(pref.getString(prefix+"iv",""))));
-   boolean strict=pref.getBoolean("strong43",false);
-   BiometricPrompt.Builder builder=new BiometricPrompt.Builder(this).setTitle(saving?"记住 Violet 登录":"解锁 Violet 管理")
-    .setSubtitle((remote?"Tailscale  ·  ":"红米热点  ·  ")+host)
-    .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|(strict?0:android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL));
-   if(strict)builder.setNegativeButton("取消",getMainExecutor(),(dialog,which)->{
-    if(g==gen&&prompt==token){prompt=null;if(!saving)signalLogin("manual43");}
-   });
-   BiometricPrompt bp=builder.build();
-   prompt=token;
-   bp.authenticate(new BiometricPrompt.CryptoObject(c),token,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
-    public void onAuthenticationError(int error,CharSequence msg){
-     if(g!=gen||prompt!=token)return;prompt=null;
-     if(!saving)signalLogin("manual43");tell(saving?"未保存密码，本次登录仍然有效":"可输入管理密码登录，或重试快捷登录");
-    }
-    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r){
-     if(g!=gen||prompt!=token)return;prompt=null;
-     try{
-      Cipher op=r.getCryptoObject().getCipher();
-      op.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
-      if(saving){
-       String blob=Base64.getEncoder().encodeToString(op.doFinal(save.getBytes(StandardCharsets.UTF_8)));
-       pref.edit().putString(prefix+"encrypted",blob).putString(prefix+"iv",Base64.getEncoder().encodeToString(op.getIV())).apply();
-       tell("已记住登录，下次可用系统验证解锁");
-      }else{
-       unlocked=new String(op.doFinal(Base64.getDecoder().decode(pref.getString(prefix+"encrypted",""))),StandardCharsets.UTF_8);
-       signalLogin("unlocked");
-      }
-     }catch(Exception ex){forgetLogin();signalLogin("forgot");tell(saving?"保存失败，本次登录仍有效":"请重新输入管理密码");}
-    }
-   });
-  }catch(Exception ex){prompt=null;if(!saving)signalLogin("manual43");tell(saving?"未保存密码，请检查系统锁屏设置":"快捷登录不可用，请输入管理密码");}
+    kg.init(new KeyGenParameterSpec.Builder(next,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+      .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
+    op.init(Cipher.ENCRYPT_MODE,kg.generateKey());
+    op.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
+    String blob=Base64.getEncoder().encodeToString(op.doFinal(save.getBytes(StandardCharsets.UTF_8)));
+    pref.edit().putString(prefix+"encrypted",blob).putString(prefix+"iv",Base64.getEncoder().encodeToString(op.getIV())).apply();
+    try{ks.deleteEntry(alias);}catch(Exception ignored){}
+    tell("已开启自动登录");
+   }else{
+    if(!ks.containsAlias(next)){signalLogin("forgot");tell("首次开启自动登录，请输入一次管理员密码");return;}
+    op.init(Cipher.DECRYPT_MODE,ks.getKey(next,null),new javax.crypto.spec.GCMParameterSpec(128,Base64.getDecoder().decode(pref.getString(prefix+"iv",""))));
+    op.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
+    unlocked=new String(op.doFinal(Base64.getDecoder().decode(pref.getString(prefix+"encrypted",""))),StandardCharsets.UTF_8);
+    signalLogin("unlocked");
+   }
+  }catch(Exception ex){unlocked=null;signalLogin("forgot");tell(saving?"未保存密码，本次登录仍有效":"请重新输入管理密码");}
  }
  Drive drive;
  void closePanel(){if(web!=null)web.setKeepScreenOn(false);gen++;drive=null;unlocked=null;if(prompt!=null){CancellationSignal old=prompt;prompt=null;old.cancel();}stageAuth=null;stageId=null;if(port!=null){port.close();port=null;}if(web!=null){WebView v=web;web=null;v.stopLoading();((ViewGroup)v.getParent()).removeView(v);v.destroy();}}
  void home(String note,boolean auto){
  closePanel();palette();launching=false;entry=null;away=0;ScrollView sc=new ScrollView(this);screen=new LinearLayout(this);screen.setOrientation(1);screen.setPadding(d(23),d(30),d(23),d(24));sc.addView(screen);attach(sc);
- TextView brand=text("Violet    7.1",23,-1,0);
+ TextView brand=text("Violet    7.2",23,-1,0);
  brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
  brand.setPadding(d(20),d(21),d(20),d(8));
  GradientDrawable head=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff142847,0xff135675});
@@ -218,8 +198,8 @@ public class Main extends Activity{
   disclosure("手动连接热点",manual);
   security=screen.getChildCount();
   option("start43","打开应用时智能连接",true);
-  option("strong43","快捷登录仅用强生物识别",false);
-  text("勾选记住登录后，可用指纹等系统验证进入。仅用强生物识别时不提供锁屏密码备用，仍可手动输入管理密码。",14,slate,15);
+
+  text("自动登录后，任何能使用已解锁手机的人都可管理红米。清除相应密码可关闭自动登录。",14,slate,15);
   text("热点  ·  "+saved,15,ink,5);
   if(pref.contains("remotePin"))text("私网  ·  "+pref.getString("remoteHost",""),15,ink,5);
   text("热点证书 SHA-256",13,slate,4);

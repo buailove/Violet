@@ -271,6 +271,7 @@ s=s.replace('</style>','header .brand .logo{background:linear-gradient(163deg,#f
 s=s.replace('</style>',Path('scene66.css').read_text()+'</style>',1)
 s=s.replace('function logout(){','function logout(){window.reset66?.();',1)
 s=s.replace('</script>',Path('scene66.js').read_text()+'</script>',1)
+s=s.replace('id="remember" style','id="remember" checked style').replace('记住登录</label>','记住登录并自动进入首页</label>').replace('热点和远程密码分别加密保存，下次通过系统验证登录。','热点和远程分别加密保存。已解锁手机可直接管理红米，请仅在个人手机开启。').replace('使用指纹或系统验证','重试自动登录').replace('正在验证身份…','正在自动登录…').replace('后台自动锁定','后台会话超时').replace('在所选时间内切回应用可继续操作。共用手机建议保留 2 分钟。','超时后重新连接。已开启自动登录时无需再次输入密码。').replace('Violet 7.1','Violet 7.2').replace('客户端 7.1','客户端 7.2').replace('<em>7.1</em>','<em>7.2</em>')
 Path("assets/panel.html").write_text(s)
 
 qr=s[s.index('function wifiQr48('):s.index('let busy48=false')]

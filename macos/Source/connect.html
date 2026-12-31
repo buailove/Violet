@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Violet · 连接红米</title><script src="/bridge.js"></script>
+<style>
+*{box-sizing:border-box}body{--bg:#f1f4fa;--ink:#17243a;--muted:#556780;--paper:white;--line:#dae1ee;--blue:#245ad6;--bad:#bd3535;margin:auto;padding:24px 5vw;max-width:1220px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+@media(prefers-color-scheme:dark){body{color-scheme:dark;--bg:#10141e;--ink:#edf4ff;--muted:#b2bdd2;--paper:#1b2333;--line:#35445a;--blue:#86b5ff;--bad:#ffa68f}}
+header,main,.check,.mode{display:flex;align-items:center;gap:12px}header{font-size:22px;font-weight:650}header button{margin-left:auto}main{margin:7vh auto;gap:6%;justify-content:center}aside{width:37%}section{width:54%;padding:30px;background:var(--paper);border-radius:26px;box-shadow:0 14px 48px #1233650a}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.04em;margin:22px 0 6px}h2{margin:0 0 20px}p,small,details{color:var(--muted)}small,details{font-size:14px}button,input,textarea{font:inherit;border:none;border-radius:12px;background:var(--bg);color:inherit;padding:12px}button{cursor:pointer;font-weight:550;min-height:46px}button:hover{filter:brightness(.96)}header button{font-size:15px;color:var(--muted)}input:not([type=checkbox]),textarea{width:100%;border:1px solid var(--line);margin:6px 0 0}textarea,code{font:15px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}textarea{resize:vertical;min-height:82px}label{display:block;margin-top:18px;font-weight:550}.mode{background:var(--bg);padding:4px;border-radius:15px;gap:4px}.mode button{flex:1;font-size:15px;color:var(--muted)}button[aria-pressed=true]{background:var(--paper);color:var(--blue);box-shadow:0 2px 6px #12264715}#go{width:100%;background:#285dda;color:white;margin-top:20px}#go:disabled{opacity:.65}.check{font-size:14px;gap:6px;font-weight:400}input[type=checkbox]{width:18px;height:18px;accent-color:#285dda}summary{cursor:pointer;color:var(--blue);padding:7px 0}code{display:block;padding:12px;background:var(--bg);border-radius:12px;user-select:all}#err{color:var(--bad);margin-bottom:0}#err:empty{display:none}#tip{display:block;margin-top:6px}.logo{display:inline-grid;place-items:center;border-radius:30%;background:linear-gradient(163deg,#ffffff52,#ffffff12 43%,transparent 44%),radial-gradient(circle at 83% 100%,#55f8ff70,transparent 46%),linear-gradient(135deg,#9164ff -25%,#414de8 50%,#007eca 125%);box-shadow:inset 0 1px 1px #ffffff66;width:40px;height:40px}.logo svg{width:100%;height:100%}aside svg{width:100%;max-width:310px}#saved button{font-size:14px;min-height:36px;margin:6px 4px 0 0;color:var(--blue);padding:4px 10px}
+@media(max-width:780px){main{display:block;margin:18px auto}section,aside{width:100%}aside svg,aside h1{display:none}section{padding:20px}body{padding:14px 4vw}}
+[hidden]{display:none!important}#known{padding:14px 16px;border-radius:14px;background:var(--bg);margin-top:16px}#known b{color:var(--blue)}#known button{padding:0;min-height:32px;font-size:14px;color:var(--muted);text-decoration:underline}#progress{padding:20px 0;color:var(--blue)}#saved:empty{display:none}details{margin-top:5px}button:disabled{opacity:.55}
+</style>
+<header><span class="logo"><svg viewBox="18 18 72 72" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 44 Q54 24 78 44 M38 54 Q54 41 70 54" stroke="white" stroke-width="6.8"/><path d="M46 64 L54 74 62 64" stroke="#8DFFE4" stroke-width="7.2"/></svg></span> Violet <small>macOS</small><button onclick="stopViolet()">退出应用</button></header>
+<main><aside><svg viewBox="0 0 320 143" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="74" height="127" rx="14"/><path d="M36 122h18"/><rect x="166" y="22" width="146" height="100" rx="11"/><path d="M223 112h32"/><g stroke="#5274f0" stroke-width="6"><path d="M102 64q22-19 44 0M110 74q14-12 28 0M118 84l6 7 6-7"/></g></svg><h1>连接你的红米</h1><p id="intro">先让一加平板连上红米热点，再核对网关和证书指纹。</p><small>Redmi Note 7 Pro　·　HTTPS 8444</small></aside>
+<section><h2>设备连接</h2><div id="progress" role="status">正在读取本机绑定…</div><div id="fields" hidden><div class="mode"><button id="local" aria-pressed="true">热点直连</button><button id="tail" aria-pressed="false">Tailscale 私网</button></div>
+<form id="bind"><label><span id="address">红米热点网关</span><input id="ip" required autocomplete="off" placeholder="输入 IPv4 地址"></label><div id="saved"></div>
+<div id="known" hidden><b>✓ 已保存证书指纹</b><br><small>每次连接都会自动核对，无需再次填写。</small><br><button id="change" type="button">重新绑定</button></div><div id="proof"><label>证书指纹 <small>SHA-256</small><textarea id="pin" spellcheck="false" autocomplete="off" rows="2" placeholder="粘贴红米返回的 64 位指纹"></textarea></label><small id="tip"></small>
+<details><summary>如何获取指纹？</summary><div id="how"></div><code id="command"></code></details></div>
+<label class="check"><input type="checkbox" id="save" checked>在平板上记住地址和指纹</label><p id="err" role="alert"></p><button id="go">验证并连接</button></form></div></section></main>
+<script>
+const el=id=>document.getElementById(id),ip=el('ip'),pin=el('pin'),err=el('err')
+let remote=false,info={saved:[]},busy=false
+const overlay=s=>/^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(s)
+function update(){
+ const addr=ip.value.trim();err.textContent=''
+ const known=info.saved.includes(addr)
+ el('known').hidden=!known;el('proof').hidden=known
+ el('go').textContent=known?'连接红米':'验证并连接'
+ el('tip').textContent='请从可信设备取得证书指纹，切勿填写管理密码。'
+ el('command').hidden=remote
+ el('command').textContent=/^\d{1,3}(\.\d{1,3}){3}$/.test(addr)?"su -c 'cat /data/adb/violet_web/cert-"+addr+".txt'":'先填写红米热点网关'
+}
+function select(v){
+ remote=v;pin.value=''
+ el('local').setAttribute('aria-pressed',!v);el('tail').setAttribute('aria-pressed',v)
+ el('address').textContent=v?'红米 Tailscale IPv4':'红米热点网关'
+ el('intro').textContent=v?'两端需在同一私网，红米需已授权这台平板。更换授权会替换原主力手机。':'先让一加平板连上红米热点，再核对网关和证书指纹。'
+ el('how').textContent=v?'先通过热点登录，在「更多」的远程管理中检测私网，记录红米私网指纹。':'在红米本机终端或已授权的 Bugjaeger 中运行下方只读命令。'
+ const list=info.saved.filter(s=>overlay(s)===v);ip.value=(!v&&list.includes(info.gateway)&&info.gateway)||(list.includes(info.last)&&info.last)||list[0]||(!v&&info.gateway)||''
+ el('saved').replaceChildren(...(list.length>1?list:[]).map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{ip.value=s;pin.value='';update()};return b}))
+ update()
+}
+ip.oninput=()=>{pin.value='';update()};el('local').onclick=()=>select(false);el('tail').onclick=()=>select(true)
+el('change').onclick=()=>{el('known').hidden=true;el('proof').hidden=false;pin.focus();err.textContent='只有新指纹验证成功后才会替换原记录。'}
+function loading(v){
+ busy=v;el('fields').hidden=v;el('progress').hidden=!v
+}
+async function bind(){
+ if(busy)return
+ const addr=ip.value.trim()
+ if(overlay(addr)!==remote){err.textContent='地址与连接方式不符，请检查 IP。';return}
+ const digest=pin.value.replace(/[\s:]/g,'')
+ if(!el('proof').hidden&&!/^[0-9A-Fa-f]{64}$/.test(digest)){err.textContent='首次绑定或更换证书时，请粘贴红米上的 64 位指纹。';return}
+ el('progress').textContent='正在验证已选设备 · '+addr
+ loading(true)
+ try{
+ const v=await (await fetch('/bind',{body:JSON.stringify({ip:addr,pin:digest,save:el('save').checked})})).json()
+ if(v.error){err.textContent=v.error;loading(false);return}
+ if(!v.saved)await violetConfirm('连接已验证，但写入本机绑定失败。下次可能需重新绑定。')
+ sessionStorage.device=v.id;sessionStorage.peer=addr;location.replace('/panel')
+ }catch{loading(false);err.textContent='连接已断开，请重新启动应用。'}
+}
+el('bind').onsubmit=e=>{e.preventDefault();bind()}
+fetch('/info').then(r=>r.json()).then(v=>{
+ info=v
+ const pick=v.saved.includes(v.gateway)?v.gateway:v.saved.includes(v.last)?v.last:v.saved.length===1?v.saved[0]:''
+ select(!!pick&&overlay(pick));loading(false)
+ if(pick&&!location.search.includes('manual=1')){ip.value=pick;update();bind()}
+}).catch(()=>{el('progress').textContent='无法读取绑定，请关闭窗口后重试。'})
+</script></html>

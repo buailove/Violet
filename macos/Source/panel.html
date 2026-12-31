@@ -1,0 +1,1995 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Violet · 红米网络</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f8;--paper:#fff;--ink:#1c1e26;--dim:#646b7d;--line:#e9ebf1;--blue:#306bf4;--mint:#08846f;--soft:#eef3ff;--bad:#c34238}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0d11;--paper:#1c1d23;--ink:#f7f7fc;--dim:#aaafbf;--line:#30313b;--blue:#82a7ff;--soft:#232f49;--mint:#48d8b2;--bad:#ff887b}}
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 22px 60px;max-width:1080px;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.flex,h2{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.7px;font-weight:650}.logo{width:36px;height:36px;display:grid;place-items:center;background:#306bf4;border-radius:12px;color:white}
+small,p,label,footer{color:var(--dim);font-size:13px;line-height:1.65}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-1.4px;margin:34px 0 5px}h2{font-size:18px;margin:0 0 12px}p{margin:6px 0 14px}
+section{padding:23px 24px;border-radius:24px;background:var(--paper);box-shadow:0 3px 16px #0a183407,0 1px 2px #00000005;min-width:0}
+button,input{font:inherit;color:inherit;border:0;background:var(--bg);padding:11px 14px;border-radius:13px}button{cursor:pointer;color:var(--blue);font-weight:540;font-size:14px}button:hover{filter:brightness(.94)}button:disabled{opacity:.48}button.primary{background:#306bf4;color:white}input{min-width:0}input[type=number]{width:78px}button.danger{color:var(--bad)}.row{padding:15px 0;border-top:1px solid var(--line)}.row:last-child{padding-bottom:0}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:22px 0}.wide{grid-column:1/-1}.pill{font-size:12px;border-radius:16px;background:var(--soft);color:var(--blue);padding:6px 12px}.good{color:var(--mint)}.warn{color:var(--bad)}.nums{display:grid;grid-template-columns:1fr 1fr;margin:22px 0 12px}.nums b{font-size:30px;letter-spacing:-1px}b{font-weight:600}
+#chart{width:100%;height:164px;display:block}.switch{height:29px;width:50px;min-width:50px;background:var(--line);padding:3px;border-radius:30px}.switch:before{content:"";display:block;width:23px;height:23px;box-shadow:0 1px 4px #0003;border-radius:50%;background:#fff;transition:transform .2s}.switch[aria-checked=true]{background:#32bd68}.switch[aria-checked=true]:before{transform:translateX(21px)}
+meter{display:block;width:100%;height:11px;margin:6px 0 14px}meter::-webkit-meter-bar{background:var(--line);border:0}meter::-webkit-meter-optimum-value{background:var(--blue);border-radius:10px}
+#login{max-width:390px;margin:14vh auto}#login input,#login button{width:100%;margin-top:12px}#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:20px;width:max-content;max-width:92vw;z-index:4}footer{text-align:center}#power{font-size:29px;letter-spacing:-1px}.limits{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.limits button{margin-left:auto}.light{font-weight:400;font-size:13px;color:var(--dim)}
+@media(max-width:760px){body{padding:20px 14px 44px}.grid{grid-template-columns:1fr;gap:12px}section{padding:20px;border-radius:21px}.nums b{font-size:25px}#chart{height:135px}.brand small{display:none}.row{font-size:14px}}
+nav{display:flex;padding:4px;border-radius:15px;background:var(--line);margin:22px 0 15px;max-width:470px;gap:3px}nav button{flex:1;background:transparent;color:var(--dim);font-weight:550;transition:background .18s}nav .sel{background:var(--paper);color:var(--ink);box-shadow:0 1px 6px #1111}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 -4px}.quick div{padding:18px 21px;border-radius:19px;background:var(--paper)}.quick b{display:block;font-size:23px;letter-spacing:-.5px;margin-top:6px}
+#hot{padding:15px 18px;background:#ffb41a29;border-radius:17px;color:var(--bad);margin-top:18px}
+#meterBox{background:linear-gradient(145deg,var(--soft),var(--paper) 86%)}
+#meterBox .nums b{font-size:clamp(26px,5vw,38px)}
+.rings{display:flex;gap:12px;margin:18px 0}.rings div{flex:1;text-align:center}.rings b{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:min(92%,104px);margin:0 auto 6px;border-radius:50%;background:radial-gradient(closest-side,var(--paper) 82%,transparent 84%),conic-gradient(var(--tone) var(--angle),var(--line) 0);font-size:17px}
+.field{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:14px 0}.field input,.field label,select{min-width:0;flex:1 1 200px}select{background:var(--bg);padding:12px;border:none;color:var(--ink);font-size:15px;border-radius:13px;width:100%}
+input[type=checkbox]{width:23px;height:23px;accent-color:var(--blue)}#policy .row span{overflow-wrap:anywhere}dialog{border:none;background:var(--paper);color:var(--ink);width:min(92vw,420px);padding:24px;border-radius:25px}dialog::backdrop{background:#10162a66;backdrop-filter:blur(6px)}dialog label{display:block;margin:12px 0}dialog input:not([type=checkbox]){display:block;width:100%;margin-top:4px}#policyMsg{color:var(--bad)}[hidden]{display:none!important}button:focus-visible{outline:3px solid var(--blue)}.row label{min-width:0}#clock{display:block;margin-top:6px}
+@media(max-width:580px){.quick{gap:7px}.quick div{padding:13px 10px;border-radius:15px}.quick b{font-size:16px}.quick small{font-size:12px}.field>*{width:100%}nav button{padding:10px 6px}button{font-size:13px;padding:11px 12px}#store{max-width:114px}.row{gap:7px}input,select{font-size:16px}.nums b{letter-spacing:-1.4px}}
+nav{position:sticky;top:6px;z-index:3;box-shadow:0 2px 10px #0000000a}
+#lost,.sync{background:var(--soft);border-radius:18px;padding:16px 18px}#lost{margin-top:14px}
+.sync button{flex-shrink:0}.sync small{display:inline-block;margin-top:4px}
+button:disabled{opacity:.52}#meterBox .flex{flex-wrap:wrap;gap:4px 12px}
+#aghMsg,#clashMsg{margin:0;overflow-wrap:anywhere}.field input{min-width:0}
+.rings b{font-size:clamp(15px,4vw,20px)}.row small{text-align:right}
+@media(max-width:580px){body{padding:18px 14px 40px}h1{margin-top:21px}section{padding:18px}.rings{margin:14px 0}.quick b{font-size:clamp(14px,4vw,18px)}nav button{min-height:40px}.field{gap:8px}}
+:root[data-mode="light"]{color-scheme:light;--bg:#f2f4fa;--paper:#fff;--ink:#171d32;--dim:#57617a;--line:#e5e9f3;--blue:#375de1;--mint:#087566;--soft:#edf2ff;--bad:#ba293d}
+:root[data-mode="dark"]{color-scheme:dark;--bg:#0b0f19;--paper:#171d2a;--ink:#eef2ff;--dim:#adb9cf;--line:#283145;--blue:#9cbaff;--mint:#73e2ca;--soft:#212f52;--bad:#ff8b99}
+body{max-width:960px}header{gap:6px}.brand{margin-right:auto}.logo{background:linear-gradient(145deg,#8362f3,#385add)}#theme,#logout{padding:9px;background:var(--paper);border:1px solid var(--line)}
+nav{position:sticky;top:6px;z-index:3;max-width:100%;margin:16px 0 12px;box-shadow:0 5px 14px #101e4309}nav button{padding-inline:3px}
+#routebox{background:radial-gradient(ellipse at 100% 0,#395d80,transparent 67%),linear-gradient(125deg,#29285c,#192635);color:#fff;position:relative;overflow:hidden;isolation:isolate;padding:20px 22px}
+#routebox svg{position:absolute;right:-22px;top:-24px;width:190px;height:190px;opacity:.43;z-index:-1}
+#routebox small{color:#d5ddff}#routebox strong{display:block;font-size:28px;letter-spacing:-.8px;margin:4px 0 8px}#routebox button{background:#11193680;color:#abf9eb;border:1px solid #a5efe94d;border-radius:30px;padding:7px 13px}#routebox .flex{margin-top:8px}
+#slot{font-size:14px;color:#bededc}.quick{margin:12px 0 0}.grid{margin-top:12px}.row b{overflow-wrap:anywhere;text-align:right}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.duo div{border-radius:17px;background:var(--soft);padding:14px}.duo b{display:block;font-size:20px;margin-top:5px}
+#trend{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:18px 0 12px}#trend button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:9px;padding:8px 0;background:transparent;min-width:0}#trend button[aria-pressed=true]{background:var(--soft)}#trend i{display:block;width:14px;background:linear-gradient(#7194ff,#5962dc);border-radius:8px}#trend small{font-size:11px}#trend button:last-child i{background:var(--mint)}
+#file31{width:100%;font-size:13px}#upload31{margin-top:10px}#result31{overflow-wrap:anywhere}#vtime{margin-top:10px;display:block}#old31{color:var(--blue)}#event31{margin-bottom:12px}
+@media(max-width:500px){#routebox{padding:16px}#routebox svg{width:145px;right:-26px;top:-45px}.limits input[type=number]{width:66px}.row{flex-wrap:wrap}.duo b{font-size:17px}#clock{max-width:125px}#theme,#logout{font-size:12px}.brand{font-size:18px}}
+nav .sel{background:var(--blue);color:var(--bg);box-shadow:none}:root[data-mode=light] nav .sel{color:#fff}#theme{min-width:62px}.row>span{overflow-wrap:anywhere}nav button{transition:none}
+#plan4{margin-top:12px}#plan4 .quotaLine{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:12px 0}
+#planBar{height:100%;border-radius:inherit;background:var(--mint)}
+#balance4{font-size:22px;font-weight:650;letter-spacing:-.6px}#edit4{padding:9px 12px}
+#planForm{margin-top:15px}#planForm input{width:100%;margin:6px 0 12px}#planForm label{display:block;font-size:14px}
+#filter4{width:100%;margin-bottom:10px}#policy .row button{flex-shrink:0}#log4 div{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:760px){
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+nav{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:580px;margin:auto;background:var(--paper);border:1px solid var(--line);padding:5px;border-radius:22px;box-shadow:0 6px 28px #07122925}
+nav button{min-height:46px;border-radius:16px}#toast{bottom:90px}#routebox{margin-top:14px}#plan4{padding:16px}#plan4 .flex{flex-wrap:wrap}
+}
+#routebox{background:radial-gradient(ellipse at 92% 8%,#196566,transparent 68%),linear-gradient(135deg,#162755,#131e36);border-radius:24px}
+#routebox svg{opacity:.18}
+#signal42{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 4px;color:#a3f8e4;font-size:14px}
+#bars42{display:inline-flex;align-items:end;height:18px;gap:3px}
+#bars42 i{width:5px;border-radius:3px;background:currentColor;opacity:.22}
+#bars42 i.on{opacity:1}
+#signalText{font-weight:600}
+#heat42{display:flex;align-items:end;height:50px;gap:3px;margin:12px 0}
+#heat42 i{flex:1;max-width:24px;background:var(--mint);border-radius:4px}
+#peerRows .row{align-items:flex-start;flex-wrap:wrap}
+#peerRows b{overflow-wrap:anywhere}#peerRows span{display:block;color:var(--dim);font-size:13px;line-height:1.7}
+#profiles42{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#profiles42 button{background:var(--soft);padding:10px 12px}
+#profiles42 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#heatText{display:block;margin-bottom:14px}
+#routebox .flex{flex-wrap:wrap}
+@media(max-width:480px){h1{font-size:25px;margin:17px 0 10px}#routebox strong{font-size:26px}#routebox{padding:17px}#routebox .flex{gap:6px}#ports31{font-size:12px}}
+#subscriptions label{display:block;margin:16px 0 6px;font-size:14px;color:var(--dim)}
+#subscriptions input,#subscriptions select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:6px 0}
+#subDetails,#subMsg{overflow-wrap:anywhere;line-height:1.65;font-size:14px}
+#subActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#subActions button{flex:1;white-space:nowrap}
+#subMsg:empty{display:none}
+#agTools{min-width:0;overflow-wrap:anywhere}#agTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0}
+#agTabs button{padding:10px 0;font-size:14px}#agTools fieldset{min-width:0;padding:0;margin:0;border:none}#agTools label{display:block;color:var(--dim);font-size:14px;margin:12px 0}
+#agTools :is(select,input:not([type=checkbox]),textarea){width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:6px}
+#agTools textarea{font:inherit;color:inherit;background:var(--bg);padding:12px;border:1px solid var(--line);border-radius:14px}
+#agTools .agRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#agBody article{padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}#agBody article small{display:block;margin-top:5px}
+#agNums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}#agNums div{padding:14px;background:var(--bg);border-radius:16px}#agNums b{display:block;font-size:21px;margin-top:5px}
+#agMsg{font-size:14px;margin-top:12px;color:var(--dim)}#agTools input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+:root{--edge:color-mix(in srgb,var(--dim) 12%,transparent)}
+body{max-width:1020px;letter-spacing:.01em}
+section,.quick>div,#link28{border:1px solid var(--edge);box-shadow:0 5px 20px #13234705;border-radius:22px}
+h1{letter-spacing:-.04em}h2{letter-spacing:-.02em}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{min-height:40px}button.switch{min-height:0}
+nav button.sel{background:linear-gradient(120deg,#405ee7,#306ff4);color:white}
+#routebox,.apHead{background:radial-gradient(ellipse at 100% 0,#146865,transparent 66%),linear-gradient(125deg,#292961,#152440);color:white}
+#ap48{padding:0;overflow:hidden}
+.apHead{display:flex;justify-content:space-between;padding:20px 22px;align-items:center;gap:8px}
+.apHead small{color:#9deadc;letter-spacing:2px;font-size:11px;font-weight:650}
+.apHead h2{display:block;margin:7px 0;font-size:25px;overflow-wrap:anywhere;white-space:pre-wrap}
+.apHead div{min-width:0}.apHead span{font-size:13px;color:#d3dff9}.apHead svg{width:58px;flex-shrink:0;color:#85e4d4}
+.apActions,.line48,.options48{display:flex;gap:8px;align-items:center}
+#ap48>.apActions{padding:15px}.apActions button{flex:1;padding:12px 4px;font-size:14px}
+#edit48,#share48{padding:0 18px 18px}#edit48>label:not(.row){display:block;margin-bottom:13px}
+#edit48 input:not([type=checkbox]),#edit48 select{display:block;width:100%;min-width:0;background:var(--bg);border:1px solid var(--edge);color:var(--ink);border-radius:12px;padding:12px 10px;font-size:15px;margin-top:5px}
+#edit48 input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+#edit48 small{float:right}#see48{flex-shrink:0}#save48{flex:2}
+.options48 label{min-width:0;flex:1}
+#share48{text-align:center}#share48 b{display:block;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px}#share48 small{display:block;margin-bottom:8px}
+#code48{width:min(260px,100%);height:auto;border-radius:12px;image-rendering:pixelated}
+#msg48:not(:empty){color:var(--dim);padding:0 18px 16px;font-size:14px;line-height:1.6}
+#trial48{margin-top:14px;background:var(--paper);border:2px solid var(--blue);border-radius:18px;padding:16px}
+#trial48 p{margin-bottom:8px}
+@media(max-width:420px){.apActions button{font-size:13px}#ap48>.apActions{gap:5px;padding:12px 10px}.apHead{padding:17px}.brand{font-size:18px}#logout,#theme{font-size:12px}.apHead svg{width:44px}}
+#smart49 .homeTop{padding:17px 16px;background:linear-gradient(120deg,#242955,#145960);border-radius:17px;color:white}
+#smart49 .homeTop small{color:#abe8df}#smart49 .homeTop b{display:block;font-size:21px;overflow-wrap:anywhere;margin:5px 0}
+#net49{display:block;width:100%;max-width:100%;font:inherit;padding:12px;margin:7px 0;color:var(--ink);border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+#smart49 .apActions{flex-wrap:wrap}#smart49 .apActions button{flex:auto;padding:12px}
+#smart49 p{margin:12px 0}#msg49{display:block;margin-top:10px;overflow-wrap:anywhere}
+#diag51 b{max-width:68%;text-align:right;overflow-wrap:anywhere}#diag51 small{display:block;margin-top:8px}#diag51 h2 small{margin:0;font-size:13px}
+#run51{width:100%;margin:14px 0 4px}#result51{white-space:pre-line;overflow-wrap:anywhere;background:var(--bg);padding:15px;border-radius:16px;margin-top:12px;font-size:14px;line-height:1.85}
+#ports31{overflow-wrap:anywhere}:root[data-mode=oled]{color-scheme:dark;--bg:#000;--paper:#0c0c0e;--ink:#fafafa;--dim:#b6bdc9;--line:#27282b;--soft:#121823;--blue:#95baff;--mint:#70e1c0;--bad:#ff9090}
+:root[data-mode=oled] body{background:#000}
+#fields60{padding:0;border:0;margin:0;min-width:0}
+#fields60 summary{padding:16px 0;font-weight:600;cursor:pointer}
+#fields60 details{border-top:1px solid var(--line);padding-bottom:6px}
+#fields60 input[type=number]{width:85px}
+#setup60 small,#display60 small,#q60 small,#trend60 small,#clients60 small,#delay60{display:block;margin:10px 0;line-height:1.65;overflow-wrap:anywhere}
+.metrics60{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
+.metrics60 div{background:var(--bg);border-radius:15px;padding:13px 8px;color:var(--dim);font-size:12px;text-align:center}
+.metrics60 b{display:block;font-size:16px;margin-top:5px;color:var(--ink)}
+#bars60 .row{background:linear-gradient(to right,var(--mint) var(--pct),var(--line) 0) bottom/100% 4px no-repeat;padding-bottom:14px}
+#rates60{color:var(--dim);font-size:14px}#rates60 span{overflow-wrap:anywhere}
+#span60,#order60,#Hour60{width:auto;max-width:55%;font-size:14px}
+#setup60 h2,#trend60 h2,#q60 h2,#clients60 h2{flex-wrap:wrap}
+#trend60,#setup60,#q60,#clients60,#display60{margin-top:14px}
+#fields60 input[type=checkbox]{width:24px;height:24px;flex-shrink:0}
+#rates60 .row{gap:8px;flex-wrap:wrap}#rates60 .row>span{flex:1;min-width:110px;overflow-wrap:anywhere}#rates60 .row small{margin:3px 0;font-size:12px}#rates60 button{padding:6px 10px;font-size:13px}#clients60 summary{cursor:pointer;color:var(--dim);font-size:13px;padding:10px 0}#clients60 h2{flex-wrap:wrap}
+#fields60 input[type=checkbox],label.row input[type=checkbox]{appearance:none;box-sizing:border-box;width:44px;height:26px;min-height:26px;flex:0 0 44px;border-radius:20px;padding:3px;border:none;background:#788493;cursor:pointer}
+#fields60 input[type=checkbox]:checked,label.row input[type=checkbox]:checked{background:#2563da}
+#fields60 input[type=checkbox]:before,label.row input[type=checkbox]:before{display:block;content:"";width:20px;height:20px;background:white;border-radius:50%}
+#fields60 input[type=checkbox]:checked:before,label.row input[type=checkbox]:checked:before{transform:translateX(18px)}
+#probe62{width:100%;margin-top:8px}#diag62{margin:12px 0 20px;padding:10px 13px;background:var(--bg);border-radius:16px}#diag62 .row{font-size:13px;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}#diag62 h3{font-size:15px;margin:14px 0 6px}
+#countpanel64,#window64{margin:12px 0;padding:12px 14px;background:var(--bg);border-radius:15px}
+#window64 .row{flex-wrap:wrap;gap:6px}
+#toggle64{width:100%}
+#countpanel64 h2{margin:0;flex-wrap:wrap;font-size:16px}
+.avg64{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avg64>div{padding:12px;background:var(--bg);color:var(--dim);font-size:13px;border-radius:14px}
+.avg64 b{display:block;color:var(--ink);font-size:18px;margin-top:6px}
+#setup60 .avg64 small{margin:4px 0 0;font-size:12px}
+#panel65{margin:16px 0;padding:14px;background:var(--bg);border-radius:16px}
+#panel65 button{width:100%;margin:8px 0;white-space:normal;height:auto;min-height:42px}
+#panel65 button[hidden]{display:none}
+#data65 .row{flex-wrap:wrap;gap:4px;overflow-wrap:anywhere}
+#msg65{display:block;color:var(--fg);overflow-wrap:anywhere}
+#hub70{padding:18px;border:1px solid var(--line);border-radius:22px;margin:14px 0;background:var(--card)}
+#hub70 [hidden],#hub70[hidden],#adv70[hidden]{display:none!important}
+#hub70 .row{gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+#hub70 button{min-height:42px;height:auto;white-space:normal;line-height:1.45}
+#hub70 details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#hub70 summary{cursor:pointer;font-weight:650;padding:8px 0}
+.hubgrid70{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#hub70 select,#hub70 input[type=number],#adv70 input{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+#hub70 input[type=checkbox]{flex-shrink:0}
+#hub70 fieldset{border:0;margin:0;padding:0;min-width:0}
+#hub70 .hero70{background:linear-gradient(120deg,#17345c,#12667b);color:#fff;border-radius:16px;padding:16px}
+#hub70 .hero70 small{color:#c0eee7;font-size:12px;letter-spacing:1px}
+#hub70 .hero70 b{display:block;font-size:21px;margin:5px 0}
+#feedback70,#signal70,#history70,#survey70{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+#hub70{background:var(--paper,var(--card));padding:14px}
+#hub70 .hero70{padding:14px 17px;border-radius:17px;background:linear-gradient(117deg,#10294b,#075565)}
+#hub70 .hero70 b{font-size:19px}
+#hub70 .hero70 span{font-size:13px;color:#d8e8f6}
+#hub70 .row{padding:10px 0}
+#hub70 details{padding:8px 0;margin-top:4px}
+#hub70 summary{padding:8px 0}
+#hub70 small,#rules72 small{font-size:13px;line-height:1.55}
+#hub70 .hubgrid70{gap:8px;margin:10px 0}
+#hub70 .hubgrid70 button,#rules72 button{background:var(--soft,var(--bg));color:var(--blue);border-radius:13px}
+#hub70 #refresh70{background:#245cca;color:white}
+#air72{margin-top:10px;color:#bff6ed;line-height:1.6;font-size:13px}
+#rules72 textarea,#rules72 input[type=time],#guestPanel72 select{display:block;width:100%;max-width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;font:inherit}
+#rules72 textarea{min-height:76px;font-size:14px}
+#rules72 button{padding:11px;min-height:44px;white-space:normal}
+#rules72 .row{flex-wrap:wrap}
+#rules72 small,#guestPanel72 small{display:block;margin:8px 0;float:none}
+#rulesMsg72,#pending72{overflow-wrap:anywhere}
+#rules72 [hidden],#rules72[hidden],#guestPanel72[hidden],#guestPanel72 [hidden]{display:none!important}
+#hub70 #quick72{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#quick72 button{flex:1;font-size:13px;padding:7px 4px;background:var(--soft,var(--bg));color:var(--blue);border-radius:13px}
+#hub70 #quick72[hidden]{display:none}
+#hub70 fieldset>details:not([open]){padding:2px 0}
+#home [hidden]{display:none!important}
+#home nav{display:flex;max-width:480px;padding:4px;border-radius:18px;gap:4px}
+#home nav button[data-tab]{flex:1;display:flex;flex-direction:row;gap:8px;min-height:43px;font-size:15px;border-radius:14px;align-items:center;justify-content:center}
+#home nav button.sel{background:var(--soft,var(--line));color:var(--blue)}
+#home #quick{display:grid;grid-template-columns:1.32fr 1fr .85fr 1fr;padding:12px 0;gap:0;margin:10px auto 0;border-radius:17px;background:var(--paper)}
+#home #quick>div{padding:0 2px;min-width:0;text-align:center;background:none;border:0;border-radius:0;box-shadow:none}
+#home #quick>div+div{border-left:1px solid var(--line)}
+#home #quick small{font-size:12px}
+#home #quick b{font-size:clamp(13px,3.65vw,18px);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+#tools74{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+#tools74 button,#more74>button,#daily74{background:var(--paper);border:1px solid var(--edge,var(--line));border-radius:16px}
+#tools74 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:clamp(12px,3.5vw,15px);padding:12px 0;color:inherit}
+#tools74 svg,#more74 svg{color:var(--blue);flex-shrink:0}
+#tools74 button:active,#more74>button:active{background:var(--line)}
+#more74>button{width:100%;display:flex;align-items:center;text-align:left;padding:14px;gap:14px;margin:9px 0;color:inherit;font-size:16px;font-weight:650}
+#more74>button small{display:block;margin-top:4px;font-size:12px;line-height:1.45;font-weight:400;color:var(--dim)}
+#more74>button i{margin-left:auto;margin-right:4px;width:8px;height:8px;flex:none;border-bottom:2px solid var(--dim);border-right:2px solid var(--dim);transform:rotate(45deg)}
+#more74>button[aria-expanded=true]{color:var(--blue);border-color:var(--blue)}
+#more74>button[aria-expanded=true] i{transform:rotate(225deg)}
+#more74 section,#more74 button[data-group74],#more74 #rules72{scroll-margin-top:9px}
+#more74 section{margin:10px 0}
+#home #routebox{padding:15px 17px 11px;margin-top:10px}
+#home #routebox strong{font-size:22px;margin:1px 0}
+#home #routebox .flex{margin-top:6px;padding-top:4px}
+#home #routebox>small:first-of-type{display:none}
+#home #chart{height:84px}
+#home #meterBox{padding:14px 16px;margin:10px 0}
+#home #meterBox details{margin:6px 0 0}
+#meterBox summary{color:var(--dim);font-size:13px;cursor:pointer}
+#daily74{padding:0 15px;margin:10px 0}
+#daily74 .row{border:0;padding:12px 0}
+#home .heading41{margin:10px 0}
+#home .heading41 h1{font-size:20px}
+#home #link28{margin:9px 0}
+#home .grid:empty{display:none}
+@media(min-width:740px){#home #chart{height:150px}#tools74 button{flex-direction:row;gap:12px}}
+#picker75{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:25px;padding:0;margin:auto auto max(10px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 20px));max-width:none;max-height:80vh;max-height:80dvh;overflow:hidden;box-shadow:0 15px 55px #06123430;font:inherit}
+#picker75[open]{display:flex;flex-direction:column}
+#picker75::backdrop{background:rgba(10,20,42,.42);backdrop-filter:blur(3px)}
+#picker75 .cap75{display:flex;align-items:center;gap:10px;padding:15px 16px 12px 20px;flex:none}
+#picker75 .cap75 strong{font-size:18px;flex:1}
+#picker75 .cap75 button{background:var(--bg);color:var(--dim);padding:0;width:40px;min-height:40px;border-radius:50%;font-size:23px;line-height:1}
+#picker75 .find75{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;margin:0 14px 10px;padding:0 12px;color:var(--dim);flex:none}
+#picker75 .find75[hidden]{display:none}
+#picker75 .find75 input{flex:1;width:0;min-width:0;background:none;color:var(--ink);border:none;outline:none;padding:10px 0;margin:0;font-size:16px;min-height:42px}
+#picker75 .find75:focus-within{box-shadow:inset 0 0 0 1px var(--blue)}
+#choices75{overscroll-behavior:contain;overflow:auto;padding:0 10px 10px;scroll-padding:10px;min-height:0}
+#choices75 button{width:100%;text-align:left;padding:11px 12px;display:flex;align-items:center;gap:12px;background:none;color:var(--ink);margin:0;border:none;min-height:49px;border-radius:16px;font-size:15px;font-weight:500;line-height:1.35}
+#choices75 button[aria-pressed=true]{color:var(--blue);background:var(--soft);font-weight:650}
+#choices75 button:active{background:var(--line)}
+#choices75 button:disabled{opacity:.45}
+#choices75 span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#choices75 small{display:block;float:none;font-size:12px;line-height:1.4;margin-top:4px;color:var(--dim);font-weight:400}
+#choices75 svg{flex:none;color:var(--dim)}
+#choices75 button[aria-pressed=true] svg{color:var(--blue)}
+#choices75 p{margin:18px;text-align:center;color:var(--dim);font-size:14px}
+@media(min-width:640px){#picker75{margin:auto}}
+@media(prefers-reduced-motion:no-preference){#picker75[open]{animation:reveal75 .16s ease-out}@keyframes reveal75{from{transform:translateY(18px);opacity:.65}}}
+#drive76 .hero76{background:radial-gradient(circle at 88% -30%,#4395a8,transparent 55%),linear-gradient(125deg,#14284f,#155575);color:white;padding:20px;border-radius:18px}
+#drive76 .hero76 small{color:#98e7e0;font-size:11px;letter-spacing:1.6px}
+#drive76 .hero76 h2{font-size:24px;margin:10px 0 6px;color:white}
+#capacity76{font-size:13px;color:#d9e7ff}
+#actions76{min-width:0;border:0;padding:0;margin:0 0 14px}
+#find76{width:100%;margin:12px 0}
+#tabs76{display:flex;gap:6px}
+#tabs76 button{flex:1;padding:8px 0;background:none;color:var(--dim)}
+#tabs76 button[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+#files76 article{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#files76 article span{flex:1 1 145px;min-width:0;overflow-wrap:anywhere;font-weight:600}
+#files76 article small{display:block;font-size:12px;font-weight:400;float:none;margin-top:5px}
+#files76 button{font-size:13px;padding:8px}
+#status76{font-size:14px;color:var(--dim)}
+#ap48{border:0;padding:0;background:var(--paper);border-radius:21px;overflow:hidden}
+#ap48 .apHead{background:linear-gradient(115deg,#132c50,#104569 61%,#126f70);border-radius:20px;padding:17px 18px;color:#fff}
+#ap48 .apHead svg{color:#92eedf;width:45px;opacity:.86}
+#ap48 .apHead small{letter-spacing:.09em;color:#a2eadd;font-size:12px}
+#ap48 .apHead h2{color:white;font-size:23px;margin:5px 0;line-height:1.28}
+#ap48 .apHead span{color:#d3e8f3;font-size:13px}
+#ap48>.apActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 12px;gap:7px}
+#ap48>.apActions button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;background:var(--bg);color:var(--ink);border:0;border-radius:15px;min-height:68px;padding:9px 2px;line-height:1.35}
+#ap48>.apActions svg{width:21px;height:21px;color:var(--blue)}
+#ap48 #qr48 svg{color:var(--mint)}
+#ap48>.apActions button:active{background:var(--soft)}
+#ap48 #edit48{padding:14px 15px 16px;border-top:1px solid var(--line)}
+#ap48 #edit48 label{color:var(--ink);font-size:14px;font-weight:550}
+#edit48 label small{font-weight:400;color:var(--dim);font-size:12px}
+#ap48 #edit48 input:not([type=checkbox]),#ap48 #edit48 select{margin-top:6px;border-radius:13px;min-height:46px;background:var(--bg);border:1px solid var(--line);padding:11px;font-size:15px}
+#ap48 #edit48 .line48{position:relative;display:block}
+#ap48 #edit48 #pass48{padding-right:60px}
+#ap48 #edit48 #see48{position:absolute;right:3px;top:3px;bottom:3px;background:transparent;color:var(--blue);font-size:14px;border:0;padding:0 11px}
+#ap48 #edit48 .options48{align-items:flex-start;gap:10px;margin-bottom:14px}
+#ap48 #edit48 details{border-top:1px solid var(--line);padding:0;margin:0}
+#ap48 #edit48 summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:51px;font-size:14px;font-weight:600}
+#ap48 summary::-webkit-details-marker{display:none}
+#ap48 summary:after{content:'';width:7px;height:7px;border-right:1.8px solid var(--dim);border-bottom:1.8px solid var(--dim);transform:rotate(45deg);margin:0 5px 3px 4px}
+#ap48 details[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#ap48 #edit48 summary small{float:none;margin-left:auto;font-size:12px;color:var(--dim);font-weight:400}
+#ap48 #edit48 details>small{display:block;float:none;line-height:1.65;margin:4px 0 12px;font-size:12px}
+#ap48 #edit48 details>label{display:block;margin-bottom:10px}
+#ap48 #edit48 .row{border-top:1px solid var(--line);margin:0;padding:12px 0}
+#ap48 #edit48 p{background:var(--bg);padding:11px 13px;font-size:12px;line-height:1.65;color:var(--dim);border-radius:13px;margin:0 0 12px}
+#ap48 #edit48 .apActions button,#guard63 button{min-height:46px;border-radius:14px;font-size:15px;font-weight:600;border:none}
+#ap48 #save48,#guard63 button.primary{background:#245cca;color:white}
+#ap48 #cancel48,#guard63 #no63{background:var(--soft);color:var(--blue)}
+#guard63{color:var(--ink);background:var(--paper);padding:21px;border:1px solid var(--line);border-radius:24px;margin:auto;width:min(392px,calc(100vw - 32px));max-height:88dvh;overflow:auto;box-sizing:border-box;box-shadow:0 24px 65px #05183125}
+#guard63::backdrop{background:rgba(7,20,40,.48);backdrop-filter:blur(3px)}
+#guard63 .intro63{display:flex;align-items:center;gap:13px}
+#guard63 .mark63{width:46px;height:46px;border-radius:15px;color:var(--blue);background:var(--soft);flex:none;display:grid;place-items:center}
+#guard63 .mark63 svg{width:24px;height:24px}
+#guard63 h2{margin:0 0 4px;line-height:1.35;font-size:19px;color:var(--ink);display:block}
+#guard63 #network63{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--dim)}
+#guard63 p{font-size:14px;line-height:1.65;margin:18px 0;color:var(--dim)}
+#guard63 .buttons63{display:grid;grid-template-columns:1fr 1.45fr;gap:10px}
+#guard63 [hidden]{display:none!important}
+#guard63 #share48{padding:0;margin:18px 0 0}
+#guard63 #secret48{padding:15px 10px;margin:0 0 12px;font:600 21px/1.4 monospace;color:var(--ink);border-radius:14px;background:var(--bg);white-space:break-spaces;overflow-wrap:anywhere}
+#guard63 #code48{background:white;width:min(240px,100%);height:auto;margin:0 auto 10px}
+#guard63 #hide48{width:100%;margin-top:13px}
+#guard63 .track63{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+#guard63 #remaining63{height:100%;background:var(--mint);transform-origin:left}
+#guard63 #count63{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#guard63[open]{animation:enter62 .17s ease-out}#remaining63{transition:transform .24s linear}}
+@media(max-width:355px){#ap48 #edit48 summary small{font-size:11px}#ap48 #edit48{padding-inline:11px}#guard63{padding:16px}}
+</style><script src="/bridge.js"></script><style>
+body{max-width:1190px}header .brand .logo{background:linear-gradient(163deg,#ffffff52,#ffffff12 43%,transparent 44%),radial-gradient(circle at 83% 100%,#55f8ff70,transparent 46%),linear-gradient(135deg,#9164ff -25%,#414de8 50%,#007eca 125%);box-shadow:inset 0 1px 1px #ffffff66}
+#old31,#setup41{display:none!important}button,input,select{min-height:44px}#login{margin-top:10vh;max-width:450px}#macPeer{color:var(--mint)}#remoteNote{user-select:text}#switchMac{color:var(--blue)}
+@media(min-width:920px){
+#more74:not([hidden]){display:grid;grid-template-columns:270px minmax(0,1fr);gap:8px 20px;align-items:start;grid-template-rows:repeat(7,82px) auto}
+#more74>[data-group74]{grid-column:1;margin:0;min-height:78px}
+#more74>[data-view]{grid-column:2;grid-row:1/9;min-width:0}
+#more74:has(>[data-view]:not([hidden]))>[aria-expanded=true]{background:var(--soft);color:var(--blue)}
+#more74:not(:has(>[data-view]:not([hidden]))){grid-template-columns:1fr 1fr;grid-template-rows:auto}
+#more74:not(:has(>[data-view]:not([hidden])))>[data-group74]{grid-column:auto}
+#home nav{margin-inline:auto}#guard63{max-width:440px}}
+</style></head><body>
+<header><div class="brand"><span class="logo"><svg viewBox="18 18 72 72" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 44 Q54 24 78 44 M38 54 Q54 41 70 54" stroke="white" stroke-width="6.8"/><path d="M46 64 L54 74 62 64" stroke="#8DFFE4" stroke-width="7.2"/></svg></span>Violet <small>6.7.1 · macOS</small></div><button id="theme">跟随系统</button><button id="logout" hidden>退出登录</button></header>
+<section id="login"><h2>登录红米管理面板</h2><p id="macPeer"></p><form id="form"><input type="password" id="pw" required placeholder="管理员密码" autocomplete="off" aria-label="管理员密码"><label style="display:flex;align-items:center;gap:9px;margin:15px 0"><input type="checkbox" id="remember67" style="width:19px;height:19px;min-height:0;margin:0">记住密码并自动登录</label><small>仅在个人平板上开启。已解锁的用户可以管理红米。</small><button class="primary">登录</button></form><p id="error" class="warn"></p><button id="forget67">忘记本设备密码</button><button id="switchMac">切换设备</button><button onclick="stopViolet()">退出应用</button></section>
+<main id="home" hidden><h1 id="title">网络概览</h1><div class="flex"><small id="caption"></small><span class="pill" id="sample"></span></div>
+<div id="trial48" hidden role="status"><b id="trialTitle48"></b><p id="note48"></p><div class="apActions"><button id="restore48">恢复原设置</button><button id="keep48" class="primary">确认保留</button></div></div><div id="lost" role="status" hidden>连接中断，当前显示上次数据。正在重连…</div><nav aria-label="主导航"><button class="sel" data-tab="0">首页</button><button data-tab="3">更多</button></nav>
+<div id="more74" hidden></div>
+<div data-view="0,4" class="wide"><div id="hub70" hidden>
+<div class="hero70"><small>VIOLET　/　控制中心</small><b id="mode70">网络与电源</b><span id="eta70"></span><div id="air72" hidden></div></div>
+<div id="tools79" hidden style="margin:14px 0">
+<b>红米维护</b>
+<div class="hubgrid70" style="margin:10px 0"><button id="wake79" class="primary">唤醒屏幕</button><button id="recover79">恢复热点</button>
+<button id="check79">查询执行结果</button><button id="reboot79" style="color:#d45046">重启红米</button></div>
+<button id="cancel79" hidden style="width:100%">取消待执行的重启</button>
+<small role="status" id="msg79">唤醒仅点亮屏幕，无法恢复已停止的屏幕共享。</small></div>
+<div id="quick72" hidden><button id="toAP72">热点</button><button id="toRules72">定时与提醒</button><button id="toLTE72">信号</button></div>
+<div class="hubgrid70"><button id="refresh70" class="primary">读取状态</button><button id="surveyBtn70">分析 Wi-Fi 信道</button></div>
+<small id="survey70"></small><div role="status" id="feedback70">读取后可设置双卡、共享及自动恢复。</div>
+<fieldset id="controls70" hidden>
+<details id="simPanel72"><summary>SIM 与移动网络</summary><div id="cards70"></div>
+<div class="hubgrid70"><button data-op70="apn70">红米 APN 设置</button><button data-op70="radio70">红米网络制式</button></div>
+<small>设置入口在红米屏幕打开。流量以系统移动网络记录估算，可能延迟。无权限时不显示用量。</small>
+<div class="hubgrid70"><label>卡 1 额度 · GiB<input id="q170" type="number" min="0" max="99999"></label><label>卡 2 额度 · GiB<input id="q270" type="number" min="0" max="99999"></label></div>
+<small>填 0 不设限，起算日沿用「更多 → 系统与电源」。保存双卡策略需两张有效 SIM。</small>
+<label class="row">首选上网卡<select id="primary70"><option value="1">SIM 1</option><option value="2">SIM 2</option></select></label>
+<label class="row">允许自动切卡<input id="Auto70" type="checkbox"></label>
+<label class="row">主卡稳定后回切<input id="Return70" type="checkbox"></label>
+<small>连续弱信号、断网或达到额度时尝试切卡，自动切换间隔至少 15 分钟。会中断连接且可能产生额外资费。不保证自动停用超额套餐。</small>
+</details>
+<details><summary>断网恢复与电源</summary>
+<div id="power70"></div><label class="row">监测模式<select id="profile70"><option id="adaptive72" value="3" disabled>智能 · 随使用状态调整</option><option value="0">沿用夜间和空闲设置</option><option value="1">常驻 · 正常采样</option><option value="2">外出 · 降低采样频率</option></select></label>
+<div id="bootBox78" hidden><label class="row">开机后恢复热点<input id="Boot7870" type="checkbox"></label>
+<small>从下次重启生效。开机 90 秒至 10 分钟内，解锁后检查一次。按当前加密热点名称开启或重开空闲热点，可能短暂中断连接。改名后请关闭保存再重新启用。暂停计划优先。</small></div>
+<label class="row">连续失败后修复网络<input id="Heal70" type="checkbox"></label>
+<label class="row">持续断网时允许整机重启<input id="Restart70" type="checkbox"></label>
+<small>需在「更多 → 系统与电源」开启外网检测。连续 3 轮无响应时请求网络重验，家庭 Wi-Fi 可尝试重新关联。连续 8 轮无响应且满足供电、熄屏、无已知接入设备和通话空闲等条件才会尝试重启，每 24 小时最多一次。重启后可能需要手动解锁。</small>
+<label class="row">记录并提醒新出现的设备<input id="Notify70" type="checkbox"></label><small>红米保留最近 24 条事件，含 MAC 地址。后台通知需在「更多 → 系统与电源」开启后台监测。</small>
+</details>
+<details><summary>USB 有线共享</summary><p id="usb70"></p>
+<div class="hubgrid70"><button data-op70="usbOn70">开启 USB 共享</button><button data-op70="usbOff70">关闭 USB 共享</button></div>
+<label class="row">插入数据线自动共享<input id="USB70" type="checkbox"></label>
+<small>按监测周期检测插入，需要系统提供 USB 连接状态。只连接可信电脑，开启后可能断开文件传输或调试并消耗流量。</small>
+<button data-op70="settings70">红米共享设置</button></details>
+<details id="record72"><summary>信号与运行记录</summary><small>最近 15 次 LTE 信号采样及物理小区编号，可能来自不同 SIM。</small><p id="signal70"></p><p id="history70"></p></details>
+<button class="primary" style="width:100%;margin-top:16px" id="save70">保存控制中心设置</button>
+</fieldset></div></div>
+<section id="smart49" class="wide" data-view="4">
+<h2>智能网络切换 <small class="pill" id="flag49">检测中</small></h2>
+<div class="homeTop"><small>家庭 Wi-Fi</small><b id="chosen49">未设置</b><span id="status49">到家优先 Wi-Fi，离家使用移动网络</span></div>
+<p>先在红米上连接一次家庭 Wi-Fi，保留自动连接。开启后会打开默认卡移动数据作为备用，可能产生流量费用。无需填写 Wi-Fi 密码。</p>
+<label id="pick49" hidden>红米已保存的加密网络<select id="net49"></select></label>
+<div class="apActions"><button id="list49">读取已存网络</button><button class="primary" id="enable49" hidden>开启切换</button><button class="danger" id="stop49" hidden>关闭切换</button></div>
+<small id="msg49" role="status"></small>
+<details><summary>切换规则</summary><p>请保持红米 Wi-Fi 和移动数据开启。离家后若没有其他 Wi-Fi，系统会使用移动网络。若已连其他已保存的 Wi-Fi，Violet 不强制断开。连接较弱时暂缓主动重连，实际热点上游见下方网络状态。关闭功能后保留系统网络开关。</p></details>
+</section>
+<section id="diag51" class="wide" data-view="4">
+<h2>热点线路 <small id="source51">等待采样</small></h2>
+<div class="row"><span>热点上游</span><b id="line51">—</b></div>
+<div class="row" id="obsrow63" hidden><span>IPv4 转发出口</span><b id="obs63">—</b></div><div id="window64" hidden><div class="row"><span>连续出口检测</span><b id="exit64">等待采样</b></div><small id="exitnote64"></small></div><div class="row"><span>最近切换</span><b id="when51">—</b></div>
+<button id="run51" class="primary">一键网络诊断</button>
+<small>只读检查红米的网络和转发规则，不切换线路。</small>
+<div role="status" id="result51" hidden></div>
+</section><section class="wide" id="q60" data-view="4">
+<h2>网络质量 <small id="qualityAt60">等待采样</small></h2>
+<div class="metrics60"><div>往返延迟<b id="ping60">—</b></div><div>丢包率<b id="loss60">—</b></div><div>检测状态<b id="online60">关闭</b></div></div>
+<small id="qualityNote60">可在「更多 → 系统与电源」启用外网检测。</small>
+</section>
+<section data-view="8" id="drive76" class="wide">
+<div class="hero76"><small>VIOLET　/　本地共享</small><h2>随身云盘</h2><span id="capacity76">连接红米热点后使用</span></div>
+<div class="row"><button id="refresh76">刷新</button><button id="switch76" class="primary" hidden>开启共享</button></div>
+<p role="status" id="status76">需要红米服务端 7.6 或更高版本。</p>
+<progress id="bar77" max="100" value="0" hidden style="width:100%;accent-color:var(--blue)"></progress><fieldset id="actions76" hidden>
+<div class="apActions"><button id="send76" class="primary">上传文件</button><button id="photos76">备份照片</button></div>
+<input id="browse76" multiple type="file" hidden>
+<input id="find76" type="search" placeholder="搜索文件名" aria-label="搜索文件名">
+<div id="tabs76"><button aria-pressed="true">全部</button><button aria-pressed="false">文件</button><button aria-pressed="false">照片</button></div>
+<div id="files76"></div>
+</fieldset>
+<small>仅限已登录的热点用户。所有管理员均可查看和删除，关闭共享保留文件，服务重启后需重新开启。退出登录不会关闭共享。</small>
+<details><summary>存储与备份说明</summary><p>文件存放在红米服务目录 shared76，清除服务数据或刷机可能丢失，请保留原件。照片需手动选择。每次最多 50 个，共享区最多 1000 个文件。可用空间已扣除系统预留的 1 GiB。大文件按 4 MiB 分片上传，短暂断线会自动重试。退出应用后需重选文件，未完成分片在 5 分钟后清理。超过 256 MiB 的下载请使用安卓客户端或支持直接保存的桌面浏览器。相同分类中内容重复会跳过，同名不同内容会分别保存。传输时请保持前台，避免同时升级或重启。</p></details>
+</section>
+<section class="wide" data-view="3" id="setup60">
+<h2>智能维护 <small id="state60">等待红米 6.0</small></h2>
+<div class="metrics60"><div>电池功率<b id="watts60">—</b></div><div>电池状态<b id="battery60">—</b></div><div>采样间隔<b id="interval60">—</b></div></div>
+<small id="source61"></small>
+<div id="average64" hidden><div class="avg64"><div>近 5 分钟<b id="five64">—</b><small id="five64note"></small></div><div>近 15 分钟<b id="quarter64">—</b><small id="quarter64note"></small></div></div>
+<small>电池侧平均功率。按电荷净变化估算时，充电期间仅反映电池净充入或放出的功率。</small></div>
+<button type="button" id="probe62" class="primary">一键底层诊断</button>
+<small id="why62">只读检查设备计数、电池和上游，不修改设置。</small>
+<div id="diag62" hidden></div><form id="form60"><fieldset id="fields60" disabled>
+<details open><summary>网络质量与自动恢复</summary>
+<label class="row">外网检测<input id="Probe60" type="checkbox"></label>
+<small>每分钟检测一次，消耗少量流量。223.5.5.5 和华为检测站可见出口 IP。</small>
+<label class="row">连续失败后扫描 Wi-Fi<input id="Recover60" type="checkbox"></label>
+<small>连续 3 轮无响应才扫描，间隔至少 10 分钟。</small>
+<label class="row">家庭 Wi-Fi 回连门槛（dBm）<input id="Threshold60" type="number" required min="-85" max="-55"></label>
+<label class="row">弱信号时尝试切换流量<input id="Weak60" type="checkbox"></label>
+<small>需启用智能切换。连续 3 次低于门槛 5 dB 且数据已开时，尝试断开家庭 Wi-Fi。5 分钟内不主动回连，系统仍可自行选路。可能短时断网并消耗流量。</small></details>
+<details><summary>省电与温度保护</summary>
+<label class="row">夜间降频（23 时至次日 7 时）<input id="Night60" type="checkbox"></label>
+<label class="row">确认无接入设备时降频<input id="Idle60" type="checkbox"></label>
+<label class="row">高温暂停主动检测和智能回连<input id="Guard60" type="checkbox"></label>
+<label class="row">保护温度（°C）<input id="Hot60" type="number" min="35" max="48" required></label>
+<small>省电时状态采样约 60 秒一次，外网检测约 5 分钟一次。高温保护不改变系统温控或充电开关。</small></details>
+<details><summary>流量周期与定时任务</summary>
+<label class="row">套餐起算日（每月 1 至 28 日）<input id="Day60" type="number" required min="1" max="28"></label>
+<label class="row">每日 Wi-Fi 扫描（北京时间）<select id="Hour60"></select></label>
+<small>整点后首次采样时请求扫描。定时重启仍在「运行维护」中设置。修改起算日会影响所有客户端的套餐估算。</small></details>
+<button class="primary" style="width:100%">保存智能维护</button></fieldset></form>
+<small role="status" id="saved60"></small>
+</section>
+<div data-view="1" class="wide"><section id="rules72" hidden>
+<h2>热点定时与设备提醒</h2>
+<small id="pending72"></small>
+<button id="readRules72">读取设置</button>
+<fieldset id="form72" hidden style="border:0;padding:0;min-width:0;margin:10px 0">
+<label class="row">每日暂停热点<input type="checkbox" id="timer72"></label>
+<div class="hubgrid70"><label>关闭<input type="time" id="off72"></label><label>恢复<input type="time" id="on72"></label></div>
+<small>北京时间，支持跨夜 5 分钟至 12 小时。先关闭「热点自动恢复」。到点会断开所有设备，包括本地管理连接。仅恢复按计划暂停的热点，系统限制可能导致恢复失败。首次测试请留在红米旁。</small>
+<details><summary>可信设备清单</summary><small>每行一个 MAC，最多 32 个。仅用于免提醒，不控制联网权限。先在控制中心开启「记录并提醒新出现的设备」。随机 MAC 更换后需更新。</small>
+<textarea id="trusted72" placeholder="02:00:00:00:00:01" spellcheck="false"></textarea>
+<button id="append72">添加近期设备</button><div id="near72"></div></details>
+<button id="write72" style="width:100%;margin-top:10px">保存定时与名单</button>
+</fieldset><small role="status" id="rulesMsg72"></small></section></div>
+<section class="wide" data-view="1" id="clients60">
+<h2>今日热点用量 <small id="sum61">—</small></h2>
+<div id="totals60"></div><small id="note61"></small>
+<div id="countpanel64" hidden>
+<h2>独立设备计数 <small id="flag64">默认关闭</small></h2>
+<small id="countnote64"></small><small id="live47" style="display:block"></small><small id="compare48" style="display:block;margin-top:8px"></small>
+<button id="toggle64" type="button">开启独立计数</button>
+<details><summary>工作方式与限制</summary><small>在红米的 IPv4 转发链按热点地址加入只计数规则，不改变放行或拦截结果。最多跟踪 32 个地址。可能包含后续被拦截的数据，硬件加速和 IPv6 可能漏计。关闭后移除本功能规则，保留已统计用量。</small></details></div>
+<div id="panel65" hidden>
+<h2>转发诊断与 IPv6</h2>
+<small>先读取状态，下载期间隔约 20 秒再读取一次，对比热点 IPv6 增量。只读取状态不会改设置。</small>
+<button id="check65" type="button" class="primary">读取转发状态</button>
+<div id="data65"></div>
+<small id="msg65" role="status"></small>
+<button id="track65" type="button" hidden></button>
+<button id="hal65" type="button" hidden></button>
+<details><summary>计数和恢复说明</summary><small>IPv6 独立计数默认关闭。为最多 16 个非链路本地单播邻居地址增加仅计数的转发规则，按 MAC 汇总，通常每 30 至 60 秒更新地址。规则重建后数据会重置，不并入今日排行。若开启后需卸载或降级，请先关闭并核对清理结果。<br>硬件加速设置对全机网络共享生效，不控制 eBPF。测试结束请恢复原值，必要时重开热点。<br>代理统计来自全机 IPv4/IPv6 的 NAT 和 mangle 表，仅汇总 REDIRECT 与 TPROXY 规则命中字节，可能包括 DNS、重复匹配或仅首包。未覆盖 TUN 等全部代理方式。</small></details>
+</div>
+<h2>设备流量排行 <small>今日累计</small></h2>
+<div id="rates60"></div><small id="hint61"></small>
+<details><summary>统计说明</summary><small>北京时间零点重计。热点总量含本地传输。切换计数来源时重新采样，不累加不同来源的差值。线路按热点接口采样，出口变化或不明确时计入未分类。独立计数开启且有读数时优先使用，否则采用驱动计数或活跃 IPv4 转发增量，首次采样和重连可能漏计，无法读取时不分摊总量。网速为相邻两次采样的平均值。</small></details></section>
+<section class="wide" data-view="4" id="trend60">
+<h2>移动流量趋势 <select id="span60"><option>近四周</option><option>近六月</option></select></h2>
+<div id="bars60"></div><small id="missing60"></small></section>
+<section class="wide" data-view="3" id="display60">
+<h2>面板与备份</h2>
+<label class="row">首页优先展示<select id="order60"><option value="route">当前上游</option><option value="plan">套餐余量</option><option value="speed">实时网速</option><option value="device">设备状态</option></select></label>
+<p>在本机保存一份快照，包含智能维护、套餐额度、主题和首页布局。不会保存密码、密钥、设备地址或订阅内容。</p>
+<div class="flex"><button id="backup60">保存快照</button><button id="restore60">恢复快照</button></div><small id="log60" role="status"></small>
+</section>
+<section id="ap48" class="wide" data-view="1,4">
+<div class="apHead"><div><small>个人热点</small><h2 id="ssid48">热点设置</h2><span id="info48">读取当前名称、频段与加密方式</span></div>
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 23 Q32 1 58 23M14 32Q32 16 50 32M23 41Q32 33 41 41"/><circle cx="32" cy="50" r="2"/></svg></div>
+<div class="apActions"><button id="read48">读取设置</button><button id="show48" disabled>查看密码</button><button id="qr48" disabled>分享二维码</button></div>
+<div id="share48" hidden><canvas id="code48" hidden></canvas><b id="secret48"></b><small>仅分享给可信设备，30 秒后隐藏</small><button id="hide48">立即隐藏</button></div>
+<form id="edit48" autocomplete="off" hidden>
+<label>热点名称 <small id="len48"></small><input id="name48" required maxlength="32" autocapitalize="off" spellcheck="false"></label>
+<label>新密码 <small>留空保留原密码</small><span class="line48"><input type="password" id="pass48" autocomplete="new-password" placeholder="8–63 位字母、数字或符号" minlength="8" maxlength="63"><button type="button" id="see48">显示</button></span></label>
+<div class="options48"><label>频段<select id="band48"><option value="0">保持原设置</option><option value="1">2.4 GHz</option><option value="2">5 GHz</option><option value="3">自动选择</option></select></label>
+<label>加密方式<select id="security48" required><option value="">请选择</option><option value="1">WPA2</option><option value="2">WPA2 / WPA3</option><option value="3">WPA3</option></select></label></div>
+<details id="adv70" hidden data-hint="信道、带宽与上限"><summary>高级设置<small>信道、带宽与上限</small></summary><small id="current70"></small><label>最大信道带宽<select id="width70"><option value="0">保持不变</option><option value="1">自动</option><option value="20">20 MHz</option><option value="40">40 MHz</option><option value="80">80 MHz</option></select></label>
+<div class="hubgrid70"><label>固定信道<input id="channel70" type="number" min="0" max="165" value="0"></label><label>接入上限<input id="limit70" type="number" min="0" max="99" value="0"></label></div>
+<small>填 0 保持原设置，重选频段可恢复自动信道。固定信道需选对应频段，支持 2.4 GHz 的 1–13 和常用非 DFS 5 GHz 信道。接入上限 1–32，99 恢复系统默认。以系统校验为准。</small></details>
+<details id="guestPanel72" hidden data-hint="临时热点与设备隔离"><summary>访客与隔离<small>临时热点与设备隔离</small></summary>
+<label>设备间隔离<select id="iso72"><option value="0">保持原设置</option><option value="1">启用</option><option value="2">关闭</option></select></label>
+<small id="isomsg72"></small>
+<label>热点用途<select id="duration72"><option value="0">常用热点</option><option value="15">访客 · 15 分钟</option><option value="30">访客 · 30 分钟</option><option value="60">访客 · 60 分钟</option></select></label>
+<small>访客模式临时替换当前热点，须另填新名称和至少 12 位新密码。到期尝试恢复，原设备需重连。设备间隔离不限制访问红米或上游局域网，实际效果需双设备验证。</small>
+</details>
+<label class="row">隐藏热点名称<input type="checkbox" id="hidden48"></label>
+<p>保存会断开所有设备。请记好新名称与密码，重连后 3 分钟内确认，否则将尝试恢复原设置。</p>
+<div class="apActions"><button type="button" id="cancel48">取消</button><button class="primary" id="save48">保存并重启热点</button></div></form>
+<div id="msg48" role="status"></div>
+</section>
+
+<section data-view="0" id="routebox">
+<svg viewBox="0 0 200 200" fill="none" stroke="#9deada" stroke-width="1.3"><circle cx="100" cy="100" r="24"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="8" fill="#94ffdf"/><circle cx="148" cy="100" r="4" fill="#94ffdf"/><circle cx="49" cy="49" r="4" fill="#94ffdf"/></svg>
+<small>当前上游</small><strong id="route31">正在采样</strong><small id="ports31">—</small><div id="signal42" hidden><span id="bars42" aria-hidden="true"><i style="height:5px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:18px"></i></span><span id="signalText"></span></div><div class="flex"><span id="slot">读取 SIM 状态…</span><button id="showNet">网络详情 ›</button></div></section>
+<div class="quick" id="quick"><div><small>今日热点</small><b id="daily">—</b></div><div><small>近期设备</small><b id="recent">—</b></div><div><small>电量</small><b id="level74">—</b></div><div><small>温度</small><b id="degrees">—</b></div></div>
+<div id="hot" hidden></div><div id="tools74" data-view="0"></div><div id="daily74" data-view="0"></div>
+<section id="plan4" data-view="0,4">
+<div id="cbn78" hidden style="padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid #8997a640">
+<small id="cbnName78"></small><br><b id="cbnValue78" style="font-size:23px"></b><br><small id="cbnInfo78"></small></div>
+<div class="flex"><div><small id="cycle4">本期移动流量</small><br><b id="balance4">等待读取</b></div><button id="edit4">设置套餐</button></div>
+<div class="quotaLine" id="track4" hidden><div id="planBar"></div></div>
+<small id="summary4" role="status"></small>
+<form id="planForm" hidden>
+<label>每月通用流量（GB）<input id="limit4" type="number" min="0.01" max="100000" step="0.01" required inputmode="decimal" placeholder="填写实际套餐额度"></label>
+<label>提醒阈值（%）<input id="threshold4" type="number" min="1" max="100" value="80" required inputmode="numeric"></label>
+<small>起算日在「更多 → 系统与电源」设置，按北京时间统计，1 GB = 10 亿字节。含红米自身流量及所有移动数据卡，可能漏计。仅本机面板提醒，不自动断网。以运营商账单为准。</small>
+<div class="row"><button class="primary">保存套餐</button><button type="button" id="clear4">清除套餐</button></div></form>
+</section><div class="grid"><section data-view="0" id="meterBox"><h2>实时网速 <small>最近 60 秒</small></h2>
+<div class="nums"><div><small style="color:var(--blue)">↓ 下载</small><br><b id="down">—</b> <small>Mbps</small></div><div><small class="good">↑ 上传</small><br><b id="up">—</b> <small>Mbps</small></div></div>
+<canvas id="chart"></canvas><div class="flex"><small id="sum"></small><small id="peak"></small></div></section>
+<section data-view="0"><h2>设备状态 <span class="pill" id="mon"></span></h2><div class="rings"><div><b id="cpuRing"></b><small>CPU</small></div><div><b id="memRing"></b><small>内存</small></div><div><b id="batRing"></b><small>电量</small></div></div><div class="row"><span>内存用量</span><b id="mem"></b></div><div class="row"><span id="charging"></span><small id="strategy"></small></div><small id="health"></small></section>
+<section data-view="0,1" class="wide"><h2>热点与设备</h2><div class="row"><div>热点自动恢复<br><small>开启后，手动关闭的热点也会重启</small></div><button class="switch" id="auto" role="switch" aria-label="热点自动恢复"></button></div>
+<div class="row"><div>热点名称与密码<br><small>修改后可在 3 分钟内恢复</small></div><button id="jump48">管理热点</button><button data-act="wifi">红米设置</button></div>
+<div class="row"><b>近期可见设备</b><small id="count"></small></div><div id="clients"></div><small>IPv4 邻居表可能保留离线记录。仅在内核提供计数时显示活跃连接流量。</small></section>
+<section data-view="3" class="wide"><h2>充电保护</h2><div class="row"><div>自动控制充电<br><small id="range"></small></div><button class="switch" role="switch" id="charge" aria-label="充电保护"></button></div>
+<div id="profiles42"><button data-cycle="55,70">常插电 55–70%</button><button data-cycle="65,80">日常 65–80%</button><button data-cycle="75,90">外出 75–90%</button></div>
+<small id="cycleHint">选择预设仅填入数值，点保存后生效。不会自动开启充电保护。</small><div class="limits"><label>恢复 %<br><input id="lo" type="number" min="40" max="85"></label><label>停充 %<br><input id="hi" type="number" min="60" max="90"></label><button class="primary" id="save">保存</button></div><p>两个阈值至少相差 5 个百分点。保存后等待下一次检查。</p><div class="row"><b>电池温度趋势</b><small>最近 20 次采样</small></div><div id="heat42" hidden></div><small id="heatText">等待采样</small><div class="row"><span>系统管理</span><button class="danger" data-act="reboot">重启红米</button></div></section>
+<section class="wide" data-view="1"><h2>设备收发量 <small id="peerStatus">等待采样</small></h2><div id="peerRows"></div><small>合并驱动和转发记录，条数不代表在线台数。方向以接入设备为准，驱动可能包含本地传输，重连或计数器回绕后可能重置，不能作为运营商账单。</small></section>
+<section class="wide" data-view="1"><h2>设备策略 <small id="fw"></small></h2><p>选择设备设置备注、上下行各自的速率上限，或阻止它通过热点转发 IPv4 数据。设备仍能连接 WiFi。更换随机 MAC 后需重新设置。</p><input id="filter4" type="search" placeholder="搜索备注、IP 或 MAC" aria-label="筛选设备"><small id="found4"></small><div id="policy"></div><small>限速使用丢包控制。硬件加速、代理转发和 IPv6 流量可能绕过这些规则，请在客户端测速验证。</small></section>
+<section class="wide sync" data-view="2"><div class="flex"><div><b>服务同步</b><br><small id="syncMsg" role="status">只读取状态，不更改配置</small></div><button class="primary" id="syncAll">一键同步</button></div></section>
+<section class="wide" data-view="2" id="clashBox"><h2>Clash 分流 <span class="pill" id="clash"></span></h2>
+<div class="field"><input id="secret" type="password" placeholder="API 密钥（未设置则留空）" aria-label="Clash 密钥" autocomplete="off"><button id="getClash">读取配置</button></div>
+<div id="clashPanel" hidden><div class="row"><select id="mode" aria-label="运行模式"><option value="rule">规则</option><option value="global">全局</option><option value="direct">直连</option></select><button id="setMode">应用模式</button></div>
+<div class="field"><label>策略组<select id="group"></select></label><label>节点<select id="node"></select></label><button id="applyNode" class="primary">切换节点</button></div><div class="flex"><button id="test60">测速</button><button id="guard60">开启故障切换</button></div><small>通过 Clash 请求 www.gstatic.com，离开代理与服务即停止自动切换。</small><small id="delay60" role="status"></small></div><p id="clashMsg" role="status"></p></section>
+<section class="wide" data-view="2" id="subscriptions">
+<h2>Clash 订阅 <button id="readSub">读取订阅</button></h2>
+<small>使用上方 API 密钥。只管理已有的 HTTP 代理集合。</small>
+<div id="subForm" hidden>
+<label>选择订阅<select id="subName"></select></label>
+<div id="subDetails"></div>
+<div id="subEdit">
+<button id="showLink">查看当前地址</button>
+<textarea id="address44" aria-label="当前订阅地址" readonly hidden rows="3" style="width:100%;box-sizing:border-box;margin-top:10px;background:transparent;color:inherit;border-radius:10px;padding:8px"></textarea>
+<label>新订阅地址<input id="subLink" type="password" autocomplete="off" spellcheck="false" placeholder="留空保留原地址，仅支持 HTTPS" maxlength="4096"></label>
+<label>自动更新间隔（秒）<input id="subEvery" type="number" inputmode="numeric" min="300" max="604800" step="1" placeholder="例如 3600"></label>
+<small><span id="intervalHint"></span> 保存会重新载入 Clash，连接可能短暂中断。仅使用可信订阅。</small>
+</div>
+<div id="subActions"><button id="refreshSub">立即更新</button><button id="saveSub" class="primary">保存并更新</button></div>
+</div>
+<p role="status" id="subMsg"></p>
+</section>
+<section class="wide" data-view="2" id="aghBox"><h2>AdGuard Home <span class="pill" id="agh"></span></h2><div class="field"><input id="user" placeholder="AdGuard 用户名" aria-label="用户名" autocomplete="off"><input id="pass" type="password" placeholder="密码（未启用认证则留空）" aria-label="密码" autocomplete="off"><button id="getAgh">读取状态</button></div>
+<div id="adPanel" hidden><div class="row"><span>DNS 保护</span><button class="switch" id="protection" role="switch" aria-label="DNS 保护"></button></div><p id="adStats"></p></div><p id="aghMsg" role="status"></p><small>服务凭据只用于本次页面请求。关闭页面或退出后清除。此处使用各服务自己的账号，无需输入 Violet 密码。</small></section>
+<section class="wide" data-view="2" id="agTools"><h2>AdGuard Home 管理</h2>
+<small>使用上方 AdGuard Home 账号。点击下方选项读取，日志仅在本页显示。</small>
+<fieldset id="agSet"><div id="agTabs"><button data-ag="stats">统计</button><button data-ag="filters">过滤</button><button data-ag="dns">上游</button><button data-ag="logs">日志</button></div>
+<div id="agBody"></div></fieldset><div id="agMsg" role="status"></div></section>
+<section class="wide" data-view="3" id="private47">
+<h2>远程管理 <small id="remoteBadge">Tailscale</small></h2>
+<small>在热点下检测私网。红米仅支持一个授权地址，授权平板会替换主力手机。</small>
+<div class="row"><span>红米私网地址</span><b id="redIP">待检测</b></div>
+<label for="peerIP">被授权设备的 Tailscale IPv4</label>
+<div class="field"><input id="peerIP" placeholder="100.x.x.x" autocomplete="off" inputmode="decimal" maxlength="15"><button id="remoteCheck">检测私网</button></div>
+<div class="field"><button class="primary" id="remoteOn" disabled>开启远程管理</button><button id="remoteOff" hidden>关闭授权</button></div>
+<p role="status" id="remoteNote" style="overflow-wrap:anywhere"></p>
+<small>默认关闭。请核对两端地址，启用后该设备可使用管理密码访问全部面板。不会开放公网端口或转发其他内网服务。</small></section>
+<section class="wide" data-view="3"><h2>运行维护</h2>
+<div class="row"><div>自动修复上游连接<br><small id="repairStatus"></small></div><input type="checkbox" id="repair" aria-label="启用自动修复"></div>
+<small>连续 90 秒没有上游时请求扫描 WiFi，间隔至少 5 分钟。不会开关飞行模式或强制切换数据卡。</small>
+<div class="row"><label>每天重启 · 北京时间<input type="time" id="clock"></label><button id="clearTime">取消定时</button></div>
+<div class="row"><label>电池温度提醒（°C） <input id="alertLimit" type="number" min="30" max="50"></label><button class="primary" id="store">保存维护设置</button></div><small>留空时间关闭定时重启。温度提醒只显示在面板中，不改动系统温控。</small></section>
+<dialog id="editor"><h2 id="deviceName">设备策略</h2><p id="mac"></p><label>设备备注<input id="label" maxlength="24" placeholder="例如 客厅电视"></label><label>带宽分配预设<select id="priority60"><option value="">自定义</option><option value="0">优先使用 · 不限速</option><option value="20">日常 · 20 Mbps</option><option value="5">低优先 · 5 Mbps</option></select></label><small>按设备设置带宽上限，不保证最低带宽。</small><label>每个方向限速 · Mbps（0 不限）<input id="rate" type="number" min="0" max="500" step="1"></label><label class="row">加入 IPv4 转发黑名单<input type="checkbox" id="block"></label>
+<div class="row"><button id="cancel">取消</button><button id="deletePolicy" class="danger">清除策略</button><button class="primary" id="savePolicy">保存</button></div><small id="policyMsg" role="status"></small></dialog>
+<section data-view="4"><h2>移动网络 <small id="mobile31">—</small></h2>
+<div class=row>卡槽状态<b id="sim31"></b></div><div class=row>运营商<b id="op31"></b></div><div class=row>网络制式<b id="net31"></b></div>
+<div class=row>热点接口<b id="ap31"></b></div><div class=row>上游接口<b id="up31"></b></div>
+<p id="advice31">等待采样</p><div class=flex><button id="on31" disabled>允许数据备用</button><button id="off31" disabled>关闭移动数据</button></div>
+<small id="vtime"></small></section>
+<section data-view="4"><h2>LTE 信号与基站 <small id="grade42">—</small></h2><div class=duo><div><small>信号强度 RSRP</small><b id="rsrp">—</b></div><div><small>信号质量 RSRQ</small><b id="rsrq">—</b></div></div>
+<div class=row>接收功率 RSSI<b id="rssi42">—</b></div><div class=row>跟踪区 TAC<b id="tac42">—</b></div><div class=row>频段<b id="band">—</b></div><div class=row>物理小区 PCI<b id="pci">—</b></div><div class=row>小区标识 CI<b id="cell">—</b></div><div class=row>信道 EARFCN<b id="earfcn">—</b></div>
+<small>取自 Android 电话服务中可读的 LTE 记录。强度分级仅供参考，双卡时可能来自不同卡槽，缺失字段显示为横线。</small></section>
+<section class="wide" data-view="4"><h2>上游变化 <small>最近 12 条</small></h2><div id="log4"></div><small>推断项仅反映红米默认网络，不计入最近切换。接口变化不能代表互联网可达性。</small></section>
+<section class="wide" data-view="4"><h2>移动流量 <small>最近 7 天</small></h2><div class=duo><div><small>今天</small><b id="today31">—</b></div><div><small>本月</small><b id="month31">—</b></div></div>
+<div class=row>今日下载 / 上传<b id="io31">—</b></div><div id="trend"></div><p id="event31"></p>
+<small>点击日期看用量。仅统计监测期间 rmnet_data 接口，包含红米自身用量。按北京时间结算，断线或重启可能漏计。历史自升级后逐日生成。</small></section>
+<section class="wide" data-view="3"><h2>服务端更新 <small id="current41">检测中</small></h2>
+<p id="notice41">请等待红米返回版本信息。</p>
+<div id="online41" hidden>
+<button class="primary" id="check41">检查更新</button> <button id="apply41" hidden>确认升级</button>
+<p id="info41" role="status"></p><small>红米从 GitHub 检查签名版本。升级将短暂重启管理服务，请保持供电。不会更新手机系统或客户端。</small></div>
+<div id="setup41" hidden>
+<p>暂存后需要一次 ADB 确认。</p>
+<input id="file31" type=file accept=".sh"><button id="upload31">上传并计算 SHA-256</button><p id="result31" role=status></p>
+</div><a id="old31">打开原版管理页 ↗</a></section>
+</div><footer>Violet 7.9 · 今日流量从开始监测时累计，按北京时间零点重计。网速按热点设备方向计算。</footer></main><div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
+let key='',last=null,points=[],dirty=false,busy=false,toastTimer;
+function toast(t){txt('toast',t);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3800)}
+function logout(){clearDrive76();clear70();reset65();state64=null;epoch64++;busy64=false;reset62();prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');stop60();$('fields60').disabled=true;$('bars60').replaceChildren();$('totals60').replaceChildren();dirty60=false;$('rates60').replaceChildren();txt('delay60','');reset49();reset48();resetRemote();clearAG();resetSubs();$('peerRows').replaceChildren();$('signal42').hidden=true;$('heat42').replaceChildren();ticket41='';$('online41').hidden=$('setup41').hidden=$('apply41').hidden=true;txt('info41','');txt('current41','检测中');planData=null;planWarned=false;$('filter4').value='';$('planForm').hidden=true;$('log4').replaceChildren();showPlan();fetched31=0;session31++;generation++;pending.clear();controls('clash',false);controls('agh',false);
+for(const id of ['adStats','clashMsg','aghMsg'])txt(id,'');
+for(const id of ['group','node'])$(id).replaceChildren();
+txt('syncMsg','只读取状态，不更改配置');changed=false;for(const id of ['pass','secret','user'])$(id).value='';$('clashPanel').hidden=true;$('adPanel').hidden=true;$('editor').close();groups={};selectTab(0);key='';$('login').hidden=false;$('home').hidden=true;$('logout').hidden=true;last=null;points=[];dirty=false}
+async function request(action,extra={}){
+const session=key;const save=action==='status'&&save67; if(save)save67=false;const r=await fetch('/api',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Remember':save?'yes':'no'},body:JSON.stringify({action,...extra}),signal:AbortSignal.timeout(save?65000:12000)});
+if(session!==key)throw Error('会话已更新');if(save&&r.ok)toast(r.headers.get('X-Remembered')==='true'?'已记住密码':'钥匙串未保存密码，下次需手动登录');if(r.status===401){if(auto67){auto67=false;fetch('/forget').catch(()=>{})}logout();throw Error('密码不正确，请重新输入')}if(!r.ok)throw Error((await r.json().catch(()=>({}))).err||'请求未成功');return r.json()}
+function graph(){
+const c=$('chart'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
+const ratio=devicePixelRatio||1;c.width=w*ratio;c.height=h*ratio;let g=c.getContext('2d');g.scale(ratio,ratio);
+const style=getComputedStyle(document.body),col=x=>style.getPropertyValue('--'+x).trim(),max=Math.max(.1,...points.flatMap(p=>[p.d,p.u]))*1.15;
+g.strokeStyle=col('line');for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,i*(h-4)/4);g.lineTo(w,i*(h-4)/4);g.stroke()}
+for(let [k,color] of [['d','blue'],['u','mint']]){
+g.beginPath();for(const p of points){let x=w*(1-(last.ts-p.t)/60000),y=(h-5)*(1-p[k]/max);g.lineTo(x,y)}
+g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle=col(color);g.stroke();
+if(points.length){g.lineTo(w,h);g.lineTo(w*(1-(last.ts-points[0].t)/60000),h);g.closePath();let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,col(color)+'38');grad.addColorStop(1,col(color)+'00');g.fillStyle=grad;g.fill()}}
+txt('peak',points.length?'峰值 '+Math.max(...points.flatMap(p=>[p.d,p.u])).toFixed(2)+' Mbps':'正在采样')}
+function volume(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GiB':n>=1048576?(n/1048576).toFixed(1)+' MiB':Math.round(n/1024)+' KiB'}
+function draw(s){
+const live50=planData&&Number(planData.version)>=5&&planData.ap&&Date.now()-planData.received50<75000;
+const up50=live50?planData.up:s.up;
+s={...s,up:up50==='null'?'':up50};
+$('home').hidden=false;$('logout').hidden=false;$('login').hidden=true;
+txt('caption',(s.up&&s.up!=='null'?'上游 '+s.up:'上游未识别')+'　·　'+(s.ip||'热点未开启'));txt('sample',new Date(s.ts).toLocaleTimeString('zh-CN',{hour12:false}));
+if(last&&s.ts>last.ts&&s.ip&&last.ip===s.ip&&last.tx>=0&&s.tx>=last.tx&&s.rx>=last.rx&&s.ts-last.ts<15000){
+let scale=.008/(s.ts-last.ts),d=(s.tx-last.tx)*scale,u=(s.rx-last.rx)*scale;points.push({t:s.ts,d,u});points=points.filter(p=>s.ts-p.t<=60000);txt('down',d.toFixed(2));txt('up',u.toFixed(2))}
+else if(!last||s.ts!==last.ts){points=[];txt('down','—');txt('up','—')}
+last=s;txt('route31',!s.ip?'热点未开启':/^s?wlan/.test(s.up)?'Wi-Fi 中继':/^(rmnet|ccmni)/.test(s.up)?'移动网络':!s.up||s.up==='null'?'上游未识别':'其他网络');txt('ports31',s.ip?'上游 '+(s.up||'—')+'  ·  热点 '+s.ip:'等待热点地址');if(s.ip&&live50&&planData.route51){
+ const r=planData.route51;
+ if(r.Up)txt('ports31',line51(r,planData)+' · '+r.Source);
+ else if(guess52(r)){
+  const v=guess52(r);
+  txt('caption','推断上游 '+v+'　·　'+s.ip);
+  txt('route31',(kind51(v)==='Wi-Fi'?'Wi-Fi 中继':'移动网络')+' · 推断');
+  txt('ports31',line51({...r,Up:v},planData)+' · 依据红米默认网络')
+ }
+ else if(r.WiFi)txt('ports31','红米已连接 '+r.WiFi+' · 热点线路待确认');
+ else if(r.Default)txt('ports31','红米默认网络 · '+kind51(r.Default)+' · 热点线路待确认');
+ }poll31();overview(s);historyGraph(s);if(tab===0)graph();txt('sum',s.today?'今日 ↓ '+volume(s.today.Down)+'  ↑ '+volume(s.today.Up):'等待统计');
+txt('mon',s.monitor?'监控运行中':'监控已停止');
+txt('charging',({Charging:'正在充电',Discharging:'放电中','Not charging':'未充电',Full:'已充满'})[s.status]||'未知');
+txt('strategy',s.charge?s.lo+'% 恢复 · '+s.hi+'% 停充':'充电保护未开启');
+txt('health','电池健康 · '+(s.health==='Good'?'良好':s.health||'未知'));
+txt('mem',s.total?(s.used/1048576).toFixed(1)+' / '+(s.total/1048576).toFixed(1)+' GiB':'—');
+for(const k of ['auto','charge']){$(k).setAttribute('aria-checked',s[k]);$(k).disabled=!s.monitor&&!(k==='charge'&&s.charge)}
+txt('range',s.lo+'% 恢复 · '+s.hi+'% 停充');if(!dirty){$('lo').value=s.lo;$('hi').value=s.hi}
+for(const k of ['clash','agh']){txt(k,s[k]?'运行中':'未检测到');$(k).className=s[k]?'good':'warn'}
+txt('count',s.clients.length+' 台');$('clients').replaceChildren();for(const client of s.clients){let a=document.createElement('div'),b=document.createElement('small');a.className='row';a.textContent=client.ip;b.textContent=(client.traffic?client.traffic+' · ':'')+(client.state==='REACHABLE'?'可达':'近期记录');a.append(b);$('clients').append(a)}
+}
+async function refresh(){if(!key||busy)return;busy=true;try{let s=await request('status');if(!key)return;$('lost').hidden=true;draw(s);txt('error','')}catch(e){$('lost').hidden=false;txt('error',e.message)}finally{busy=false}}
+async function act(a){
+if(a==='reboot'&&!await violetConfirm('重启会断开所有热点设备，确定重启红米？'))return;
+if(a==='charge'&&!await violetConfirm('确认已在本机验证过充电开关？'))return;
+try{await request(a,{lo:+$('lo').value,hi:+$('hi').value});toast(a==='reboot'?'正在重启，稍后请重新连接热点':(['wifi','agh','clash'].includes(a)?'请查看已解锁的红米屏幕':'已提交，状态将在下一次采样更新'));if(a==='limits'){txt('cycleHint','已提交，请核对上方实际阈值。');setTimeout(()=>dirty=false,3500)}}catch(e){toast(e.message)}}
+let save67=false,auto67=false,attempt67=0
+$('forget67').onclick=async()=>{attempt67++;auto67=false;key='';$('remember67').checked=false;try{const r=await (await fetch('/forget')).json();txt('error',r.ok?'已关闭自动登录并移除密码':'无法删除，请检查钥匙串权限')}catch{txt('error','连接已中断')}}
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return;attempt67++;auto67=false;save67=$('remember67').checked;key=$('pw').value.trim();$('pw').value='';refresh()};$('logout').onclick=()=>{auto67=false;attempt67++;logout();$('remember67').checked=false;txt('error','已退出。若要关闭自动登录，请点「忘记本设备密码」。')};
+$('auto').onclick=()=>act(last.auto?'manual':'auto');$('charge').onclick=()=>act(last.charge?'uncharge':'charge');
+$('save').onclick=()=>act('limits');$('lo').oninput=$('hi').oninput=()=>dirty=true;
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));window.onresize=graph;
+let tab=0,editing='',changed=false,groups={},protect=false,series=[];
+let agEpoch=0,agMode='';
+// Offline QR, byte mode, version 10-L. Four interleaved RS blocks, mask 0.
+function wifiQr48(canvas,v){
+ const escape=x=>x.replace(/[\\;,":]/g,c=>'\\'+c);
+ const data=new TextEncoder().encode('WIFI:T:'+(v.security===3?'SAE':'WPA')+';S:'+escape(v.ssid)+';P:'+escape(v.password)+';H:'+!!v.hidden+';;');
+ if(data.length>269)throw Error('分享内容过长');
+ let bits=[];
+ function put(n,l){for(let i=l-1;i>=0;i--)bits.push(n>>i&1)}
+ put(7,4);put(26,8);put(4,4);put(data.length,16);for(const x of data)put(x,8);put(0,8);
+ const bytes=[];
+ for(let i=0;i<bits.length;i+=8)bytes.push(bits.slice(i,i+8).reduce((a,b)=>2*a+b,0));
+ for(let i=0;bytes.length<274;i++)bytes.push(i%2?17:236);
+ function mul(a,b){let r=0;while(b){if(b&1)r^=a;b>>=1;a=(a<<1)^(a&128?285:0)}return r}
+ let poly=[1],root=1;
+ for(let i=0;i<18;i++){
+  const next=[...poly,0];poly.forEach((a,k)=>next[k+1]^=mul(a,root));poly=next;root=mul(root,2)
+ }
+ const blocks=[68,68,69,69].map(n=>bytes.splice(0,n));
+ const ecc=blocks.map(b=>{let r=Array(18).fill(0);for(const x of b){
+  let h=x^r.shift();r.push(0);for(let i=0;i<18;i++)r[i]^=mul(poly[i+1],h)
+ }return r});
+ bits=[];for(const rows of [blocks,ecc])for(let i=0;i<rows[3].length;i++)for(const row of rows)if(i<row.length)put(row[i],8);
+ const n=57,m=Array.from({length:n},()=>Array(n).fill(null));
+ function mark(cx,cy,r){
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+   const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;
+   if(x>=0&&x<n&&y>=0&&y<n)m[y][x]=r===4?d!==2&&d!==4:d!==1
+  }
+ }
+ mark(3,3,4);mark(53,3,4);mark(3,53,4);
+ for(let x of [6,28,50])for(let y of [6,28,50])if(m[y][x]===null)mark(x,y,2);
+ for(let i=8;i<49;i++)if(m[6][i]===null)m[6][i]=m[i][6]=!(i%2);
+ for(let i=0;i<18;i++){
+  let x=46+i%3,y=Math.floor(i/3);m[y][x]=m[x][y]=0xa4d3>>i&1
+ }
+ for(let i=0;i<15;i++){
+  let b=0x77c4>>i&1;
+  m[i<6?i:i<8?i+1:42+i][8]=b;
+  m[8][i<8?56-i:i===8?7:14-i]=b
+ }
+ m[49][8]=true;
+ let p=0,up=true;
+ for(let x=56;x>0;x-=2){
+  if(x===6)x--;
+  for(let j=0;j<n;j++)for(let k=x;k>=x-1;k--){
+   const y=up?n-1-j:j;
+   if(m[y][k]===null)m[y][k]=bits[p++]^((y+k)%2===0)
+  }
+  up=!up
+ }
+ if(p!==bits.length)throw Error('二维码生成失败');
+ const c=canvas.getContext('2d');canvas.width=canvas.height=390;c.fillStyle='#fff';c.fillRect(0,0,390,390);c.fillStyle='#081124';
+ m.forEach((row,y)=>row.forEach((b,x)=>{if(b)c.fillRect((x+4)*6,(y+4)*6,6,6)}))
+}
+let busy48=false,interval48,timeout48,expiry48=0,stamp48=0,phase48='',loaded48=false;
+function hide48(){
+ clean63();if(guard63.open)guard63.close()
+}
+function cancel48(){
+ $('edit48').hidden=true;$('pass48').type='password';$('pass48').value='';txt('see48','显示');
+ txt('read48label',loaded48?'编辑设置':'读取设置')
+}
+function reset48(){
+ stamp48++;clearInterval(interval48);busy48=false;loaded48=false;hide48();cancel48();
+ $('trial48').hidden=true;phase48='';expiry48=0;txt('msg48','');txt('ssid48','热点设置');
+ txt('info48','读取当前名称、频段与加密方式');$('name48').value='';lock48(false)
+}
+function lock48(b){
+ busy48=b;
+ for(const x of ['read48','save48','keep48','restore48'])$(x).disabled=b;
+ $('show48').disabled=$('qr48').disabled=b||!loaded48;
+}
+function progress48(v){
+ if(v.phase==='busy'&&!phase48){txt('msg48',v.note);setTimeout(()=>{if(key&&!busy48)api48('state')},4000);return}
+ phase48=v.phase||'';clearInterval(interval48);expiry48=Date.now()+1000*(v.seconds||0);
+ $('trial48').hidden=!phase48;$('keep48').hidden=phase48!=='trial';
+ $('restore48').hidden=!['trial','guest','failed'].includes(phase48);
+ txt('note48',v.note||'正在切换热点，连接恢复后将重新检查。');
+ if(!phase48){if(v.note&&$('trialTitle48').textContent){txt('msg48',v.note);txt('trialTitle48','');toast(v.note)}return}
+ hide48();cancel48();
+ function tick(){
+  let left=Math.max(0,Math.ceil((expiry48-Date.now())/1000));
+  txt('trialTitle48',phase48==='guest'?'访客热点 · 剩余 '+Math.ceil(left/60)+' 分钟':phase48==='trial'?(left?'等待确认 · 剩余 '+left+' 秒':'正在核对恢复状态'):phase48==='failed'?'需要手动检查热点':'正在切换热点')
+ }
+ tick();let i=0;interval48=setInterval(()=>{tick();if(++i%5===0&&key&&!busy48&&!document.hidden)api48('state')},1000)
+}
+function render48(v){
+ $('guestPanel72').hidden=!(Number(planData?.version)>=7.2);
+ $('duration72').value=$('iso72').value='0';$('iso72').disabled=typeof v.isolation!=='boolean';
+ txt('isomsg72',$('iso72').disabled?'未检测到可用隔离接口':v.isolation?'隔离配置已开启，实际效果待验证':'当前未启用隔离');
+ loaded48=true;txt('ssid48',v.ssid);
+ for(const d of [$('adv70'),$('guestPanel72')]){d.open=false;d.querySelector('summary small').textContent=d.dataset.hint}
+ txt('info48',([null,'2.4 GHz','5 GHz','自动频段'][v.band]||'系统频段')+' · '+(['开放','WPA2','WPA2 / WPA3','WPA3'][v.security]||'其他加密')+(v.hidden?' · 已隐藏':'')+(v.running?'':' · 未开启'));
+ $('adv70').hidden=!(Number(planData?.version)>=7);$('width70').value=$('channel70').value=$('limit70').value='0';$('width70').disabled=v.width==null||v.width<0;txt('current70','当前信道 '+(v.channel||'自动')+' · 接入上限 '+(v.limit||'系统默认')+' · 带宽上限 '+(v.width>0?v.width+' MHz':v.width===0?'自动':'不可读'));
+ $('name48').value=v.ssid;size48();$('hidden48').checked=v.hidden;$('band48').value='0';
+ for(const o of $('band48').options)o.disabled=v.five===false&&+o.value>=2;
+ for(const o of $('security48').options)o.disabled=v.sae===false&&+o.value>=2&&+o.value!==v.security;
+ $('security48').value=v.security>=1&&v.security<=3?String(v.security):'';txt('read48label','重新读取');
+ $('edit48').hidden=false
+}
+async function api48(action,fields={}){
+ if(!key||busy48)return;
+ if(Number(planData?.version||0)<4.8&&action!=='state')return txt('msg48','请先在「更多 → 版本更新」更新红米服务端至 4.8，等待采样后重试。');
+ const id=stamp48,sensitive=action==='qr'||action==='share',epoch=epoch63;
+ if(sensitive&&(!guard63.open||op63!==action||document.hidden))return;
+ lock48(true);if(action!=='state'&&!sensitive){hide48();txt('msg48','正在连接红米…')}
+ try{
+  const v=await native31('hotspot',JSON.stringify({action:action==='qr'?'share':action,...fields}));
+  if(id!==stamp48||sensitive&&(epoch!==epoch63||!guard63.open||document.hidden))return;
+  if(v.error)throw Error(v.error);
+  if(action!=='state')txt('msg48','');
+  if('phase' in v){
+   if(action==='save'&&v.phase==='applying'){loaded48=false;cancel48();txt('ssid48','热点设置');txt('info48','切换后请重新读取设置');window.scrollTo(0,0)}
+   if(!v.phase&&['keep','restore'].includes(action))toast(v.note);
+   progress48(v);return
+  }
+  if(action==='read'){cancel48();render48(v);return}
+  if(!sensitive||document.hidden||tab!==1||!guard63.open||epoch!==epoch63)return;
+  $('code48').hidden=action!=='qr';
+  if(action==='qr'){
+   if(![1,2,3].includes(v.security))throw Error('当前加密类型暂不支持二维码');
+   wifiQr48($('code48'),v)
+  }
+  txt('secret48',action==='qr'?'':v.password);reveal63(action==='qr')
+ }catch(e){
+  if(sensitive){
+   if(guard63.open&&epoch===epoch63){txt('note63',e.message||'暂时无法读取');txt('yes63','重试');$('yes63').disabled=false}
+   return
+  }
+  if(id===stamp48&&action!=='state'){
+   txt('msg48',e.message);if(['restore','keep'].includes(action))txt('note48',e.message);
+   if(['save','restore','keep'].includes(action))setTimeout(()=>{if(key&&id===stamp48)api48('state')},2500)
+  }
+ }finally{if(id===stamp48)lock48(false)}
+}
+function size48(){
+ const n=new TextEncoder().encode($('name48').value).length;
+ txt('len48',n+' / 32 字节');$('name48').setCustomValidity(n>32?'名称超过 32 字节':'')
+}
+$('name48').oninput=size48;
+$('read48').onclick=async ()=>{if($('edit48').hidden||await violetConfirm('重新读取会清空未保存的修改，继续？'))api48('read')};
+const icons63={
+ read:'M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 14-4l2 4M20 14a8 8 0 0 1-14 4l-2-4',
+ share:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h2v2h-2zM20 14v3h-2v4h-4M21 20v1',
+ lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M12 14v3'
+};
+function mark63(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons63[name]+'"/></svg>'}
+for(const [id,name] of [['read48','read'],['show48','share'],['qr48','qr']]){
+ const b=$(id),label=document.createElement('span');label.textContent=b.textContent;label.id=id+'label';b.innerHTML=mark63(name);b.append(label)
+}
+const guard63=document.createElement('dialog');guard63.id='guard63';guard63.setAttribute('aria-labelledby','heading63');guard63.setAttribute('aria-describedby','note63');
+guard63.innerHTML='<div class="intro63"><div class="mark63" id="mark63"></div><div><h2 id="heading63"></h2><span id="network63"></span></div></div><p id="note63"></p><div class="buttons63" id="buttons63"><button id="no63" autofocus>取消</button><button id="yes63" class="primary"></button></div>';
+document.body.append(guard63);guard63.append($('share48'));
+$('hide48').className='primary';$('share48').querySelector('small').id='count63';$('hide48').insertAdjacentHTML('beforebegin','<div class="track63"><div id="remaining63"></div></div>');
+let op63='',epoch63=0,clock63;
+function clean63(){
+ epoch63++;op63='';clearTimeout(timeout48);clearInterval(clock63);
+ $('share48').hidden=true;$('code48').width=0;$('code48').height=0;txt('secret48','');
+}
+function ask63(op){
+ if(busy48||guard63.open||!key||!loaded48)return;
+ clean63();op63=op;const qr=op==='qr';
+ $('mark63').innerHTML=mark63(qr?'qr':'lock');
+ txt('heading63',qr?'分享热点二维码':'查看热点密码');txt('network63',$('ssid48').textContent);
+ $('note63').hidden=$('buttons63').hidden=$('yes63').disabled=false;
+ txt('note63',qr?'二维码包含热点密码，请只让信任的人扫码。30 秒后自动隐藏。':'密码将在本机显示 30 秒。请注意周围环境，离开页面后会立即隐藏。');
+ txt('yes63',qr?'生成二维码':'显示密码');guard63.showModal()
+}
+function reveal63(qr){
+ $('note63').hidden=$('buttons63').hidden=true;$('share48').hidden=false;
+ $('secret48').hidden=qr;txt('heading63',qr?'扫码连接热点':'当前热点密码');
+ const end=Date.now()+30000;
+ function tick(){
+  const ms=Math.max(0,end-Date.now());
+  if(!ms){hide48();return}
+  txt('count63',Math.ceil(ms/1000)+' 秒后自动隐藏');$('remaining63').style.transform='scaleX('+(ms/30000)+')'
+ }
+ tick();clock63=setInterval(tick,250);timeout48=setTimeout(hide48,30000);$('hide48').focus()
+}
+$('show48').onclick=()=>ask63('share');$('qr48').onclick=()=>ask63('qr');
+$('no63').onclick=hide48;
+$('yes63').onclick=()=>{
+ if(!op63||busy48||!guard63.open)return;
+ $('yes63').disabled=true;txt('yes63','读取中…');api48(op63)
+};
+guard63.oncancel=e=>{e.preventDefault();hide48()};
+guard63.onclose=()=>{if(!guard63.open)clean63()};
+guard63.onclick=e=>{if(e.target!==guard63)return;const r=guard63.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hide48()};
+window.conceal63=()=>{hide48();$('pass48').type='password';txt('see48','显示')};
+for(const id of ['adv70','guestPanel72']){
+ const d=$(id);d.addEventListener('invalid',()=>{d.open=true},true);
+ d.addEventListener('input',()=>{const changed=[...d.querySelectorAll('input,select')].some(x=>Number(x.value)!==0);d.querySelector('summary small').textContent=changed?'已修改':d.dataset.hint})
+}
+
+$('hide48').onclick=hide48;$('cancel48').onclick=cancel48;
+$('see48').onclick=()=>{const x=$('pass48');x.type=x.type==='text'?'password':'text';txt('see48',x.type==='text'?'隐藏':'显示')};
+$('edit48').onsubmit=async e=>{
+ e.preventDefault();const ssid=$('name48').value,password=$('pass48').value;
+ if(!ssid.trim()||password&&(!/^[ -~]{8,63}$/.test(password)||!password.trim()))return txt('msg48','检查名称与密码。密码需 8–63 位英文、数字或符号。');
+ const guest=$('guestPanel72').hidden?0:+$('duration72').value;
+ if(guest&&(password.length<12||ssid===$('ssid48').textContent||$('hidden48').checked))return txt('msg48','访客热点请更换名称、填写至少 12 位新密码并取消隐藏。');
+ if(!await violetConfirm(guest?'所有设备会断开，访客热点将在 '+guest+' 分钟后尝试恢复。不能保证局域网隔离。确认临时替换？':'将重启红米热点，所有设备会断开。请记好新设置，并在 3 分钟内重新连接确认。继续？'))return;
+ $('pass48').value='';api48('save',{ssid,password,...($('guestPanel72').hidden?{}:{guest,isolate:+$('iso72').value}),...($('adv70').hidden?{}:{width:+$('width70').value,channel:+$('channel70').value,limit:+$('limit70').value}),security:+$('security48').value,band:+$('band48').value,hidden:$('hidden48').checked})
+};
+$('keep48').onclick=async ()=>{if(await violetConfirm('已用新名称和密码测试成功，确认保留并删除旧设置备份？'))api48('keep')};
+$('restore48').onclick=async ()=>{if(await violetConfirm('恢复旧设置并重新启动热点？'))api48('restore')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hide48();$('pass48').type='password';txt('see48','显示')}});
+$('jump48').onclick=()=>{open74(1,'ap48');api48('read')};
+let guard60=null,checking60=false;
+function selectTab(i){if(i!==2&&guard60){stop60();txt('delay60','已离开代理与服务，自动切换已停止。')}if(i!==tab){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');hide48();cancel48()}if(i!==2)clearAG();
+tab=i;txt('title',i===0?'首页':'更多');$('quick').hidden=i!==0;
+ $('more74').hidden=i===0;
+ for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==String(i);
+ for(const btn of document.querySelectorAll('[data-tab]')){
+ const on=(btn.dataset.tab==='0')===(i===0);btn.classList.toggle('sel',on);
+ if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')
+ }
+ for(const btn of document.querySelectorAll('[data-group74]'))btn.setAttribute('aria-expanded',String(+btn.dataset.group74===i));
+ if(i===8)operate76('list');if(i===0)requestAnimationFrame(graph)
+}
+function open74(i,target){
+ selectTab(i);
+ requestAnimationFrame(()=>{
+ if(tab!==i)return;
+ if(!target&&innerWidth>=920)window.scrollTo(0,0);else if(target)$(target).scrollIntoView({block:'start'});
+ else if(i!==0&&i!==5)$('group74_'+i).scrollIntoView({block:'start'});
+ else {window.scrollTo(0,0);document.body.scrollTop=0}
+ })
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>open74(b.dataset.tab==='0'?0:5));
+function ring(id,n,color){let b=$(id);b.style.setProperty('--tone','var(--'+color+')');b.style.setProperty('--angle',Math.max(0,Math.min(n,100))*3.6+'deg');b.textContent=n<0?'—':Math.round(n)+'%'}
+function overview(s){
+const opt=s.opts||{Devices:{},Alert:40};const all=[...s.clients];let bytes=(s.today?.Down||0)+(s.today?.Up||0);
+txt('daily',s.today?volume(bytes):'—');txt('sum61',s.today?bytes61(bytes):'—');
+txt('recent',s.clients.length+' 台');txt('degrees',s.temp?(s.temp/10).toFixed(1)+'°C':'—');
+ring('cpuRing',s.cpu,'blue');ring('memRing',s.total?s.used*100/s.total:-1,'mint');ring('batRing',s.level===''?-1:+s.level,'blue');txt('level74',$('batRing').textContent);
+$('hot').hidden=!(s.temp&&s.temp/10>=opt.Alert);txt('hot','电池温度已达到 '+(s.temp/10).toFixed(1)+'°C，请检查散热。');
+txt('fw',s.fw||'');txt('repairStatus',s.repairStatus||'');
+if(!changed){$('repair').checked=!!opt.Repair;$('clock').value=opt.Clock||'';$('alertLimit').value=opt.Alert}
+for(let m of Object.keys(opt.Devices))if(!all.some(c=>c.mac===m))all.push({mac:m,ip:'离线'});
+let pane=$('policy');pane.replaceChildren();
+for(const c of all){
+let policy=opt.Devices[c.mac]||{},row=document.createElement('div'),span=document.createElement('span'),caption=document.createElement('small'),btn=document.createElement('button');
+row.className='row';span.textContent=policy.Label||c.ip;span.append(document.createElement('br'));caption.textContent=[policy.Label?c.ip:'',c.mac,policy.Block?'已拉黑':policy.Rate?policy.Rate+' Mbps':'不限速',c.traffic].filter(Boolean).join(' · ');span.append(caption);btn.textContent='管理';btn.disabled=!c.mac;btn.onclick=()=>edit61(c,policy);row.append(span,btn);pane.append(row)}
+filterDevices();if(!all.length)pane.textContent='还没有检测到 IPv4 设备。'
+}
+function edit61(c,policy){editing=c.mac;$('priority60').value='';txt('mac',editing);txt('deviceName',c.ip);$('label').value=policy.Label||'';$('rate').value=policy.Rate||0;$('block').checked=!!policy.Block;txt('policyMsg','');$('editor').showModal()}
+$('cancel').onclick=()=>$('editor').close();
+async function policy(clear){const rate=+$('rate').value;const block=!clear&&$('block').checked;
+if(block&&!await violetConfirm('将阻断该设备的 IPv4 转发，确认继续？'))return;
+try{await request('device',{mac:editing,label:clear?'':$('label').value.trim(),rate:clear||block?0:rate,block});$('editor').close();toast('设备策略已保存')}catch(e){txt('policyMsg',e.message)}}
+$('savePolicy').onclick=()=>policy(false);$('deletePolicy').onclick=()=>policy(true);
+for(let n of ['repair','clock','alertLimit'])$(n).oninput=()=>changed=true;
+$('clearTime').onclick=()=>{changed=true;$('clock').value=''};
+$('store').onclick=async()=>{const clock=$('clock').value;if(clock&&clock!==last.opts.Clock&&!await violetConfirm('每天北京时间 '+clock+' 将重启手机并中断连接，确认启用？'))return;
+try{await request('settings',{clock,repair:$('repair').checked,alert:+$('alertLimit').value});toast('维护设置已保存');setTimeout(()=>changed=false,4000)}catch(e){toast(e.message)}};
+function opts(id,list,selected){const sel=$(id);sel.replaceChildren();for(const n of list)sel.add(new Option(n,n));if(list.includes(selected))sel.value=selected}
+function nodes(){const g=groups[$('group').value];opts('node',g?.All||[],g?.Now);$('applyNode').disabled=!g}
+$('group').onchange=nodes;
+let generation=0;
+const pending=new Set();
+function controls(kind,busy){
+for(const e of document.querySelectorAll('#'+kind+'Box button,#'+kind+'Box input,#'+kind+'Box select'))e.disabled=busy;
+$('syncAll').disabled=pending.size>0;
+if(!busy&&kind==='clash')$('applyNode').disabled=!groups[$('group').value];
+}
+$('syncAll').onclick=async()=>{
+if(pending.size||!key)return;
+const stamp=generation;
+txt('syncMsg','正在读取两个服务…');
+const result=await Promise.all([service('clash','status'),service('agh','status')]);
+if(stamp===generation&&key)txt('syncMsg',result.filter(Boolean).length+' / 2 已读取 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false}));
+};
+async function service(kind,action,params={}){
+if(!key||pending.has(kind))return false;
+const stamp=generation;
+pending.add(kind);controls(kind,true);
+const message=kind+'Msg',a=kind==='agh',creds=a?{user:$('user').value,pass:$('pass').value}:{secret:$('secret').value.trim()};
+txt(message,'正在读取本机服务…');
+try{
+if(action!=='status')await request(kind+'-'+action,{...creds,...params});
+if(stamp!==generation)return false;
+let res=await request(kind+'-status',creds);
+if(!key||stamp!==generation)return false;
+if(a){protect=res.enabled;$('protection').setAttribute('aria-checked',protect);$('adPanel').hidden=false;txt('adStats',res.hasStats?'DNS 查询 '+res.stats.Queries+' 次 · 过滤 '+res.stats.Blocked+' 次':'暂无统计');txt(message,res.version||'已连接')}
+else{groups=res.groups||{};let names=Object.keys(groups).sort();opts('group',names,$('group').value);nodes();$('mode').value=res.mode;$('clashPanel').hidden=false;txt(message,names.length?'已读取 '+names.length+' 个可选策略组':'当前没有可切换的策略组')}
+return true
+}catch(e){if(stamp===generation){txt(message,e.message);$(a?'adPanel':'clashPanel').hidden=true}return false}
+finally{if(stamp===generation){pending.delete(kind);controls(kind,false)}}}
+$('getClash').onclick=()=>service('clash','status');$('getAgh').onclick=()=>service('agh','status');
+$('setMode').onclick=()=>service('clash','mode',{mode:$('mode').value});
+$('applyNode').onclick=()=>service('clash','node',{group:$('group').value,node:$('node').value});
+$('protection').onclick=async ()=>{if(!protect||await violetConfirm('确认暂停 AdGuard Home 的 DNS 保护？'))service('agh','toggle',{on:!protect})};
+function historyGraph(s){
+if(!s.samples||s.samples.length<2)return;
+let pts=[];for(let i=1;i<s.samples.length;i++){let p=s.samples[i-1],q=s.samples[i],delta=q.T-p.T;if(q.D>=p.D&&q.U>=p.U&&delta>0&&delta<20000&&s.ts-q.T<60000)pts.push({t:q.T,d:.008*(q.D-p.D)/delta,u:.008*(q.U-p.U)/delta})}
+if(pts.length){points=pts;txt('down',pts.at(-1).d.toFixed(2));txt('up',pts.at(-1).u.toFixed(2))}}
+
+
+const themes=['auto','light','dark','oled'];
+function setTheme31(m){if(!themes.includes(m))m='auto';document.documentElement.dataset.mode=m;localStorage.theme31=m;txt('theme',['跟随系统','浅色','深色','纯黑'][themes.indexOf(m)]);if(last&&tab===0)graph()}
+setTheme31(localStorage.theme31);$('theme').onclick=()=>setTheme31(themes[(themes.indexOf(localStorage.theme31)+1)%4]);
+$('macPeer').textContent='已验证证书 · '+sessionStorage.peer;$('switchMac').onclick=()=>location.replace('/?manual=1');$('showNet').onclick=()=>open74(4);
+let fetched31=0,day31='',session31=0;
+let subItems=[],subRev='',subBusy=false;
+let hide44;
+function conceal44(){clearTimeout(hide44);$('address44').hidden=true;$('address44').value='';txt('showLink','查看当前地址')}
+document.addEventListener('visibilitychange',conceal44);
+document.querySelector('nav').addEventListener('click',conceal44);
+function resetSubs(){conceal44();
+ subItems=[];subRev='';$('subForm').hidden=true;$('subName').replaceChildren();
+ $('subLink').value=$('subEvery').value='';txt('subDetails','');txt('subMsg','');subLock(false);
+}
+function lockEdit44(){const v=subItems[$('subName').selectedIndex];for(const id of ['subEvery','subLink','saveSub','showLink'])$(id).disabled=subBusy||!v?.Editable||id==='subEvery'&&v?.IntervalLocked||id==='showLink'&&Number(planData?.version||0)<4.4}
+function subLock(b){subBusy=b;for(const e of $('subscriptions').querySelectorAll('button,input,select'))e.disabled=b;lockEdit44()}
+function pickSub(){conceal44();
+ const v=subItems[$('subName').selectedIndex];if(!v)return;
+ $('subLink').value='';$('subEvery').value=v.Interval||'';$('subEvery').placeholder=v.IntervalLocked?'保持原配置':'例如 3600';
+ txt('intervalHint',v.IntervalLocked?'更新间隔由原配置管理。可以查看和更换地址，保存时保留间隔。':'间隔范围 5 分钟至 7 天。');
+ $('subEdit').hidden=$('saveSub').hidden=false;lockEdit44();
+ const date=Date.parse(v.Updated);
+ txt('subDetails',[v.Host,v.Count+' 个节点',date>0?'上次更新 '+new Date(date).toLocaleString('zh-CN'):'',v.Editable?'':'仅可刷新。'+(v.Reason||'请先在「更多 → 版本更新」升级红米服务端至 4.4。')].filter(Boolean).join(' · '));
+ txt('subMsg','')
+}
+async function runSub(action){
+ if(!key||subBusy)return;
+ if(planData&&Number(planData.version||0)<4.3)return txt('subMsg','请先在「更多 → 版本更新」将红米服务端升级到 4.3。');
+ const stamp=generation,secret=$('secret').value.trim(),item=subItems[$('subName').selectedIndex],name=item?.Name;
+ if(action!=='list'&&!item)return;
+ const body={action,secret,name};
+ if(action==='show'){
+  if(!$('address44').hidden){conceal44();return}
+  if(!item.Editable||!await violetConfirm('完整地址可能含私人令牌。显示 30 秒，请勿截图或分享。'))return;
+  body.revision=subRev;
+ }else conceal44();
+ if(action==='save'){
+  if(!item.Editable)return;
+  if(item.IntervalLocked&&Number(planData?.version||0)<4.5)return txt('subMsg','请重新连接红米 4.5 后再保存。');
+  body.revision=subRev;body.link=$('subLink').value.trim();body.interval=Number($('subEvery').value);
+  const keep=Number(planData?.version||0)>=4.5&&(item.IntervalLocked||body.interval===item.Interval||$('subEvery').value==='');
+  if(keep){body.interval=0;if(!body.link)return txt('subMsg','请填写新订阅地址或修改间隔。')}
+  if(!keep&&(!Number.isInteger(body.interval)||body.interval<300||body.interval>604800))return txt('subMsg','请填写 300 至 604800 之间的整数秒数。');
+  if(body.link&&!body.link.startsWith('https://'))return txt('subMsg','订阅地址需要以 https:// 开头。');
+  if(!await violetConfirm('保存「'+name+'」的'+(keep?'新地址，保留原更新间隔':(body.link?'新地址和':'')+'更新间隔（'+body.interval+' 秒）')+'并重新载入 Clash？'))return;
+ }
+ subLock(true);txt('subMsg',(action==='list'||action==='show')?'正在读取…':'正在更新，请稍候…');
+ let done='';
+ try{
+  if(action==='show'){
+   const v=await native31('subscriptions',JSON.stringify(body));
+   if(stamp!==generation||document.hidden||!$('subForm').getClientRects().length)return;
+   if(!v.link)throw Error(v.error||'请升级红米服务端到 4.4');
+   $('address44').value=v.link;$('address44').hidden=false;txt('showLink','隐藏地址');txt('subMsg','');hide44=setTimeout(conceal44,30000);return
+  }
+  if(action!=='list'){
+   const v=await native31('subscriptions',JSON.stringify(body));
+   if(stamp!==generation)return;
+   if(!v.ok)throw Error(v.error||'未能确认更新，请重新读取。');
+   done=action==='save'?'配置已保存并更新。':'订阅已更新。';
+   $('subLink').value='';$('subForm').hidden=true;
+  }
+  const data=await native31('subscriptions',JSON.stringify({action:'list',secret}));
+  if(stamp!==generation)return;
+  if(data.error)throw Error(data.error);
+  subItems=data.items||[];subRev=data.revision;
+  $('subName').replaceChildren(...subItems.map(x=>new Option(x.Name,x.Name)));
+  if(subItems.some(x=>x.Name===name))$('subName').value=name;
+  $('subForm').hidden=!subItems.length;pickSub();
+  txt('subMsg',done+(subItems.length?'':'未发现 HTTP 代理集合。请检查 Clash 是否配置了 proxy-providers。'));
+ }catch(e){if(stamp===generation){if(action==='list')resetSubs();txt('subMsg',done+e.message)}}
+ finally{if(stamp===generation)subLock(false)}
+}
+$('subName').onchange=pickSub;
+$('showLink').onclick=()=>runSub('show');
+$('readSub').onclick=()=>runSub('list');
+$('saveSub').onclick=()=>runSub('save');
+$('refreshSub').onclick=()=>runSub('refresh');
+function clearAG(){
+ agEpoch++;agMode='';$('agBody').replaceChildren();txt('agMsg','');$('agSet').disabled=false;
+ for(const b of document.querySelectorAll('[data-ag]'))b.classList.remove('primary')
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&agMode==='logs')clearAG()});
+for(const id of ['user','pass'])$(id).addEventListener('input',clearAG);
+function agLine(root,title,desc){
+ const el=document.createElement('article'),small=document.createElement('small');
+ el.textContent=title;small.textContent=desc;el.append(small);root.append(el)
+}
+function agRender(type,d){
+ const root=$('agBody');root.replaceChildren();
+ if(type==='stats'){
+ const n=d.num_dns_queries||0,k=d.num_blocked_filtering||0;
+ root.innerHTML='<div id="agNums"></div><b>拦截最多的域名</b>';
+ for(const [title,num] of [['DNS 查询',n.toLocaleString()],['广告过滤',k.toLocaleString()],['拦截率',n?(100*k/n).toFixed(1)+'%':'—'],['平均耗时',((d.avg_processing_time||0)*1000).toFixed(1)+' ms']]){
+ const item=document.createElement('div'),b=document.createElement('b');item.textContent=title;b.textContent=num;item.append(b);$('agNums').append(item)}
+ for(const pair of d.top_blocked_domains||[])for(const [host,count] of Object.entries(pair))agLine(root,host,count+' 次');
+ if(!d.top_blocked_domains?.length)agLine(root,'暂无拦截记录','按 AdGuard Home 配置的统计周期显示');
+ }else if(type==='filters'){
+ root.innerHTML='<small id="agCount"></small><label>选择过滤订阅<select id="agPick"></select></label><small id="agInfo"></small><label>名称<input id="agName" maxlength="100" autocomplete="off"></label><label>过滤规则地址<input type="password" id="agURL" autocomplete="off" placeholder="https://…" maxlength="4096"></label><label id="agToggle"><input type="checkbox" id="agEnabled"> 启用这条订阅</label><div class="agRow"><button id="agApply" class="primary">保存</button><button id="agDelete">删除</button><button id="agRefresh">更新全部</button></div>';
+ const list=d.filters||[],sel=$('agPick');txt('agCount',(d.enabled?'过滤已开启':'过滤已关闭')+' · '+list.length+' 条订阅');
+ list.forEach((f,i)=>sel.add(new Option((f.enabled?'':'已停用 · ')+(f.name||'未命名'),String(i))));sel.add(new Option('＋ 添加订阅','-1'));
+ const pick=()=>list[+sel.value];
+ sel.onchange=()=>{const f=pick(),locked=!!f&&!/^https?:\/\//.test(f.url);$('agName').value=f?.name||'';$('agURL').value=f&&!locked?f.url:'';$('agEnabled').checked=f?.enabled??true;
+ for(const id of ['agName','agURL','agEnabled','agApply','agDelete'])$(id).disabled=locked;
+ $('agDelete').hidden=$('agToggle').hidden=!f;txt('agApply',f?'保存修改':'添加订阅');
+ txt('agInfo',locked?'本地文件由红米管理':f?(f.rules_count||0)+' 条规则 · '+new URL(f.url).hostname:'请填写可信的 HTTPS 规则链接')};sel.onchange();
+ $('agApply').onclick=async ()=>{const f=pick(),name=$('agName').value.trim(),url=$('agURL').value.trim();if(!name||!url)return txt('agMsg','请填写名称和地址');if(await violetConfirm((f?'保存修改':'添加过滤订阅')+'「'+name+'」？'))agRun(f?'edit':'add',{name,url,old:f?.url,enabled:$('agEnabled').checked,revision:d.revision})};
+ $('agDelete').onclick=async ()=>{const f=pick();if(f&&await violetConfirm('删除过滤订阅「'+f.name+'」？'))agRun('remove',{old:f.url,revision:d.revision})};
+ $('agRefresh').onclick=()=>agRun('refresh');
+ }else if(type==='dns'){
+ root.innerHTML='<label>上游 DNS · 每行一个<textarea rows="5" id="agServers" spellcheck="false" autocomplete="off"></textarea></label><small id="agTip"></small><div class="agRow"><button id="agTest">测试上游</button><button class="primary" id="agSave">测试并保存</button></div>';
+ $('agServers').value=(d.servers||[]).join('\n');txt('agTip',d.locked?'外部文件管理，仅读取。':'只修改主上游。测试通过后才会保存，可能短暂影响解析。');
+ for(const id of ['agTest','agSave','agServers'])$(id).disabled=d.locked;
+ for(const [id,act] of [['agTest','test'],['agSave','save']])$(id).onclick=async ()=>{const servers=$('agServers').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!servers.length)return txt('agMsg','至少保留一个上游');if(act==='test'||await violetConfirm('确认替换红米上的主上游 DNS？'))agRun(act,{servers,revision:d.revision})}
+ }else{
+ root.innerHTML='<div class="agRow"><button id="agOnly">只看拦截</button><button id="agClear">收起日志</button></div><div id="agEvents"></div><button id="agOlder">更早记录</button>';
+ let only=false;const draw=()=>{const box=$('agEvents');box.replaceChildren();
+ for(const x of d.Data||[]){const blocked=x.Reason?.startsWith('Filtered');if(only&&!blocked)continue;
+ agLine(box,x.Question.Name||'未知域名',[new Date(x.Time).toLocaleString('zh-CN'),x.Client,x.Question.Type,blocked?'已拦截':x.Status].filter(Boolean).join(' · '))}
+ if(!box.children.length)agLine(box,'本页暂无匹配记录','每页最多 30 条')};
+ draw();$('agOnly').onclick=()=>{only=!only;txt('agOnly',only?'显示全部':'只看拦截');draw()};
+ $('agClear').onclick=clearAG;$('agOlder').hidden=!d.Oldest||!d.Data?.length;$('agOlder').onclick=()=>agRun('logs',{before:d.Oldest})
+ }
+}
+async function agRun(action,extra={}){
+ if(!key||$('agSet').disabled)return;
+ if(Number(planData?.version||0)<4.6)return txt('agMsg','请先在「更多 → 版本更新」升级红米服务端到 4.6，再重新连接。');
+ const epoch=++agEpoch;
+ const load=async(act,params={})=>{const v=await native31('adguard',JSON.stringify({...params,action:act,user:$('user').value.trim(),pass:$('pass').value}));if(epoch!==agEpoch)throw Error('已取消');if(v.error)throw Error(v.error);return v};
+ const read=['stats','dns','filters','logs'].includes(action);
+ if(read){agMode=action;$('agBody').replaceChildren();for(const b of document.querySelectorAll('[data-ag]'))b.classList.toggle('primary',b.dataset.ag===action)}
+ $('agSet').disabled=true;txt('agMsg',read?'正在读取…':'正在处理，请稍候…');
+ let msg='';
+ try{let d=await load(action,extra);
+ if(action==='test')msg='上游测试通过，未更改配置';
+ else if(action==='save'){agRender('dns',d);msg='上游已保存并回读确认'}
+ else if(!read){msg=action==='refresh'?'已更新 '+d.Updated+' 条过滤订阅':'已提交修改';d=await load('filters');agRender('filters',d)}
+ else agRender(action,d);
+ txt('agMsg',msg||'已读取 · '+new Date().toLocaleTimeString('zh-CN'))
+ }catch(e){if(epoch===agEpoch)txt('agMsg',(msg?msg+'。':'')+e.message)}
+ finally{if(epoch===agEpoch)$('agSet').disabled=false}
+}
+for(const b of document.querySelectorAll('[data-ag]'))b.onclick=()=>agRun(b.dataset.ag);
+let red47='';
+function resetRemote(){
+ red47='';txt('redIP','待检测');txt('remoteBadge','Tailscale');txt('remoteNote','');$('peerIP').value='';$('peerIP').disabled=false;$('remoteOn').disabled=true;$('remoteOff').hidden=true;$('remoteCheck').disabled=false
+}
+async function env47(action){
+ if(!key)return;
+ const e=generation,peer=$('peerIP').value.trim();
+ if(Number(planData?.version||0)<4.7)return txt('remoteNote','请先升级红米服务端至 4.7 并重新连接。');
+ if(action==='enable'&&(!peer||peer===red47))return txt('remoteNote','请填写被授权设备的 Tailscale 地址。');
+ if(action==='enable'&&!await violetConfirm('授权 '+peer+' 通过私网访问红米管理面板？原授权会被替换。'))return;
+ if(action==='disable'&&!await violetConfirm('关闭红米远程访问并撤销授权？'))return;
+ const btn=$('remoteCheck');btn.disabled=$('remoteOn').disabled=$('remoteOff').disabled=true;
+ txt('remoteNote','正在检测…');
+ try{
+ const v=await native31('remote',JSON.stringify({action,peer,host:red47}));
+ if(e!==generation)return;
+ if(v.error)throw Error(v.error);
+ red47=v.host||'';txt('redIP',red47||'未检测到');
+ txt('remoteBadge',v.ready?'已监听':v.enabled?'等待私网':'已关闭');
+ $('peerIP').value=v.peer||v.clientIP||'';$('peerIP').disabled=!!v.remote;
+ $('remoteOn').disabled=!!v.remote||!red47;
+ txt('remoteOn',v.enabled?'更新授权':'开启远程管理');
+ $('remoteOff').hidden=!!v.remote||!v.enabled;$('remoteOff').disabled=false;
+ if(!v.remote&&v.ready&&v.pin){txt('remoteNote','红米私网证书指纹（请保存） '+v.pin)}else txt('remoteNote',v.remote?'当前通过私网访问。修改授权需重新连接红米热点。':v.message||(!red47?'请在红米打开 Tailscale 并确认已连接。':v.ready?(v.app?'已绑定。退出到连接页，切换到移动数据，点「远程连接」。':'请通过热点重新检测私网，以获取私网证书指纹。'):'请核对平板的私网地址，再开启授权。'));
+ }catch(err){if(e===generation){txt('remoteNote',err.message+' 请重新检测。');$('remoteOff').disabled=false}}
+ finally{if(e===generation)btn.disabled=false}
+}
+$('remoteCheck').onclick=()=>env47('status');$('remoteOn').onclick=()=>env47('enable');$('remoteOff').onclick=()=>env47('disable');
+async function native31(path,body){
+const k=key;if(!k)throw Error('请登录');let r=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+k},body,signal:AbortSignal.timeout(path==='stage'||path==='ota'||path==='subscriptions'||path==='adguard'||path==='homewifi'||path==='hotspot'?62000:12000)});
+if(k!==key)throw Error('会话已更新');if(!r.ok)throw Error(r.status===409?'请检查 SIM 状态或稍后重试':r.status===400?'文件格式或大小不符合要求':'操作失败，请核对权限和连接');return r.json()}
+let planData=null,planWarned=false;
+function showPlan(){
+ const q78=planData?.quota78;
+ $('cbn78').hidden=!q78;
+ if(q78){
+ const state=['尚未查询','等待回复','已更新','未识别回复','发送失败','回复超时','检查权限或 SIM','计划启动失败'][q78.State];
+ const dt=new Date(q78.At).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ txt('cbnName78','中国广电 · SIM '+q78.Slot+' · 短信余量');
+ txt('cbnValue78',q78.Value||'等待首次结果');
+ txt('cbnInfo78',(q78.At?((Date.now()-q78.At>86400000?'已过期 · ':'')+'上次 '+dt+' · '):'')+state+' · '+(q78.Hour<0?'定时关闭':'每天 '+q78.Hour+' 点起'));
+ }
+ const config=JSON.parse(localStorage.getItem('plan4')||'null');
+ const enabled=config&&config.gb>0, month=planData?.extra60?.Traffic?.Total||planData?.month;
+ txt('edit4',$('planForm').hidden?(enabled?'调整套餐':'设置套餐'):'收起');
+ $('track4').hidden=true;$('summary4').className='';
+ txt('cycle4',enabled?'本期剩余估算':'本期移动流量');
+ if(!month||planData.valid===false){txt('balance4','等待有效采样');txt('summary4','');return}
+ const used=(month.Rx+month.Tx)/1e9;
+ if(!enabled){txt('balance4',used.toFixed(2)+' GB');txt('summary4','按套餐周期累计 · 不含 Wi-Fi 中继');return}
+ const pct=used/config.gb*100,over=used>=config.gb,warn=pct>=config.threshold;
+ txt('cycle4',over?'本月超额估算':'本期剩余估算');
+ txt('balance4',Math.abs(config.gb-used).toFixed(2)+' GB');
+ $('track4').hidden=false;$('planBar').style.width=Math.min(100,pct)+'%';$('planBar').style.background=warn?'var(--bad)':'var(--mint)';
+ $('summary4').className=warn?'warn':'';
+ txt('summary4',(over?'额度已用完 · ':warn?'已达提醒线 · ':'')+'已用 '+used.toFixed(2)+' / '+config.gb+' GB · 已用 '+pct.toFixed(1)+'%'+(planData?.extra60?.Traffic?.Missing?' · 部分日期缺失':''));
+ if(warn&&!planWarned)toast('移动流量已达套餐提醒线，请核对运营商账单');
+ planWarned=warn;
+}
+$('edit4').onclick=()=>{
+ const q=JSON.parse(localStorage.getItem('plan4')||'null');
+ $('limit4').value=q?.gb||'';$('threshold4').value=q?.threshold||80;
+ $('planForm').hidden=!$('planForm').hidden;showPlan()
+};
+$('planForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('plan4',JSON.stringify({gb:+$('limit4').value,threshold:+$('threshold4').value}));$('planForm').hidden=true;showPlan()};
+$('clear4').onclick=()=>{localStorage.removeItem('plan4');$('planForm').hidden=true;planWarned=false;showPlan()};
+function filterDevices(){
+ const q=$('filter4').value.trim().toLowerCase(),rows=[...$('policy').children];let count=0;
+ for(const r of rows){r.hidden=!r.textContent.toLowerCase().includes(q);if(!r.hidden)count++}
+ txt('found4',q?'匹配 '+count+' / '+rows.length+' 台':'')
+}
+$('filter4').oninput=filterDevices;
+let ticket41='',latest41='',running41=false;
+function showVersion41(s){
+ const version=s.version||'3.1',ready=Number(version)>=4.1;
+ txt('current41','红米 '+version);
+ $('online41').hidden=!ready;
+ $('setup41').hidden=ready||version!=='4.0';
+ txt('notice41',ready?(s.upgrade||'仅在你点击时检查更新。'):version==='4.0'?'首次启用需要在红米执行一次 4.1 升级。':'请先升级至 4.0。');
+}
+async function update41(install){
+ if(running41||!key)return;
+ if(install&&(!ticket41||!await violetConfirm('确认将红米管理服务升级到 '+latest41+'？请保持供电。')))return;
+ const ticket=ticket41;ticket41='';$('apply41').hidden=true;
+ running41=true;$('check41').disabled=true;
+ txt('info41',install?'正在下载并验证，请勿重复操作…':'正在检查 GitHub…');
+ try{
+  const r=await native31('ota',JSON.stringify({action:install?'install':'check',ticket}));
+  if(r.error)throw Error(r.error);
+  if(r.started){
+   txt('info41','已提交升级。请等待服务重启，核对上方红米版本和结果。');
+   setTimeout(()=>{fetched31=0;refresh()},15000);
+  }else if(r.ticket){
+   ticket41=r.ticket;latest41=r.version;
+   txt('info41','发现 '+r.version+' · '+r.notes+'（5 分钟内确认）');$('apply41').hidden=false;
+  }else txt('info41','已是最新版本 '+r.version);
+ }catch(e){txt('info41',e.message+'。如已点升级，请先核对当前版本。')}
+ finally{running41=false;$('check41').disabled=false}
+}
+$('check41').onclick=()=>update41(false);
+$('apply41').onclick=()=>update41(true);
+for(const b of document.querySelectorAll('[data-cycle]'))b.onclick=()=>{
+ const [lo,hi]=b.dataset.cycle.split(',');$('lo').value=lo;$('hi').value=hi;dirty=true;
+ for(const a of document.querySelectorAll('[data-cycle]'))a.setAttribute('aria-pressed',String(a===b));
+ txt('cycleHint','已填入 '+lo+'% 恢复、'+hi+'% 停充，点保存后生效。')
+};
+function insights(s){
+ const r=s.radio||{},n=r.rsrp;
+ const level=!Number.isFinite(n)?0:n>=-90?4:n>=-100?3:n>=-110?2:1;
+ const grade=['未读到信号','较弱','一般','良好','强'][level];
+ txt('grade42',level?'RSRP · '+grade:'等待 LTE 数据');
+ txt('rssi42',r.rssi==null?'—':r.rssi+' dBm');txt('tac42',r.tac??'—');
+ $('signal42').hidden=!s.ready||!level;
+ Array.from($('bars42').children).forEach((el,i)=>el.classList.toggle('on',i<level));
+ txt('signalText',['LTE',r.band?'B'+r.band:'',level?n+' dBm':'',grade].filter(Boolean).join(' · '));
+ const heat=s.thermal||[],h=$('heat42');h.replaceChildren();h.hidden=!heat.length;
+ const limit=last?.opts?.Alert||40;
+ for(const v of heat){const bar=document.createElement('i');bar.style.height=Math.max(6,Math.min(100,(v-150)/3))+'%';bar.title=(v/10).toFixed(1)+'°C';if(v>=limit*10)bar.style.background='var(--bad)';h.append(bar)}
+ txt('heatText',heat.length?'最近 '+heat.length+' 次 · 最高 '+(Math.max(...heat)/10).toFixed(1)+'°C · 提醒线 '+limit+'°C':'没有可用的温度记录');
+ const list=$('peerRows'),peers=(s.peers||[]).slice().sort((a,b)=>b.Down+b.Up-a.Down-a.Up);list.replaceChildren();
+ txt('peerStatus',s.staAvailable?peers.length+' 条记录 · '+s.time.slice(6):s.ap?'驱动计数不可用':'热点未开启');
+ if(!peers.length)list.textContent=s.staAvailable?'当前未读到关联设备。':'请查看下方设备列表和总览中的热点总量。';
+ for(const x of peers){
+ const mac=x.MAC.toLowerCase(),c=last?.clients?.find(v=>v.mac?.toLowerCase()===mac),label=last?.opts?.Devices?.[mac]?.Label;
+ const row=document.createElement('div'),name=document.createElement('b'),info=document.createElement('span'),flow=document.createElement('div');
+ name.textContent=label||c?.ip||mac;info.textContent=[label?c?.ip:'',label||c?mac:'',x.Seconds?'已连接 '+Math.floor(x.Seconds/60)+' 分钟':''].filter(Boolean).join(' · ');
+ flow.textContent=x.Source==='独立 IPv4'?'独立 IPv4 ↓ '+bytes61(x.Down)+' ↑ '+bytes61(x.Up):x.Source==='IPv4 转发'?'转发采样累计 ↓ '+volume(x.Down)+' ↑ '+volume(x.Up):x.HasBytes?'↓ '+volume(x.Down)+'　↑ '+volume(x.Up):'驱动未提供字节数';
+ row.className='row';name.append(info);row.append(name,flow);list.append(row);
+ }
+}
+let profiles49=[],busy49=false,until49=0;
+let diagGeneration=0;
+function kind51(v){
+ return /^s?wlan/.test(v)?'Wi-Fi':/^(rmnet|ccmni)/.test(v)?'移动网络':/^tun/.test(v)?'虚拟接口':v?'其他网络':'未识别'
+}
+function guess52(r){
+ if(!r?.AP||r.Up||r.Default===r.AP)return '';
+ const v=r.Guess??r.Default;
+ return /^(?:s?wlan|rmnet_data|rmnet|ccmni)[0-9]+$/.test(v)?v:''
+}
+function estimate52(r,s){
+ const v=guess52(r);
+ return line51({...r,Up:v},s)+' · 推断'
+}
+function line51(r,s){
+ if(!r.Up)return r.AP?'未识别':'未检测到热点';
+ const k=kind51(r.Up);
+ const extra=k==='Wi-Fi'?r.WiFi:k==='移动网络'?[s.op,s.net].filter(Boolean).join(' '):'';
+ return (extra||k)+' · '+r.Up
+}
+$('run51').onclick=async()=>{
+ const generation=++diagGeneration,btn=$('run51');
+ $('result51').hidden=false;
+ if(!(Number(planData?.version)>=5.1))return txt('result51','请先更新红米服务端至 5.1，等待下一次采样。');
+ btn.disabled=true;txt('result51','正在读取热点和路由…');
+ try{
+ const r=await native31('homewifi',JSON.stringify({action:'diagnose'}));
+ if(generation!==diagGeneration)return;
+ if(r.error)throw Error(r.error);
+ const lines=['诊断时间　'+r.At,'热点接口　'+(r.AP||'未检测到'),'热点上游　'+line51(r,planData||{}),'识别依据　'+(r.Source||'未找到热点专用路由'),'红米默认网络　'+kind51(r.Default)+(r.Default?' · '+r.Default:''),'红米 Wi-Fi　'+(r.WiFi||'未读取到名称')];
+ if(r.Observed)lines.push('IPv4 转发出口　'+r.Observed+' · 仅代表采样时有增量的转发连接');
+ if(guess52(r)){
+  lines.push('推断线路　'+estimate52(r,planData||{}),'仅依据红米默认网络，热点实际出口可能不同。')
+ }else lines.push(!r.Up?'暂不能确认热点走哪条线路。请保持设备连着热点，打开网页后再试。':r.Source.includes('推算')?'根据 IPv4 转发路由推算，实际分流可能不同。':'以上是系统记录，未测试互联网是否可用。');
+ txt('result51',lines.join('\n'))
+ }catch(e){if(generation===diagGeneration)txt('result51',e.message||'读取失败，请重试')}
+ finally{if(generation===diagGeneration)btn.disabled=false}
+};
+function reset49(){
+ diagGeneration++;$('run51').disabled=false;$('result51').hidden=true;txt('result51','');txt('line51','—');txt('source51','等待采样');txt('when51','—');
+ profiles49=[];until49=0;busy49=false;$('net49').replaceChildren();$('pick49').hidden=$('enable49').hidden=$('stop49').hidden=true;
+ txt('msg49','');txt('chosen49','未设置');txt('flag49','检测中');txt('status49','到家优先 Wi-Fi，离家使用移动网络');$('list49').disabled=false
+}
+function view49(x){
+ if(!x)return;
+ txt('flag49',x.enabled?'已开启':'未开启');
+ txt('chosen49',x.enabled?x.profile.name:'未设置');
+ txt('status49',x.enabled?(x.note||'等待网络检查'):'到家优先 Wi-Fi，离家使用移动网络');
+ $('stop49').hidden=!x.enabled;txt('enable49',x.enabled?'更新家庭网络':'开启切换');
+}
+async function smart49(action){
+ if(!key||busy49)return;
+ if(!(Number(planData?.version)>=4.9))return txt('msg49','请先在「更多 → 版本更新」升级红米服务端至 4.9，等待网络数据刷新。');
+ const profile=profiles49[$('net49').selectedIndex];
+ if(action==='enable'&&(!profile||!await violetConfirm('优先连接「'+profile.name+'」并开启红米默认卡移动数据？离开 Wi-Fi 后可能产生流量费用。')))return;
+ if(action==='disable'&&!await violetConfirm('关闭 Violet 自动重连并移除家庭选择？红米系统网络开关和已存密码保持不变。'))return;
+ const epoch=generation;busy49=true;txt('msg49','正在读取红米网络状态…');
+ for(const id of ['list49','enable49','stop49','net49'])$(id).disabled=true;
+ try{
+  const q=action==='enable'?{action,profile,allowData:true}:{action};
+  const v=await native31('homewifi',JSON.stringify(q));
+  if(epoch!==generation)return;
+  if(v.error)throw Error(v.error);
+  view49(v);until49=Date.now()+45000;
+  profiles49=action==='list'?v.networks||[]:[];
+  const list=$('net49');list.replaceChildren();
+  for(const p of profiles49){
+   const security=p.security.replaceAll('^','').toUpperCase();
+   const opt=new Option(p.name+'  ·  '+security);
+   opt.dataset.ssid=p.name;
+   opt.dataset.security=security;
+   list.add(opt)
+  }
+  let prefer=profiles49.findIndex(p=>v.enabled?p.id===v.profile.id:p.name===v.current);
+  if(prefer>=0)list.selectedIndex=prefer;
+  $('pick49').hidden=$('enable49').hidden=!profiles49.length;
+  txt('msg49',action==='disable'?'自动重连已关闭。':action==='enable'?'已保存至红米，手机退出客户端后仍生效。':!v.wifi?'请先在红米上打开 Wi-Fi。':profiles49.length?'请选择自家的网络。':'未读取到已存的 WPA2 或 WPA3 个人网络，请先在红米连接家庭 Wi-Fi。')
+ }catch(e){if(epoch===generation)txt('msg49',e.message)}
+ finally{if(epoch===generation){busy49=false;for(const id of ['list49','enable49','stop49','net49'])$(id).disabled=false}}
+}
+for(const [id,op] of [['list49','list'],['enable49','enable'],['stop49','disable']])$(id).onclick=()=>smart49(op);
+function display31(s){render60(s);
+ const r51=s.route51;
+ $('obsrow63').hidden=!(Number(s.version)>=6.3);txt('obs63',r51?.Observed||'未观察到增量');
+ const guess=guess52(r51);txt('source51',guess?'按默认网络推断':r51?(r51.Source||'上游待确认'):'需红米 5.1');
+ txt('line51',guess?estimate52(r51,s):r51?line51(r51,s):'—');
+ txt('when51',r51?(r51.Changed||'未记录到热点切换'):'—');
+ if(!busy49&&Date.now()>=until49){
+  if(Number(s.version)>=4.9)view49(s.home49);else txt('flag49','需红米 4.9')
+ }
+ insights(s);
+ showVersion41(s);
+ s.received50=Date.now();planData=s;showPlan();if(Number(s.version)>=4.8&&!busy48)api48('state');
+ $('log4').replaceChildren();
+ for(const item of s.events||['升级红米端至 4.0 后可查看记录']){let row=document.createElement('div');row.textContent=item;$('log4').append(row)}
+
+const slot=s.sim.split(',').map(v=>({ABSENT:'无卡',LOADED:'可用',READY:'就绪',NOT_READY:'未就绪',PIN_REQUIRED:'需 PIN',UNKNOWN:'未识别'}[v]||v||'未知')).join(' / ');
+txt('slot','SIM  ·  '+slot);txt('sim31',slot);txt('op31',s.op||'—');txt('net31',s.net||'—');txt('ap31',s.ap||'—');txt('up31',guess?guess+' · 推断':!s.up||s.up==='null'?'未识别':s.up);
+txt('vtime',s.time+' 采样 · 常规约 30 秒，省电约 60 秒刷新'+(s.saved?'':' · 记录写入失败'));
+txt('mobile31',!s.ready?'无可用卡':s.mobile==='1'?'数据开关已开':s.mobile==='0'?'数据开关已关':'开关未知');
+$('on31').disabled=$('off31').disabled=!s.ready;txt('advice31',s.ready?'开启移动数据后，Android 按系统策略在 Wi-Fi 和移动网络之间选路。切换可能短暂断网并消耗套餐。':'检测到可用 SIM 卡后，可设置移动数据备用。当前保持系统设置。');
+for(const n of ['rsrp','rsrq','band','cell','pci','earfcn'])txt(n,s.radio[n]==null?'—':(n==='band'?'B':'')+s.radio[n]+(n==='rsrp'?' dBm':n==='rsrq'?' dB':''));
+txt('today31',volume(s.today.Rx+s.today.Tx));txt('month31',volume(s.month.Rx+s.month.Tx));txt('io31',volume(s.today.Rx)+' / '+volume(s.today.Tx));
+const max=Math.max(1,...s.history.map(x=>x.bytes)),g=$('trend');g.replaceChildren();if(!s.history.some(x=>x.date===day31))day31=s.history.at(-1).date;
+for(const x of s.history){const b=document.createElement('button'),i=document.createElement('i'),l=document.createElement('small');i.style.height=(x.valid?4+x.bytes/max*84:2)+'px';if(!x.valid)i.style.background='var(--line)';l.textContent=x.date.slice(-2)+'日';b.append(i,l);b.onclick=()=>{day31=x.date;for(let c of g.children)c.setAttribute('aria-pressed',c===b);txt('event31',x.date+'  ·  '+(x.valid?volume(x.bytes):'暂无记录'))};g.append(b);if(day31===x.date)b.click()}}
+async function poll31(){if(!key||Date.now()-fetched31<30000)return;fetched31=Date.now();let id=++session31;try{const s=await native31('status');if(id===session31)display31(s)}catch(e){planData=null;showPlan();$('signal42').hidden=true;txt('peerStatus','采样未更新');txt('vtime','采样未更新，请稍后重试')}}
+for(const [id,cmd] of [['on31','enable'],['off31','disable']])$(id).onclick=async()=>{if(!await violetConfirm(cmd==='enable'?'开启默认卡移动数据？可能产生流量费用，网络切换由 Android 决定。':'关闭默认卡移动数据？正在使用 4G 的设备会断网。'))return;try{await native31('mobile',cmd);toast('已请求系统切换，请稍后核对上游接口')}catch(e){toast(e.message)}};
+$('upload31').onclick=async()=>{let f=$('file31').files[0];if(!f||f.size>12582912)return txt('result31','请选择 12 MiB 以内的升级脚本');$('upload31').disabled=true;try{let a=await native31('stage',f);txt('result31','已暂存，未执行。SHA-256  '+a.sha)}catch(e){txt('result31',e.message)}finally{$('upload31').disabled=false}};
+
+const keys60=['Probe','Recover','Threshold','Weak','Night','Idle','Guard','Hot','Day','Hour'];
+for(let i=-1;i<24;i++)$('Hour60').add(new Option(i===-1?'关闭':String(i).padStart(2,'0')+':00',i));
+let dirty60=false;
+function set60(c){
+ for(const k of keys60){const el=$(k+'60');if(el.type==='checkbox')el.checked=c[k];else el.value=c[k]}
+}
+function get60(){return Object.fromEntries(keys60.map(k=>{const el=$(k+'60');return [k,el.type==='checkbox'?el.checked:+el.value]}))}
+let prev61=null,speed61={},loading61=false;
+function bytes61(n){return n<1024?n+' B':volume(n)}
+function rate61(n){return n<1024?Math.round(n)+' B/s':volume(n)+'/s'}
+function rank61(s){
+ const usage=s.extra60?.Traffic?.Devices?.Clients||{},box=$('rates60');
+ const keys=[...new Set([...Object.keys(usage),...Object.keys(speed61),...(last?.clients||[]).map(c=>c.mac).filter(Boolean)])].sort((a,b)=>(usage[b]||0)-(usage[a]||0));
+ box.replaceChildren();
+ let i=0;
+ for(const mac of keys){
+  const client=last?.clients?.find(c=>c.mac===mac),label=last?.opts?.Devices?.[mac]?.Label;
+  const row=row60(box,(usage[mac]>0?++i+'  ':'')+(label||client?.ip||mac),usage[mac]>0?bytes61(usage[mac]):'—');
+  const v=document.createElement('small');v.textContent=speed61[mac]||'暂无速率';row.firstChild.append(v);
+  if(client||last?.opts?.Devices?.[mac]){
+   const btn=document.createElement('button');btn.textContent='备注';btn.onclick=()=>edit61(client||{mac,ip:'离线'},last?.opts?.Devices?.[mac]||{});row.append(btn)
+  }
+ }
+ txt('hint61',!keys.length?'等待设备接入或驱动上报。':Number(s.version)<6.1?'更新红米至 6.1 可查看实时速率。':!Object.keys(speed61).length?'等待两次采样。若无有效计数，请在「更多 → 系统与电源」检查驱动和连接跟踪。':'↓ 下载　↑ 上传 · 约 4 秒刷新，独立计数仅覆盖经过规则的 IPv4 流量。');
+}
+let epoch62=0;
+function reset62(){
+ epoch62++;$('probe62').disabled=false;$('diag62').replaceChildren();$('diag62').hidden=true;
+ txt('why62','只读检查设备计数、电池和上游，不修改设置。')
+}
+$('probe62').onclick=async()=>{
+ reset62();
+ if(!(Number(planData?.version)>=6.2)){txt('why62','请先更新红米服务端至 6.2，重连后再试。');return}
+ const id=epoch62,box=$('diag62');
+ $('probe62').disabled=true;txt('why62','正在读取红米接口…');
+ try{
+  const d=await native31('enhance',JSON.stringify({action:'diagnose'}));
+  if(id!==epoch62)return;
+  if(!d['诊断时间'])throw Error(d.error||d['状态']||'暂无结果，请重试。');
+  txt('why62','北京时间 '+d['诊断时间']+' · 只读检查完成');
+  for(const [label,fields] of [['热点与线路',['热点','热点收发','上游',...('IPv4 转发出口' in d?['IPv4 转发出口','转发计数链']:[])]],['单台设备计数',['nl80211','iw','hostapd_cli',...('连接跟踪' in d?['连接跟踪',...('独立计数' in d?['独立计数']:[])]:[])]],['电池与电量计',['电池服务','电荷计',...['电荷原值','电压原值'].filter(k=>k in d),...Object.keys(d).filter(k=>/^(battery|bms)\//.test(k)).sort()]]]){
+   const h=document.createElement('h3');h.textContent=label;box.append(h);
+   for(const k of fields)row60(box,k,d[k]||'未检测')
+  }
+  if('连接跟踪' in d){
+   const tip=document.createElement('small');
+   const raw=Object.entries(d).filter(([k])=>/^(battery|bms)\/(current|power)_/.test(k));
+   const weak=raw.length&&raw.every(([,v])=>/零值|未采用|无此接口/.test(v));
+   tip.textContent=(weak&&String(d['电荷计']).includes('可读取')?'本次无有效电流或功率读数。请查看 5/15 分钟平均值，电荷不变时无法估算。':'')+'功率原值按 µW 读取，低于 1 mW 或高于 80 W 时不采用。连接跟踪仅覆盖可读取的活跃 IPv4 连接。独立计数的规则状态和实际增量请在热点与设备分别查看，短连接和硬件加速流量可能漏计。若无增量，请让热点设备持续联网，稍后再测。';
+   box.append(tip)
+  }
+  box.hidden=false;
+ }catch(e){if(id===epoch62)txt('why62',e.message||'诊断失败，请重试。')}
+ finally{if(id===epoch62)$('probe62').disabled=false}
+};
+let cache65=null,serial65=0,working65=false;
+function reset65(){
+ serial65++;cache65=null;working65=false;
+ $('panel65').hidden=true;$('data65').replaceChildren();txt('msg65','');
+ $('track65').hidden=$('hal65').hidden=true;$('check65').disabled=false
+}
+function present65(v){
+ const box=$('data65'),old=cache65;
+ box.replaceChildren();
+ const row=(a,b)=>row60(box,a,b);
+ row('热点',v.AP||'未开启');
+ row('硬件加速设置',({'null':'系统默认','0':'允许','1':'禁用'})[v.Setting]||'不可读');
+ row('硬件运行状态',v.Hardware);
+ row('eBPF 配置',v.BPF);
+ row('代理重定向 · 全机累计',v.Proxy);
+ row('IPv6 地址候选',v.Addresses<0||!v.AP?'不可读':String(v.Addresses));
+ row('接口 IPv6 · 含本地通信',v.Valid?'↑ '+bytes61(v.Rx)+' ↓ '+bytes61(v.Tx):'无可用读数');
+ if(v.Valid&&old?.Valid&&old.AP===v.AP&&v.At>old.At&&v.Rx>=old.Rx&&v.Tx>=old.Tx)
+ row('近 '+Math.round((v.At-old.At)/1000)+' 秒 IPv6',bytes61(v.Rx-old.Rx+v.Tx-old.Tx));
+ row('独立 IPv6',v.Mode==='on'?'已启用':v.Mode==='cleanup'?'待清理':'已关闭');
+ if(v.Mode==='on'&&!v.Devices?.length)row('设备读数','暂无匹配的成对规则');
+ for(const x of v.Devices||[])row(last?.opts?.Devices?.[x.MAC]?.Label||x.MAC,'↓ '+bytes61(x.Down)+' ↑ '+bytes61(x.Up));
+ const t=$('track65'),h=$('hal65');
+ t.hidden=false;t.textContent=v.Mode==='cleanup'?'重试清理 IPv6 规则':v.Mode==='on'?'关闭并清理 IPv6 规则':'开启独立 IPv6 计数';
+ h.hidden=!v.Saved&&!['0','null'].includes(v.Setting);
+ h.textContent=v.Saved?'恢复硬件加速原值':'暂停共享硬件加速';
+ cache65=v;
+ txt('msg65',v.Error||v.Note||'读取完成 · '+new Date(v.At).toLocaleTimeString('zh-CN',{hour12:false}))
+}
+async function act65(action){
+ if(!key||working65)return;
+ const prompts={on65:'为热点 IPv6 地址添加只计数规则？开关会保留，卸载前请关闭。',off65:'移除 Violet 的 IPv6 计数规则？当前规则累计将清零。',pause65:'保存原值并禁用全机共享硬件加速？可能增加耗电、降低速度，需手动恢复。不会更改 eBPF。',restore65:'恢复之前保存的硬件加速设置？可能需手动重开热点。'};
+ if(action!=='path65'&&(!cache65||!await violetConfirm(prompts[action])))return;
+ const id=++serial65;working65=true;
+ const buttons=[$('check65'),$('track65'),$('hal65')];
+ buttons.forEach(x=>x.disabled=true);txt('msg65','正在核对红米状态…');
+ try{
+ const v=await native31('enhance',JSON.stringify({action}));
+ if(id!==serial65)return;
+ if(!v.At)throw Error(v.Error||v.error||'请更新红米至 6.5');
+ present65(v)
+ }catch(e){if(id===serial65){cache65=null;$('data65').replaceChildren();$('track65').hidden=$('hal65').hidden=true;txt('msg65','状态未确认，请重新读取。'+e.message)}}
+ finally{if(id===serial65){working65=false;buttons.forEach(x=>x.disabled=false)}}
+}
+$('check65').onclick=()=>act65('path65');
+$('track65').onclick=()=>act65(cache65?.Mode?'off65':'on65');
+$('hal65').onclick=()=>act65(cache65?.Saved?'restore65':'pause65');
+let history48=[];
+function compare48(b,h){
+ const items=(b?.peers||[]).filter(x=>x.Source==='独立 IPv4'&&x.HasBytes).sort((x,y)=>x.MAC.localeCompare(y.MAC));
+ if(!b?.counting?.Enabled||!b.ok||!b.ap||!items.length||!h?.ip||
+    ![b.at,h.ts,h.tx,h.rx,...items.flatMap(x=>[x.Down,x.Up])].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    Math.abs(b.at-h.ts)>10000){history48=[];return ''}
+ const prev=history48.at(-1);
+ if(prev&&(prev.ip!==h.ip||prev.ap!==b.ap||b.at<=prev.t||b.at-prev.t>12000||
+    h.ts<prev.ts||h.tx<prev.tx||h.rx<prev.rx||prev.items.length!==items.length||
+    items.some((x,i)=>x.MAC!==prev.items[i].MAC||x.Up<prev.items[i].Up||x.Down<prev.items[i].Down||x.Seconds<prev.items[i].Seconds)))history48=[];
+ history48.push({items,t:b.at,ap:b.ap,ip:h.ip,ts:h.ts,rx:h.rx,tx:h.tx});
+ history48=history48.filter(x=>b.at-x.t<=68000);
+ const a=history48[0],inside=history48.filter(x=>x.ts>=a.t&&x.ts<=b.at);
+ const start=inside[0],end=inside.at(-1);
+ if(!start||end.ts-start.ts<12000)return '正在对照热点总量和独立计数，请停留在本页约 20 秒。';
+ const total=end.tx-start.tx+end.rx-start.rx;
+ const ipv4=items.reduce((n,x,i)=>n+(x.Down-a.items[i].Down)+(x.Up-a.items[i].Up),0);
+ return '热点收发 '+bytes61(total)+'（'+Math.round((end.ts-start.ts)/1000)+' 秒） · 覆盖该时段的独立 IPv4 收发 '+bytes61(ipv4)+'（'+Math.round((b.at-a.t)/1000)+' 秒）。'+
+ (ipv4?'已观察到独立计数增长。':total>=1048576?'热点有流量，独立规则未计到。热点含本地通信，请核对联网设备和流量类型。':'请让接入设备持续下载，保持本页打开。')
+}
+function sample47(a,b){
+ if(!b?.counting?.Enabled)return '';
+ if(!b.ok)return '读取失败，等待下次采样。';
+ const rows=(b.peers||[]).filter(p=>p.HasBytes&&p.Source==='独立 IPv4');
+ if(!rows.length)return '未读到独立计数，检查地址匹配和规则状态。';
+ const dt=(b.at-a?.at)/1000;
+ if(!a?.ok||a.ap!==b.ap||!(dt>=1&&dt<15))return '等待下一次采样…';
+ let n=0,up=0,down=0;
+ for(const p of rows){
+  const q=a.peers?.find(x=>x.MAC===p.MAC&&x.Source===p.Source&&x.HasBytes);
+  if(!q||p.Up<q.Up||p.Down<q.Down||p.Seconds<q.Seconds)continue;
+  n++;up+=p.Up-q.Up;down+=p.Down-q.Down
+ }
+ if(!n)return '设备或计数已变化，重新采样中。';
+ const title='近 '+dt.toFixed(1)+' 秒 · '+n+'/'+rows.length+' 条可比较 · ';
+ return title+(up+down?'↓ '+bytes61(down)+' ↑ '+bytes61(up):'未观察到 IPv4 增量。若下载时持续为零，可能有 IPv6 或硬件加速流量。')
+}
+function rates61(a,b){
+ const out={},dt=(b.at-a?.at)/1000;
+ if(!a?.ok||!b.ok||a.ap!==b.ap||!(dt>=1&&dt<15))return out;
+ for(const p of b.peers||[]){
+ const q=a.peers?.find(x=>x.MAC===p.MAC);
+ if(!p.HasBytes||!q?.HasBytes||p.Source!==q.Source||p.Seconds<q.Seconds||p.Down<q.Down||p.Up<q.Up)continue;
+ if(!(p.Down+p.Up)){
+  if(p.Source==='独立 IPv4')out[p.MAC]='独立 IPv4 · 未观察到增量';
+  continue
+ }
+ out[p.MAC]='↓ '+rate61((p.Down-q.Down)/dt)+'  ↑ '+rate61((p.Up-q.Up)/dt)+(p.Source?' · '+p.Source:'')
+ }
+ return out
+}
+async function livePeers61(){
+ if(tab!==1||!key||document.hidden||!(Number(planData?.version)>=6.1)){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');return}
+ if(loading61)return;
+ loading61=true;
+ const session=key;
+ try{
+ const countId=epoch64,snap=await native31('enhance',JSON.stringify({action:'rates'}));
+ if(session!==key||tab!==1||document.hidden)return;
+ if(countId!==epoch64||busy64)return;
+ txt('live47',sample47(prev61,snap));txt('compare48',compare48(snap,last));
+ if(snap.counting)showCount64(snap.counting);
+ speed61=rates61(prev61,snap);prev61=snap;
+ }catch{if(session===key&&tab===1){prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','采样失败，等待重试。')}}
+ finally{loading61=false}
+ if(session===key&&tab===1&&planData)rank61(planData)
+}
+setInterval(livePeers61,4000);
+function row60(parent,label,val){
+ const row=document.createElement('div'),name=document.createElement('span'),v=document.createElement('b');
+ row.className='row';name.textContent=label;v.textContent=val;row.append(name,v);parent.append(row);return row
+}
+function trend60(s){
+ const t=s?.extra60?.Traffic;if(!t)return;
+ const weeks=$('span60').selectedIndex===0;
+ const rows=weeks?t.Weeks.map((n,i)=>[i?'前 '+(i*7+1)+'–'+(i*7+7)+' 天':'最近 7 天',n]):Object.entries({...t.Months,[s.date.slice(0,7)]:s.month}).sort().reverse().map(([m,v])=>[m,v.Rx+v.Tx]);
+ const max=Math.max(1,...rows.map(x=>x[1]));$('bars60').replaceChildren();
+ for(const [label,n] of rows){const r=row60($('bars60'),label,volume(n));r.style.setProperty('--pct',100*n/max+'%')}
+ txt('missing60','按已记录用量汇总，缺失日期未计入。套餐从 '+t.Start+' 起算，缺失 '+t.Missing+' 天。')
+}
+$('span60').onchange=()=>trend60(planData);
+let state64=null,busy64=false,epoch64=0,hold64=0;
+function showCount64(v){
+ if(!v||busy64)return;
+ state64=v;
+ const btn=$('toggle64');
+ btn.disabled=false;btn.className=v.Enabled||v.Pending?'':'primary';
+ txt('flag64',v.Pending?'待清理':v.Enabled?'已开启':'已关闭');
+ txt('countnote64',(v.Note||'').replace(/^已为 (\d+) 个 IPv4 地址计数$/,'已为 $1 个 IPv4 地址设置规则')||'驱动无计数时可手动开启，需红米具备防火墙管理权限。');
+ txt('toggle64',v.Pending?'重试清理':v.Enabled?'关闭并清理规则':'开启独立计数');
+}
+$('toggle64').onclick=async()=>{
+ if(!state64||busy64||!key)return;
+ const on=!state64.Enabled&&!state64.Pending;
+ if(on&&!await violetConfirm('在红米添加只计数的 IPv4 转发规则？开关会保留。关闭时清理 Violet 本功能的规则。'))return;
+ const id=++epoch64;busy64=true;$('toggle64').disabled=true;txt('countnote64',on?'正在核对规则…':'正在清理规则…');
+ try{
+  const r=await native31('enhance',JSON.stringify({action:'count64',enable:on}));
+  if(id!==epoch64)return;
+  if(typeof r.Enabled!=='boolean')throw Error(r.error||'需红米 6.4');
+  busy64=false;hold64=Date.now()+75000;showCount64(r);prev61=null;speed61={};history48=[];txt('compare48','');txt('live47','');
+ }catch(e){if(id===epoch64)txt('countnote64','操作结果未确认，请等待状态刷新。'+e.message)}
+ finally{if(id===epoch64){busy64=false;$('toggle64').disabled=false}}
+};
+function mean64(id,v,minutes){
+ if(!v)return;
+ txt(id,v.Watts>0?(v.Watts<.01?(v.Watts*1000).toFixed(1)+' mW':v.Watts.toFixed(2)+' W'):'—');
+ txt(id+'note',v.Source||'采样 '+Math.floor(v.Seconds/60)+' / '+minutes+' 分钟')
+}
+function exit64(v){
+ if(!v)return;txt('exit64',v.Label);
+ txt('exitnote64','约每 10 秒采样，最近 '+v.Samples+' 个区间中有 '+v.Active+' 个出现 IPv4 转发增量。未观察到增量时无法确认出口。')
+}
+let pulling64=false;
+setInterval(async()=>{
+ if(pulling64||tab!==4||!key||document.hidden||!(Number(planData?.version)>=6.4))return;
+ pulling64=true;try{const r=await native31('enhance',JSON.stringify({action:'outlet64'}));if(tab===4&&r.Label)exit64(r)}catch{}finally{pulling64=false}
+},10000);
+let request70=0,notice70=null;
+let epoch72=0;
+let epoch79=0;
+const ids79=['wake79','recover79','check79','reboot79','cancel79'];
+async function act79(action){
+ if(!key||$('tools79').hidden||$('check79').disabled)return;
+ const id=++epoch79;
+ const reboot=action==='reboot79',ap=action==='recover79';
+ const call=(op,ticket='')=>native31('enhance',JSON.stringify({action:op,ticket}));
+ ids79.forEach(x=>$(x).disabled=true);
+ try{
+ let token='';
+ if(reboot||ap){
+ const prep=await call(reboot?'prepareReboot79':'prepareAP79');
+ if(id!==epoch79)return;
+ if(!prep.ticket)throw Error(prep.error||'请升级红米服务端');
+ token=prep.ticket;
+ if(!await violetConfirm(reboot?'确认重启红米整机？通话和所有连接都会中断。重启后可能需要在红米上解锁、恢复 Tailscale 或重新授权录屏。无人能接触红米时请谨慎操作。':'确认按红米当前设置重新开启热点？所有热点用户会短暂断线，可能需要手动重新连接。不会重置名称和密码。'))return;
+ }
+ txt('msg79','正在提交…');
+ const v=await call(action,token);if(id!==epoch79)return;
+ if(v.error)throw Error(v.error);
+ $('cancel79').hidden=!(v.pending==='yes'||reboot);
+ txt('msg79',v.message||'未确认，请查询执行结果');
+ if(action==='wake79'||reboot||ap)setTimeout(()=>{if(id===epoch79)act79('check79')},reboot?13000:ap?25000:2400)
+ }catch(e){if(id===epoch79)txt('msg79',e.message+' · 结果不明时先查询，勿重复提交')}
+ finally{if(id===epoch79)ids79.forEach(x=>$(x).disabled=false)}
+}
+ids79.forEach(x=>$(x).onclick=()=>act79(x));
+function clear70(){epoch79++;$('tools79').hidden=$('cancel79').hidden=true;ids79.forEach(x=>$(x).disabled=false);txt('msg79','唤醒不会解锁或授权录屏。');epoch72++;$('form72').hidden=true;$('trusted72').value='';$('near72').replaceChildren();txt('rulesMsg72','');$('readRules72').disabled=$('form72').disabled=false;notice70=null;request70++;$('hub70').hidden=$('controls70').hidden=true;$('refresh70').disabled=$('surveyBtn70').disabled=$('controls70').disabled=false;for(const k of ['cards70','survey70','feedback70','signal70','history70','usb70','power70'])txt(k,'')}
+const flags70=['Auto','Return','Heal','Restart','Notify','USB'];
+function view70(v){
+ const c=v.Plan;
+ $('bootBox78').hidden=!Object.hasOwn(c,'Boot78');
+ $('Boot7870').checked=c.Boot78===true;
+ for(const f of flags70)$(f+'70').checked=!!c[f];
+ $('primary70').value=c.Primary;$('profile70').value=c.Mode;
+ $('q170').value=c.Quota[0];$('q270').value=c.Quota[1];
+ const box=$('cards70');box.replaceChildren();
+ if(!v.Cards?.length)box.textContent=v.MobileError||'未读取到有效 SIM';
+ for(const x of v.Cards||[]){
+ const d=row60(box,'SIM '+x.Slot+' · '+(x.Name||'未知')+(x.Default?' · 当前':''),(x.Level==null?'信号未知':x.Level+'/4 格')+' · '+(x.Network===13?'LTE':x.Network===20?'5G':'制式未确认'));
+ const el=document.createElement('small');el.textContent=(x.Used==null?'用量不可读':bytes61(x.Used))+(x.Ready?'':' · 漫游或服务未确认')+(x.Carriers>1?' · 系统上报多载波':'');d.append(el);
+ if(!x.Default&&x.Ready&&v.Cards.length===2){const b=document.createElement('button');b.textContent='切换到此卡';b.onclick=()=>call70('swap70',{slot:x.Slot,id:x.ID});d.append(b)}
+ }
+ txt('power70',v.Power);txt('usb70',v.USB);txt('signal70',v.Signal?.join('\n')||'等待信号采样');txt('history70',v.Events?.join('\n')||'暂无事件');
+ $('controls70').hidden=false
+}
+async function call70(action,args={}){
+ if(!key||$('refresh70').disabled)return;
+ const warn={swap70:'切换上网卡可能导致短时断网并使用目标套餐。确认切换？',usbOn70:'确认向所连电脑共享网络？可能消耗流量并影响 USB 调试。',usbOff70:'确认断开电脑的 USB 共享连接？',plan70:'保存当前设置？自动切卡、USB 共享可能产生费用，允许整机重启会中断所有连接。'};
+ if(warn[action]&&!await violetConfirm(warn[action]))return;
+ const id=++request70;
+ $('refresh70').disabled=$('surveyBtn70').disabled=$('controls70').disabled=true;
+ txt('feedback70','正在处理…');
+ try{
+ const v=await native31('enhance',JSON.stringify({action,...args}));
+ if(id!==request70)return;
+ if(v.error)throw Error(v.error);
+ if(action==='status70')view70(v);
+ if(action==='scan70')txt('survey70',v.Message+'。依据近 3 分钟扫描估算，实际可用信道由红米决定。');
+ txt('feedback70',action==='scan70'?'扫描完成':(v.Message||'完成')+(['swap70','usbOn70','usbOff70'].includes(action)?'，请重新读取状态。':''))
+ }catch(e){if(id===request70)txt('feedback70',e.message||'请求未确认，请重新读取')}
+ finally{if(id===request70)$('refresh70').disabled=$('surveyBtn70').disabled=$('controls70').disabled=false}
+}
+$('save70').onclick=async ()=>{
+ const plan={Primary:+$('primary70').value,Mode:+$('profile70').value,Quota:[+$('q170').value,+$('q270').value]};
+ for(const f of flags70)plan[f]=$(f+'70').checked;
+ if(!$('bootBox78').hidden)plan.Boot78=$('Boot7870').checked;
+ if(plan.Restart&&!plan.Heal)return txt('feedback70','请先开启连续失败后修复网络');
+ if(plan.Restart&&!await violetConfirm('确认允许红米在持续断网且空闲时自动重启整机？'))return;
+ call70('plan70',{plan})
+};
+$('refresh70').onclick=()=>call70('status70');$('surveyBtn70').onclick=()=>call70('scan70');
+for(const b of document.querySelectorAll('[data-op70]'))b.onclick=()=>call70(b.dataset.op70);
+function jump72(id){selectTab(1);requestAnimationFrame(()=>$(id).scrollIntoView({block:'start'}))}
+$('toAP72').onclick=()=>jump72('read48');
+$('toRules72').onclick=()=>jump72('rules72');
+$('toLTE72').onclick=async()=>{if($('controls70').hidden)await call70('status70');if(!$('controls70').hidden){$('record72').open=true;$('record72').scrollIntoView({block:'center'})}};
+function showRules72(v){
+ const t=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ $('timer72').checked=v.Enabled;$('off72').value=t(v.Off);$('on72').value=t(v.On);
+ $('trusted72').value=(v.Trusted||[]).join('\n');$('near72').replaceChildren();$('form72').hidden=false
+}
+function list72(){return [...new Set($('trusted72').value.toLowerCase().split(/\s+/).filter(Boolean))]}
+$('append72').onclick=()=>{
+ const box=$('near72');box.replaceChildren();
+ for(const c of last?.clients||[]){
+ if(!c.mac)continue;
+ const b=document.createElement('button');b.textContent=(c.ip||'')+' · '+c.mac;
+ b.onclick=()=>{$('trusted72').value=[...new Set([...list72(),c.mac.toLowerCase()])].join('\n');b.disabled=true};box.append(b)
+ }
+ if(!box.childElementCount)box.textContent='暂无可选记录'
+};
+async function rules72(save){
+ const id=++epoch72;
+ const minute=k=>{const [h,m]=$(k).value.split(':').map(Number);return 60*h+m};
+ const rules={Enabled:$('timer72').checked,Off:minute('off72'),On:minute('on72'),Trusted:list72()};
+ if(save&&(!Number.isInteger(rules.On)||!Number.isInteger(rules.Off)))return txt('rulesMsg72','请填写起止时间');
+ if(save&&rules.Enabled&&!await violetConfirm('暂停期间无法通过热点管理红米，恢复可能受系统限制。确认启用每日定时？'))return;
+ $('readRules72').disabled=$('form72').disabled=true;
+ try{
+ const v=await native31('enhance',JSON.stringify(save?{action:'rules72',rules}:{action:'read72'}));
+ if(id!==epoch72)return;
+ if(!v.Rules)throw Error(v.error||'未读取到定时配置');
+ showRules72(v.Rules);txt('rulesMsg72',save?'已保存':v.Note||'已读取')
+ }catch(e){if(id===epoch72)txt('rulesMsg72',e.message)}
+ finally{if(id===epoch72)$('readRules72').disabled=$('form72').disabled=false}
+}
+$('readRules72').onclick=()=>rules72(false);$('write72').onclick=()=>rules72(true);
+function render60(s){
+ const ok72=Number(s.version)>=7.2;
+ $('rules72').hidden=$('quick72').hidden=$('air72').hidden=!ok72;
+ $('adaptive72').disabled=!ok72;
+ if(ok72){
+ const e=s.extra60||{},p=e.Schedule72;
+ txt('air72',(e.Radio72||'等待信号')+' · '+(e.Seconds72||30)+' 秒采样');
+ txt('pending72',(p?.Rules?.Enabled?'每日定时已启用':'未启用每日定时')+(p?.Note?' · '+p.Note:''))
+ }
+
+ $('hub70').hidden=!(Number(s.version)>=7);$('tools79').hidden=!(Number(s.version)>=7.9);
+ const notice=s.extra60?.Event70;
+ if(typeof notice==='string'&&notice!==notice70){if(notice70!==null&&notice.includes('新出现设备'))toast(notice);notice70=notice}
+ if(!$('hub70').hidden){txt('mode70',s.extra60?.Hot?'高温保护中':s.extra60?.Quiet?'省电监测':'常规监测');txt('eta70',s.extra60?.ETA70||'等待电池数据')}
+ const v=s.extra60,ready=Number(s.version)>=6.4;
+ $('panel65').hidden=!(Number(s.version)>=6.5);
+ $('countpanel64').hidden=!ready||!v?.Counting;
+ $('window64').hidden=!ready||!v?.Outlet;
+ $('average64').hidden=!ready||!v?.Five;
+ if(ready&&v){
+ if(!state64||Date.now()>hold64)showCount64(v.Counting);
+ mean64('five64',v.Five,5);mean64('quarter64',v.Fifteen,15);exit64(v.Outlet)
+ }
+
+ const e=s.extra60;$('fields60').disabled=!e;
+ if(!e){txt('state60','需红米 6.0');return}
+ const c=e.Config,q=e.Quality,t=e.Traffic;
+ if(!dirty60)set60(c);else if(dirty60==='saved'&&keys60.every(k=>c[k]===get60()[k]))dirty60=false;
+ txt('state60',e.Hot?'高温保护中':e.Quiet?'省电采样':'正常采样');
+ txt('interval60',e.Seconds72?e.Seconds72+' 秒':e.Quiet?'60 秒':'30 秒');txt('watts60',!(e.Watts>0)?'—':e.Watts<.01?(e.Watts*1000).toFixed(1)+' mW':e.Watts.toFixed(2)+' W');
+ txt('source61',!(e.Watts>0)?(e.PowerHint||'暂无有效功率读数，充电状态单独显示。'):e.PowerSource?.includes('估算')?e.PowerSource:(e.PowerSource?.endsWith('power_avg')?'平均功率':e.PowerSource?.endsWith('current_avg')?'按平均电流估算':'电池侧功率')+(e.PowerSource?' · '+e.PowerSource:''));
+ txt('battery60',({Charging:'充电中',Discharging:'放电中',Full:'已充满','Not charging':'未充电'})[e.Status]||'未知');
+ txt('qualityAt60',q.At||'未采样');txt('ping60',q.At&&q.Ping>=0?q.Ping+' ms':'—');txt('loss60',q.At&&q.Loss>=0?q.Loss+'%':'—');
+ txt('online60',!c.Probe?'关闭':e.Hot?'已暂停':!q.At?'等待中':q.Online?'通过':'待确认');
+ txt('qualityNote60',!c.Probe?'可在「更多 → 系统与电源」启用外网检测。':e.Hot?'高温暂停，保留上次采样。':q.Note||'等待红米下一轮采样');
+ const d=t.Devices, totals=d.Interface?.Ready?d.Interface:d;
+ $('totals60').replaceChildren();
+ const breakdown=[['WiFi','Wi-Fi 中继'],['EstimatedWiFi','Wi-Fi 中继 · 推断'],['Cell','移动网络'],['EstimatedCell','移动网络 · 推断'],['Unknown','未分类']];
+ let subtotal=0;
+ for(const [k,label] of breakdown)if(totals[k]>0){subtotal+=totals[k];row60($('totals60'),label,bytes61(totals[k]))}
+ txt('note61',!subtotal?'尚无线路增量。可到「系统」运行底层诊断。':'已统计 '+bytes61(subtotal)+(totals===d?' · 按可读取的设备累计':' · 按热点接口累计')+'。采样起点可能晚于今日总量。'+(totals.EstimatedWiFi||totals.EstimatedCell?'推断参考默认网络或活跃转发出口，可能存在分流。':''));
+ rank61(s);
+ trend60(s)
+}
+$('form60').oninput=()=>dirty60=true;
+async function save60(c){
+ if(c.Recover&&!c.Probe)throw Error('开启自动恢复前请先开启外网检测。');
+ if(c.Weak&&!await violetConfirm('弱信号时会主动请求断开红米家庭 Wi-Fi，可能断网并产生流量费用。确认启用？'))return false;
+ if(c.Probe&&!planData?.extra60?.Config.Probe&&!await violetConfirm('允许红米定期访问外网检测站并产生少量流量？'))return false;
+ const v=await native31('enhance',JSON.stringify({action:'save',config:c}));
+ if(v.error)throw Error(v.error);
+ set60(v);dirty60='saved';fetched31=0;return true
+}
+$('form60').onsubmit=async ev=>{
+ ev.preventDefault();txt('saved60','正在保存…');
+ try{txt('saved60',await save60(get60())?'已保存，下一轮采样生效。':'已取消')}catch(e){txt('saved60',e.message)}
+};
+const speed60=$('meterBox'),device60=$('cpuRing').closest('section'),grid60=speed60.parentElement;
+const icons74=[
+'M4 9Q12 1 20 9M7 13Q12 8 17 13M10 17Q12 15 14 17M12 20h.01',
+'M3 5h13v10H3zM6 19h6M9 15v4M16 10h5v10h-5z',
+'M4 8h15l-4-4M20 16H5l4 4',
+'M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 6H9M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 18h12',
+'M4 19v-2M9 19v-6M14 19V9M19 19V5',
+'M13 2L5 14h6l-1 8 9-12h-7z',
+'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'];
+function icon74(n){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons74[n]+'"/></svg>'}
+icons74.push('M3 6h7l2 2h9v12H3zM3 11h18');
+const groups74=[
+ [8,7,'随身云盘','文件传输、照片备份与存储空间'],
+ [6,3,'控制中心','SIM 卡、套餐、断网恢复与 USB'],
+ [1,1,'热点与设备','名称与密码、定时、设备管理'],
+ [4,4,'网络与信号','智能切换、网络质量与流量记录'],
+ [2,2,'代理与服务','Clash 节点、订阅与广告过滤'],
+ [3,5,'系统与电源','充电保护、监测、远程与备份'],
+ [7,6,'版本更新',$('client29')?'服务端和客户端升级':'服务端升级']];
+const panels74={};
+for(const [i,n,name,desc] of groups74){
+ const row=document.createElement('button'),panel=document.createElement('div');
+ row.dataset.group74=i;row.id='group74_'+i;panel.id='panel74_'+i;panel.dataset.view=i;
+ row.setAttribute('aria-controls',panel.id);
+ row.innerHTML=icon74(n)+'<span>'+name+'<small>'+desc+'</small></span><i aria-hidden="true"></i>';
+ row.onclick=()=>open74(tab===i?5:i);
+ $('more74').append(row,panel);panels74[i]=panel
+}
+const mainAP74=$('auto').closest('section');
+$('daily74').append($('auto').closest('.row'));
+for(const el of Array.from(document.querySelectorAll('#home [data-view]'))){
+ if(el.parentElement===$('more74')||[speed60,$('routebox'),$('tools74'),$('daily74')].includes(el))continue;
+ const i=el.contains($('current41'))||($('client29')&&el.contains($('client29')))?7:
+ el.contains($('hub70'))||el===$('plan4')?6:el===device60?3:Number(el.dataset.view.split(',').pop());
+ const dest=el===$('ap48')||el===mainAP74?1:i;
+ if(!panels74[dest])continue;
+ el.removeAttribute('data-view');el.hidden=false;panels74[dest].append(el)
+}
+panels74[1].prepend($('ap48'),mainAP74);
+panels74[4].prepend($('smart49'));
+panels74[3].prepend(device60);
+panels74[7].prepend($('current41').closest('section'));
+for(const [n,name,i,id] of [[0,'热点设置',1,'ap48'],[1,'接入设备',1,'clients74'],[2,'智能切换',4,'smart49'],[3,'代理节点',2,'clashBox']]){
+ const btn=document.createElement('button');btn.innerHTML=icon74(n)+name;btn.onclick=()=>open74(i,id);
+ $('tools74').append(btn)
+}
+mainAP74.id='clients74';
+$('daily74').before(speed60);
+const stats74=document.createElement('details');
+stats74.innerHTML='<summary>网速统计</summary>';
+while($('chart').nextElementSibling)stats74.append($('chart').nextElementSibling);
+stats74.append(document.querySelector("#home footer"));speed60.append(stats74);
+function order60(v){
+ const route=$('routebox');
+ $('daily74').before(speed60);
+ for(const [el,name,group] of [[device60,'device',3],[$('plan4'),'plan',6]]){
+ if(v===name){el.dataset.view='0';el.hidden=tab!==0;route.before(el)}
+ else{el.removeAttribute('data-view');el.hidden=false;if(group===3)panels74[group].prepend(el);else panels74[group].append(el)}
+ }
+ if(v==='speed')route.before(speed60);
+ $('order60').value=v;localStorage.order60=v;
+}
+selectTab(0);
+$('order60').onchange=()=>order60($('order60').value);
+$('backup60').onclick=async ()=>{
+ if(!planData?.extra60)return txt('log60','等待红米 6.0 采样');
+ if(dirty60)return txt('log60','请先保存设置并等待下一轮采样。');
+ if(localStorage.backup60&&!await violetConfirm('覆盖本机上一份快照？'))return;
+ localStorage.backup60=JSON.stringify({config:planData.extra60.Config,theme:localStorage.theme31,order:localStorage.order60,plan:localStorage.getItem('plan4'),time:new Date().toLocaleString()});
+ txt('log60','已保存上次采样的设置。')
+};
+$('restore60').onclick=async()=>{
+ try{const b=JSON.parse(localStorage.backup60||'null');if(!b)return txt('log60','本机尚无快照');
+ if(!await violetConfirm('恢复 '+b.time+' 的智能维护和本地面板设置？这将覆盖当前设置。'))return;
+ if(!await save60(b.config))return;
+ if(b.plan)localStorage.setItem('plan4',b.plan);else localStorage.removeItem('plan4');
+ order60(b.order||'route');setTheme31(b.theme);showPlan();txt('log60','已恢复，等待红米刷新。')
+ }catch(e){txt('log60',e.message)}
+};
+order60(localStorage.order60||'route')
+;
+
+function stop60(){guard60=null;txt('guard60','开启故障切换')}
+async function delay60(node){
+ const v=await native31('enhance',JSON.stringify({action:'delay',node,secret:$('secret').value.trim()}));
+ if(v.error)throw Error(v.error);
+ return v.Delay
+}
+$('test60').onclick=async()=>{
+ const n=$('node').value;if(!n)return;
+ txt('delay60','测试中…');
+ try{const d=await delay60(n);txt('delay60',n+' · '+(d>0?d+' ms':'无响应'))}catch(e){txt('delay60',e.message)}
+};
+$('guard60').onclick=async ()=>{
+ if(guard60){stop60();txt('delay60','已停止自动测速');return}
+ const group=$('group').value,backup=$('node').value;
+ if(!backup||!groups[group]?.Now||groups[group].Now===backup)return txt('delay60','先在节点列表选一个与当前不同的备用节点，无需点切换。');
+ if(!await violetConfirm('展开「代理与服务」时每分钟测速一次。当前节点连续两次无响应且备用可用时，将 '+group+' 切到 '+backup+'。测速会产生流量，切换可能中断连接。'))return;
+ guard60={group,backup,original:groups[group].Now,fails:0};txt('guard60','停止故障切换');watch60()
+};
+async function watch60(){
+ const g=guard60;if(!g||checking60||!key||document.hidden||tab!==2)return;
+ checking60=true;
+ try{
+ const active=await request('clash-status',{secret:$('secret').value.trim()});
+ if(g!==guard60)return;
+ if(active.groups?.[g.group]?.Now!==g.original){stop60();return txt('delay60','当前策略已变化，已停止自动切换')}
+ const d=await delay60(g.original);if(g!==guard60)return;
+ g.fails=d>0?0:g.fails+1;
+ txt('delay60',g.original+' · '+(d>0?d+' ms':'无响应 '+g.fails+' 次')+' · 备用 '+g.backup);
+ if(g.fails<2)return;
+ const b=await delay60(g.backup);
+ if(g!==guard60||document.hidden||tab!==2||b<=0)return;
+ const check=await request('clash-status',{secret:$('secret').value.trim()});
+ if(g!==guard60||check.groups?.[g.group]?.Now!==g.original||document.hidden||tab!==2)return;
+ stop60();const ok=await service('clash','node',{group:g.group,node:g.backup});
+ txt('delay60',ok?'已请求切换到 '+g.backup:'切换未确认，请重新读取')
+ }catch(e){if(g===guard60){stop60();txt('delay60',e.message+'，已停止自动切换')}}finally{checking60=false}
+}
+setInterval(watch60,60000);
+for(const k of ['secret','group','node'])$(k).addEventListener('input',stop60);
+$('priority60').onchange=()=>{const v=$('priority60').value;if(v!=='')$('rate').value=v};
+
+document.onvisibilitychange=()=>{if(!document.hidden){fetched31=0;refresh()}};window.ononline=refresh;refresh();setInterval(()=>{if(!document.hidden)refresh()},3200)
+;
+let driveSession76=0,driveOn76=false,files76=[],filter76=0,busy76=false;
+function clearDrive76(){
+ $('bar77').hidden=true;driveSession76++;driveOn76=busy76=false;files76=[];filter76=0;
+ $('actions76').hidden=$('switch76').hidden=true;
+ $('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=false;
+ $('find76').value=$('browse76').value='';$('files76').replaceChildren();
+ txt('capacity76','连接红米热点后使用');txt('status76','需要服务端 7.6 或更高版本。')
+}
+const size76=n=>n<1024?n+' B':volume(n);
+async function sendDrive76(op,data,body){
+ const k=key,epoch=driveSession76;
+ if(!k)throw Error('请重新登录');
+ const r=await fetch(op==='pick'?'/pick76':'/drive/'+op,{method:'POST',headers:{Authorization:'Bearer '+k},signal:op.startsWith('chunk?')?AbortSignal.timeout(125000):undefined,body:body??JSON.stringify(data||{})});
+ if(k!==key||epoch!==driveSession76)throw Error('会话已结束');
+ if(!r.ok)throw Error(r.status===403?'仅限红米热点本地连接':r.status===404?'请先将红米升级到 7.6':'无法访问，请核对连接和登录状态');
+ if(r.headers.get('Content-Type')==='application/octet-stream')return r;
+ const v=await r.json();if(v.error)throw Error(v.error);return v
+}
+function displayFiles76(){
+ const list=$('files76'),q=$('find76').value.trim().toLowerCase();
+ list.replaceChildren();
+ Array.from($('tabs76').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filter76)));
+ for(const f of files76){
+  if((filter76&&filter76!==(f.Photo?2:1))||!f.Name.toLowerCase().includes(q))continue;
+  const row=document.createElement('article'),name=document.createElement('span'),meta=document.createElement('small');
+  name.textContent=f.Name;name.dir='auto';meta.textContent=(f.Photo?'照片':'文件')+' · '+size76(f.Size)+' · '+new Date(f.Time).toLocaleString('zh-CN');
+  name.append(meta);row.append(name);
+  for(const [label,event] of [['下载','get'],['删除','remove']]){
+   const b=document.createElement('button');b.textContent=label;
+   if(event==='remove')b.className='danger';b.onclick=()=>operate76(event,f);row.append(b)
+  }
+  list.append(row)
+ }
+ if(!list.childElementCount)list.textContent=files76.length?'没有匹配项':'还没有文件，选择上传或备份照片。'
+}
+function progress77(done,total){
+ if(!busy76||!key)return;
+ const pct=Math.floor(done*100/Math.max(1,total));
+ $('bar77').hidden=false;$('bar77').value=pct;
+ txt('status76','正在传输 '+pct+'% · '+size76(done)+' / '+size76(total))
+}
+async function operate76(op,file,files){
+ if(busy76||!key)return;
+ if(op==='remove'&&!await violetConfirm('永久删除红米共享区中的「'+file.Name+'」？此操作无法撤销。'))return;
+ if(op==='on'&&!await violetConfirm('允许已登录的热点管理员上传、下载和删除共享文件，直到手动关闭或服务重启？'))return;
+ const epoch=driveSession76;
+ busy76=true;$('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=true;
+ txt('status76','正在处理，请保持连接…');
+ let note='';
+ try{
+  if(op==='get'||op==='put'||op==='photo'){
+   txt('status76',op==='get'?'请选择保存文件夹，保存完成前请保持连接…':'请选择文件，上传完成前请保持连接…')
+   note=(await sendDrive76('pick',{get:op==='get',photo:op==='photo',name:file?.Name,id:file?.ID,size:file?.Size})).message
+  }
+  if(op==='remove'){await sendDrive76('remove',{id:file.ID,confirm:'yes'});note='已删除'}
+  if(epoch!==driveSession76)return;
+  const v=await sendDrive76(['on','off'].includes(op)?op:'list');
+  if(epoch!==driveSession76)return;
+  driveOn76=!!v.on;files76=v.files||[];$('actions76').hidden=!v.on;
+  $('switch76').hidden=false;txt('switch76',v.on?'关闭共享':'开启共享');
+  txt('capacity76',v.on?'已用 '+size76(v.used)+' · 可用 '+size76(v.free)+' · '+files76.length+' 个':'共享已关闭');
+  txt('status76',note||(v.on?(v.chunk?'按红米剩余空间计算，已预留 1 GiB':'大文件需升级服务端至 7.7'):'开启后可在手机、电脑和平板之间传文件。'));
+  displayFiles76()
+ }catch(e){if(epoch===driveSession76)txt('status76',(e.message||'传输失败')+'。请刷新核对。')}
+ finally{if(epoch===driveSession76){$('bar77').hidden=true;busy76=false;$('actions76').disabled=$('switch76').disabled=$('refresh76').disabled=false}}
+}
+$('refresh76').onclick=()=>operate76('list');
+$('switch76').onclick=()=>operate76(driveOn76?'off':'on');
+$('find76').oninput=displayFiles76;
+Array.from($('tabs76').children).forEach((b,i)=>b.onclick=()=>{filter76=i;displayFiles76()});
+for(const [id,action] of [['send76','put'],['photos76','photo']])$(id).onclick=()=>{
+ return operate76(action);
+};
+
+// Keep the original select as the form value and the fallback on older WebViews.
+(()=>{
+ const sheet=document.createElement('dialog');
+ if(!sheet.showModal)return;
+ const titles={primary70:'首选上网卡',profile70:'监测模式',net49:'选择家庭 Wi-Fi',Hour60:'每日 Wi-Fi 扫描时间',span60:'统计周期',order60:'首页优先展示',band48:'热点频段',security48:'加密方式',width70:'信道宽度',iso72:'设备间隔离',duration72:'热点用途',lockAfter:'自动锁定',mode:'运行模式',group:'策略组',node:'代理节点',subName:'订阅配置',priority60:'带宽分配预设',agPick:'过滤订阅'};
+ sheet.id='picker75';sheet.setAttribute('aria-labelledby','title75');
+ sheet.innerHTML='<div class="cap75"><strong id="title75"></strong><button type="button" aria-label="关闭" autofocus>×</button></div><label class="find75"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" aria-label="筛选选项"></label><div id="choices75"></div>';
+ document.body.append(sheet);
+ const list=$('choices75'),search=sheet.querySelector('input');
+ let source=null,items=[];
+ const wifi='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20h.01"/></svg>';
+ const check='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="var(--paper)" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ function draw(){
+  const q=search.value.trim().toLowerCase(),frag=document.createDocumentFragment();
+  for(const opt of items){
+   if(opt.hidden||!opt.label.toLowerCase().includes(q))continue;
+   const row=document.createElement('button'),name=document.createElement('span');
+   row.type='button';row.disabled=opt.matches(':disabled');row.setAttribute('aria-pressed',String(opt.selected));
+   if(source.id==='net49'){
+    row.innerHTML=wifi;name.textContent=opt.dataset.ssid??opt.label;
+    const info=document.createElement('small');info.textContent=opt.dataset.security||'';name.append(info)
+   }else name.textContent=opt.label;
+   row.append(name);if(opt.selected)row.insertAdjacentHTML('beforeend',check);
+   row.onclick=()=>{
+    const el=source;sheet.close();
+    if(!el||!el.isConnected||el.matches(':disabled')||opt.matches(':disabled')||opt.hidden||el.options[opt.index]!==opt||opt.selected)return;
+    el.selectedIndex=opt.index;
+    for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}))
+   };
+   frag.append(row)
+  }
+  if(!frag.childNodes.length){const msg=document.createElement('p');msg.textContent=q?'没有匹配的选项':'暂无可选项';frag.append(msg)}
+  list.replaceChildren(frag);list.scrollTop=0
+ }
+ function open(el){
+  if(sheet.open)return;
+  source=el;items=Array.from(el.options);
+  $('title75').textContent=titles[el.id]||'请选择';
+  search.value='';search.parentElement.hidden=items.length<7;
+  search.placeholder=el.id==='net49'?'搜索网络名称或加密方式':'搜索选项';
+  draw();sheet.showModal();
+  const active=list.querySelector('[aria-pressed=true]');
+  if(active)list.scrollTop=active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2
+ }
+ function target(e){
+  const el=e.target;
+  return el instanceof HTMLSelectElement&&!el.multiple&&el.size<=1&&!el.matches(':disabled')&&el.id in titles
+ }
+ document.addEventListener('mousedown',e=>{if(e.button===0&&target(e)){e.preventDefault();open(e.target)}},true);
+ document.addEventListener('click',e=>{if(target(e)){e.preventDefault();open(e.target)}},true);
+ document.addEventListener('keydown',e=>{if(target(e)&&[' ','Enter','F4','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(e.target)}},true);
+ search.oninput=draw;
+ search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();sheet.close()}};
+ sheet.querySelector('button').onclick=()=>sheet.close();
+ sheet.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const rows=Array.from(list.querySelectorAll('button:enabled'));
+  if(!rows.length)return;
+  const n=rows.indexOf(document.activeElement);
+  e.preventDefault();
+  rows[n<0?(e.key==='ArrowUp'?rows.length-1:0):(n+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length].focus()
+ });
+ sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}};
+ sheet.onclose=()=>{if(!sheet.open){source=null;items=[];search.value='';list.replaceChildren()}};
+ new MutationObserver(()=>{if(sheet.open&&source&&(!source.getClientRects().length||source.matches(':disabled')))sheet.close()}).observe($('home'),{subtree:true,attributes:true,attributeFilter:['hidden','disabled']})
+})();
+</script><script>window.addEventListener('pagehide',()=>{key='';hide48()});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});window.addEventListener('blur',()=>conceal63());</script><script>
+(async()=>{const n=attempt67;try{const v=await(await fetch('/saved')).json();if(n!==attempt67||!v.token||$('pw').value)return;auto67=true;key=v.token;txt('error','正在自动登录…');await refresh();if(!$('login').hidden&&auto67){key='';auto67=false}}catch{}})()
+</script></body></html>

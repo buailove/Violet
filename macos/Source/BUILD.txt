@@ -1,0 +1,5 @@
+Go 1.24 or later. Run in Source using a fresh copy of the accompanying app bundle.
+go test -buildvcs=false ./...
+export CGO_ENABLED=0 GOOS=darwin GOARCH=arm64
+go build -buildvcs=false -trimpath -ldflags='-s -w' -o '../Violet 6.7.1.app/Contents/MacOS/VioletPad' ./launcher
+go build -buildvcs=false -trimpath -ldflags='-s -w' -o '../Violet 6.7.1.app/Contents/Helpers/VioletService' .
